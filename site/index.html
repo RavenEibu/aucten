@@ -32,6 +32,7 @@
       </a>
       <span class="ver-tag">0.11.0</span>
       <nav class="topbar-nav" aria-label="Primary">
+        <a class="nav-link" href="#demos">Demos</a>
         <a class="nav-link" href="docs.html#start-with-ai">Docs</a>
         <a class="nav-link" href="docs.html#execution-modes">Modes</a>
         <a class="nav-link" href="docs.html#storage-overview">Storage</a>
@@ -346,17 +347,73 @@
           </article>
         </div>
 
-        <figure class="demo-reel" data-reveal>
-          <div class="demo-reel-head">
-            <span class="demo-reel-title">Real 15s handoff &middot; Claude Code 2.1 to Codex CLI 0.178</span>
-            <button type="button" class="copy-mini" id="demoVideoToggle" aria-pressed="false">Pause</button>
+        <div class="demo-showcase" id="demos" data-reveal>
+          <div class="demo-showcase-intro">
+            <span class="demo-showcase-kicker">Interactive walkthroughs &middot; Simplest to most advanced</span>
+            <span class="demo-showcase-hint">Select a workflow (26s to 28s each)</span>
           </div>
-          <video class="demo-reel-video" id="demoVideo" src="assets/demo-claude-to-codex.mp4" poster="assets/demo-claude-to-codex-poster.png" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="15-second recording showing a decision persisted by Claude Code and executed by Codex CLI with zero shared chat history"></video>
-          <figcaption class="demo-reel-foot">
-            <span>Zero shared chat history &middot; Verified on disk with <code>wayslate doctor .</code> (0 findings)</span>
-            <span><code>pipx install wayslate</code></span>
-          </figcaption>
-        </figure>
+          <div class="demo-tabs" role="tablist" aria-label="Wayslate progressive demo videos">
+            <button type="button" class="demo-tab is-active" role="tab" aria-selected="true"
+              data-src="assets/demo-01-cloud-drive.mp4"
+              data-poster="assets/demo-01-cloud-drive-poster.png"
+              data-title="Level 01 · Everyday Cloud (No CLI) · Gemini Web (Day 1) to ChatGPT Web (Day 2)"
+              data-summary="Zero terminal or Git · Shared Google Drive workspace · Staged proposals and proactive auto-skill"
+              data-cmd="START_WITH_AI.md"
+              data-aria="26-second demo showing a household budget initialized in Google Drive by Gemini Web on Day 1 and resumed by ChatGPT Web on Day 2 with zero shared chat history">
+              <span class="demo-tab-num">01 &middot; 26s</span>
+              <span class="demo-tab-name">Cloud Drive (No CLI)</span>
+              <span class="demo-tab-sub">Gemini Web to ChatGPT Web</span>
+            </button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false"
+              data-src="assets/demo-02-claude-to-codex.mp4"
+              data-poster="assets/demo-02-claude-to-codex-poster.png"
+              data-title="Level 02 · Solo Developer CLI · Claude Code 2.1 to Codex CLI 0.178"
+              data-summary="Real payments-api handoff · Zero shared history · Verified with pytest and wayslate doctor (0 findings)"
+              data-cmd="pipx install wayslate"
+              data-aria="26-second demo showing a Stripe webhook idempotency rule persisted by Claude Code and implemented and tested by Codex CLI with zero shared chat history">
+              <span class="demo-tab-num">02 &middot; 26s</span>
+              <span class="demo-tab-name">Claude to Codex</span>
+              <span class="demo-tab-sub">Solo developer CLI handoff</span>
+            </button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false"
+              data-src="assets/demo-03-local-27b-rag.mp4"
+              data-poster="assets/demo-03-local-27b-rag-poster.png"
+              data-title="Level 02+ · Local 27B Model and Cited Offline RAG · Zero Cloud Egress"
+              data-summary="SQLite FTS5 index (0.14s) · Literal 1.2 KB slice from 42 KB doc · PRIVACY_FIRST blocks cloud fallback"
+              data-cmd="wayslate ask &amp; slice"
+              data-aria="26-second demo showing offline SQLite FTS5 cited search, bounded section slicing, evidence gate verification, and PRIVACY_FIRST local 27B planning">
+              <span class="demo-tab-num">03 &middot; 26s</span>
+              <span class="demo-tab-name">Local 27B &amp; FTS5</span>
+              <span class="demo-tab-sub">Offline cited RAG and slicing</span>
+            </button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false"
+              data-src="assets/demo-04-team-governance.mp4"
+              data-poster="assets/demo-04-team-governance-poster.png"
+              data-title="Level 03 · Multi-User Cooperative Team Governance · Redaction and Replay"
+              data-summary="Parallel user isolation · Salted privacy redaction · Steward promotion, 8/8 replay, and head-SHA gate"
+              data-cmd="wayslate review &amp; replay"
+              data-aria="28-second demo showing two teammates isolated on one shared repo, privacy redaction, Steward lesson promotion, and 8/8 replay verification">
+              <span class="demo-tab-num">04 &middot; 28s</span>
+              <span class="demo-tab-name">Multi-User Team</span>
+              <span class="demo-tab-sub">Isolation, redaction, Steward</span>
+            </button>
+          </div>
+
+          <figure class="demo-reel">
+            <div class="demo-reel-head">
+              <span class="demo-reel-title" id="demoVideoTitle">Level 01 &middot; Everyday Cloud (No CLI) &middot; Gemini Web (Day 1) to ChatGPT Web (Day 2)</span>
+              <div class="demo-reel-controls">
+                <button type="button" class="copy-mini" id="demoVideoRestart">Restart</button>
+                <button type="button" class="copy-mini" id="demoVideoToggle" aria-pressed="false">Pause</button>
+              </div>
+            </div>
+            <video class="demo-reel-video" id="demoVideo" src="assets/demo-01-cloud-drive.mp4" poster="assets/demo-01-cloud-drive-poster.png" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-label="26-second demo showing a household budget initialized in Google Drive by Gemini Web on Day 1 and resumed by ChatGPT Web on Day 2 with zero shared chat history"></video>
+            <figcaption class="demo-reel-foot">
+              <span id="demoVideoSummary">Zero terminal or Git &middot; Shared Google Drive workspace &middot; Staged proposals and proactive auto-skill</span>
+              <span><code id="demoVideoCmd">START_WITH_AI.md</code></span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
