@@ -1,22 +1,68 @@
 """Paths, configuration, and filesystem utilities shared by the commands."""
 import getpass
+import hashlib
 import os
 import re
 import site
 import subprocess
 import sys
+import tempfile
 import tomllib
+import zipfile
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+_ZIPAPP_KIT_CACHE: Path | None = None
+
+
+def _extract_zipapp_kit() -> Path | None:
+    """If running from a single-file .pyz zipapp, extract bundled share/wayslate once."""
+    global _ZIPAPP_KIT_CACHE
+    if _ZIPAPP_KIT_CACHE is not None and (_ZIPAPP_KIT_CACHE / "core" / "CORE_RULES.md").is_file():
+        return _ZIPAPP_KIT_CACHE
+    here = Path(__file__)
+    archive: Path | None = None
+    for parent in (here, *here.parents):
+        if parent.is_file() and zipfile.is_zipfile(parent):
+            archive = parent
+            break
+    if archive is None:
+        return None
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()[:12]
+    cache_base = Path(os.environ.get("XDG_CACHE_HOME") or tempfile.gettempdir())
+    dest = cache_base / "wayslate-zipapp" / f"kit-{digest}"
+    marker = dest / ".extracted"
+    if not marker.is_file():
+        prefix = "share/wayslate/"
+        dest.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(archive, "r") as zf:
+            for info in zf.infolist():
+                if info.is_dir() or not info.filename.startswith(prefix):
+                    continue
+                rel = info.filename[len(prefix):]
+                target = (dest / rel).resolve()
+                if not str(target).startswith(str(dest.resolve())):
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(zf.read(info.filename))
+        marker.write_text(digest + "\n", encoding="utf-8")
+    if (dest / "core" / "CORE_RULES.md").is_file():
+        _ZIPAPP_KIT_CACHE = dest
+        return dest
+    return None
+
+
 def kit_root():
-    """Return the Wayslate kit asset root (env override, git checkout, or installed wheel share dir)."""
+    """Return the Wayslate kit asset root (env override, git checkout, zipapp bundle, or installed wheel share dir)."""
     env = os.environ.get("WAYSLATE_KIT")
     if env:
         return Path(env).expanduser().resolve()
+    zipped = _extract_zipapp_kit()
+    if zipped is not None:
+        return zipped
     checkout = Path(__file__).resolve().parents[2]
     if (checkout / "core" / "CORE_RULES.md").is_file():
         return checkout

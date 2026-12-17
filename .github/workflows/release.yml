@@ -38,13 +38,15 @@ jobs:
           ./tools/bin/wayslate doctor .
           ./tools/bin/wayslate replay
 
-      - name: Build sdist and wheel
-        run: python -m build
+      - name: Build sdist, wheel, and portable zipapp (wayslate.pyz)
+        run: |
+          python -m build
+          python tools/build_zipapp.py --output dist/wayslate.pyz
 
       - name: Validate distributions with twine
-        run: python -m twine check dist/*
+        run: python -m twine check dist/wayslate-*.whl dist/wayslate-*.tar.gz
 
-      - name: Smoke-test installed wheel with zero runtime deps
+      - name: Smoke-test installed wheel and wayslate.pyz with zero runtime deps
         run: |
           python -m venv /tmp/wayslate-wheel-smoke
           /tmp/wayslate-wheel-smoke/bin/pip install --no-deps dist/wayslate-*.whl
@@ -52,6 +54,8 @@ jobs:
           /tmp/wayslate-wheel-smoke/bin/wayslate --version
           /tmp/wayslate-wheel-smoke/bin/wayslate --help > /dev/null
           /tmp/wayslate-wheel-smoke/bin/wayslate replay
+          python "${{ github.workspace }}/dist/wayslate.pyz" --version
+          python "${{ github.workspace }}/dist/wayslate.pyz" replay
 
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v4

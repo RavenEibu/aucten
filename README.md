@@ -28,35 +28,42 @@ Wayslate keeps what an AI needs to work with you (context, standing rules, decis
 
 Start with zero setup in any AI chat, or install the CLI when you want local indexing, deterministic checks, and team guards. Both levels use the exact same files.
 
-### Option A: Start in 30 seconds (no terminal, no Git)
+### Option A: Start in 30 seconds (any web chat, no terminal)
 
-Paste this prompt (in **your own language**) into **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder:
+Paste this **general-purpose prompt** (in **any language**) into **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder. Add your topic and storage, or let the AI ask you:
 
 ```text
-Read these Wayslate files and set up my <topic> workspace in Google Drive:
+Read these Wayslate files and set up my workspace (ask me for the topic and where I want to store it if I did not specify them):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md
 ```
 
-> Why 4 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 4 raw URLs directly lets any cloud AI read the complete framework on Turn 1 (verified live on Gemini web + Google Drive).
+> Why 5 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 5 raw URLs directly lets any cloud AI read the core protocol and the directory of all 30 active skills on Turn 1.
 
-The AI detects your language automatically, reads the canonical raw framework files, and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
+The AI detects your language automatically and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
 
-### Option B: Install the CLI (Python 3.11+, zero runtime dependencies)
+### Option B: Run the full engine anywhere (CLI, MCP server, or single-file zipapp)
 
 ```sh
-# Install globally without cloning (pick one)
+# 1. Local CLI (Python 3.11+, zero runtime dependencies)
 pipx install wayslate          # or: uv tool install wayslate
-
-# Guided one-command setup (4 short questions: name, language, project, solo/team)
 wayslate start ~/my-project
+
+# 2. Any MCP client (Claude Desktop, Cursor, Windsurf, Zed, Codex, Antigravity, Open WebUI)
+wayslate mcp                   # stdio (default)
+wayslate mcp --http 127.0.0.1:8765 --token-env WAYSLATE_MCP_TOKEN  # Streamable HTTP
+
+# 3. Single-file portable zipapp (no install; works in Python sandboxes, Colab, air-gapped hosts)
+python3 tools/build_zipapp.py --output dist/wayslate.pyz
+python3 dist/wayslate.pyz start ~/my-project
 ```
 
 *(Developing on Wayslate itself? Run `pip install -e .` or `./tools/bin/wayslate --help` inside a local checkout.)*
 
-Everyday commands are four: `wayslate start`, `wayslate ask`, `wayslate learn`, and `wayslate check`. For diagnostics and bounded reading on 27B/local models, use `wayslate doctor --home` and `wayslate slice`.
+Everyday commands are four: `wayslate start`, `wayslate ask`, `wayslate learn`, and `wayslate check`. For MCP integration, diagnostics, and bounded reading on 27B/local models, use `wayslate mcp`, `wayslate doctor --home`, and `wayslate slice`.
 
 ## How Wayslate Works
 
@@ -81,7 +88,7 @@ All examples under [`examples/`](examples/README.md) are synthetic and runnable:
 
 Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump straight to a guide:
 
-- **Getting started:** [`START_WITH_AI.md`](START_WITH_AI.md) · [`docs/cli.md`](docs/cli.md) (all 26 CLI commands)
+- **Getting started:** [`START_WITH_AI.md`](START_WITH_AI.md) · [`SKILLS_INDEX.md`](SKILLS_INDEX.md) · [`docs/cli.md`](docs/cli.md) (all 27 CLI commands including `wayslate mcp`)
 - **Core architecture:** [`core/CORE_RULES.md`](core/CORE_RULES.md) · [`core/PROACTIVE_LOOP.md`](core/PROACTIVE_LOOP.md) · [`core/STORAGE_CONNECTORS.md`](core/STORAGE_CONNECTORS.md) · [`core/EXECUTION_TOPOLOGY.md`](core/EXECUTION_TOPOLOGY.md)
 - **Retrieval & language:** [`docs/knowledge.md`](docs/knowledge.md) (SQLite FTS5 / BM25 cited packs) · [`docs/i18n.md`](docs/i18n.md)
 - **Teams & modules:** [`modules/team/README.md`](modules/team/README.md) · [`docs/features-matrix.md`](docs/features-matrix.md)
@@ -94,6 +101,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 ## Status & License
 
-**Release `0.11.0` (live on [PyPI](https://pypi.org/project/wayslate/), All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
+**Release `0.12.0` (All Rights Reserved):** stdlib-only CLI (27 subcommands), built-in MCP server (`wayslate mcp` over stdio and Streamable HTTP), single-file `wayslate.pyz` zipapp, `SKILLS_INDEX.md` raw-URL directory, Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
 
 Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).

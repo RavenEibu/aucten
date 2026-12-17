@@ -19,6 +19,7 @@ from . import (
     init_project,
     lang,
     learn,
+    mcp_server,
     onboard,
     plan,
     preflight,
@@ -44,7 +45,7 @@ setup, rules & skills:
   init-home, init, onboard, preflight, sync, skills, lang, goal, index, review, apply
 
 governance, team & advanced:
-  route, slice, doctor, discover, privacy-check, plan, handoff-check, thread, clean, replay, route-log
+  mcp, route, slice, doctor, discover, privacy-check, plan, handoff-check, thread, clean, replay, route-log
 """
 
 
@@ -52,7 +53,7 @@ def _wayslate_version():
     try:
         return pkg_version("wayslate")
     except PackageNotFoundError:
-        return "0.11.0-pre"
+        return "0.12.0-pre"
 
 
 def main():
@@ -95,6 +96,7 @@ def main():
         goal,
         route_log,
         index,
+        mcp_server,
     ):
         command.register(commands)
     args = parser.parse_args()

@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 KEY_DOCS = [
     ROOT / "START_WITH_AI.md",
+    ROOT / "SKILLS_INDEX.md",
     ROOT / "README.md",
     ROOT / "docs" / "README.md",
     ROOT / "docs" / "cli.md",

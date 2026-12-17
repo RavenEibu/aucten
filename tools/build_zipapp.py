@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Build a self-contained single-file Python zipapp (wayslate.pyz).
+
+Runs anywhere Python 3.11+ is available with zero installation and zero
+runtime dependencies (local shells, air-gapped servers, Colab, or Python
+sandboxes such as ChatGPT Code Interpreter).
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import tempfile
+import zipapp
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Top-level modules from tools/ copied into archive root
+TOOL_PACKAGES = ("wayslate", "init", "dev")
+ASSET_TREES = (
+    "core",
+    "contracts",
+    "templates",
+    "modules/skills-learning",
+    "modules/team/skills",
+    "tests/replay_fixtures",
+)
+EXTRA_ASSETS = (
+    "START_WITH_AI.md",
+    "SKILLS_INDEX.md",
+    "modules/private-state/reconcile.py",
+    "modules/private-state/acl_gateway.py",
+)
+
+
+def _copy_tree(src: Path, dst: Path) -> None:
+    for item in sorted(src.rglob("*")):
+        if not item.is_file() or item.is_symlink() or "__pycache__" in item.parts or item.suffix == ".pyc":
+            continue
+        rel = item.relative_to(src)
+        target = dst / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(item, target)
+
+
+def build_zipapp(output: Path) -> Path:
+    output = output.resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp) / "stage"
+        stage.mkdir()
+
+        # 1. Python code from tools/ (packages + standalone .py modules)
+        tools_dir = ROOT / "tools"
+        for pkg in TOOL_PACKAGES:
+            pkg_src = tools_dir / pkg
+            if pkg_src.is_dir():
+                _copy_tree(pkg_src, stage / pkg)
+        for py_file in sorted(tools_dir.glob("*.py")):
+            if py_file.name in ("build_zipapp.py", "build_skills_index.py"):
+                continue
+            shutil.copy2(py_file, stage / py_file.name)
+
+        # 2. modules/knowledge package
+        knowledge_src = ROOT / "modules" / "knowledge"
+        if knowledge_src.is_dir():
+            (stage / "modules").mkdir(exist_ok=True)
+            (stage / "modules" / "__init__.py").write_text("", encoding="utf-8")
+            _copy_tree(knowledge_src, stage / "modules" / "knowledge")
+
+        # 3. Bundled kit assets under share/wayslate/
+        share_root = stage / "share" / "wayslate"
+        for tree in ASSET_TREES:
+            src = ROOT / tree
+            if src.is_dir():
+                _copy_tree(src, share_root / tree)
+        for rel in EXTRA_ASSETS:
+            src = ROOT / rel
+            if src.is_file():
+                dst = share_root / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
+
+        # 4. Entrypoint __main__.py
+        (stage / "__main__.py").write_text(
+            "import sys\nfrom wayslate.__main__ import main\nraise SystemExit(main())\n",
+            encoding="utf-8",
+        )
+
+        zipapp.create_archive(
+            stage,
+            target=output,
+            interpreter="/usr/bin/env python3",
+            compressed=True,
+        )
+    return output
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build single-file wayslate.pyz zipapp.")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "dist" / "wayslate.pyz",
+        help="Destination path for the zipapp (default: dist/wayslate.pyz)",
+    )
+    args = parser.parse_args(argv)
+    out = build_zipapp(args.output)
+    size_kb = out.stat().st_size / 1024
+    print(f"OK: built {out} ({size_kb:.1f} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

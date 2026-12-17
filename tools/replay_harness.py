@@ -20,6 +20,13 @@ def _resolve_root() -> Path:
     env_kit = os.environ.get("WAYSLATE_KIT")
     if env_kit:
         return Path(env_kit).expanduser().resolve()
+    try:
+        from wayslate import common as _ws_common  # type: ignore
+        kit = _ws_common.kit_root()
+        if (kit / "tests" / "replay_fixtures").is_dir():
+            return kit
+    except Exception:
+        pass
     checkout = Path(__file__).resolve().parent.parent
     if (checkout / "tests" / "replay_fixtures").is_dir():
         return checkout
@@ -63,6 +70,14 @@ def _load_module(name: str, rel_path: str):
         alt = Path(__file__).resolve().parent / rel_path[len("tools/"):]
         if alt.is_file():
             path = alt
+        else:
+            mod_name = Path(rel_path).stem
+            try:
+                mod = importlib.import_module(mod_name)
+                sys.modules[name] = mod
+                return mod
+            except ImportError:
+                pass
     spec = importlib.util.spec_from_file_location(name, path)
     if not spec or not spec.loader:
         raise RuntimeError(f"cannot load module {rel_path}")
