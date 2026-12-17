@@ -1,5 +1,5 @@
 /* ============================================================================
-   AUCTEN SITE ENGINE: Theme, Interactive Hero Terminal, Ghostty Docs Router,
+   WAYSLATE SITE ENGINE: Theme, Interactive Hero Terminal, Ghostty Docs Router,
    Scroll-Spy TOC, Code Copy, and Ctrl+K Instant Search. Zero dependencies.
    ============================================================================ */
 (() => {
@@ -16,7 +16,7 @@
 
   function readSavedTheme() {
     try {
-      const v = localStorage.getItem("aucten_theme");
+      const v = localStorage.getItem("wayslate_theme");
       return v === "light" || v === "dark" ? v : null;
     } catch {
       return null;
@@ -31,7 +31,7 @@
       themeBtn.setAttribute("aria-label", `${theme} theme. Switch to ${next} theme`);
     }
     if (persist) {
-      try { localStorage.setItem("aucten_theme", theme); } catch {}
+      try { localStorage.setItem("wayslate_theme", theme); } catch {}
     }
   }
 
@@ -84,7 +84,7 @@
   }
 
   /* 3. HOME PAGE INTERACTIVE SHOWCASE + MARQUEE PAUSE TOGGLE */
-  if (pageType === "home" && window.AUCTEN_HERO_DEMOS) {
+  if (pageType === "home" && window.WAYSLATE_HERO_DEMOS) {
     const termEl = document.getElementById("heroTerminal");
     const metaEl = document.getElementById("heroTermMeta");
     const copyBtn = document.getElementById("copyHeroCmd");
@@ -92,7 +92,7 @@
     let activeDemo = "nextday";
 
     function renderDemo(key, focusTab) {
-      const d = Object.hasOwn(window.AUCTEN_HERO_DEMOS, key) ? window.AUCTEN_HERO_DEMOS[key] : null;
+      const d = Object.hasOwn(window.WAYSLATE_HERO_DEMOS, key) ? window.WAYSLATE_HERO_DEMOS[key] : null;
       if (!d || !termEl) return;
       activeDemo = key;
       termEl.innerHTML = d.html;
@@ -137,7 +137,7 @@
 
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
-        const d = window.AUCTEN_HERO_DEMOS[activeDemo];
+        const d = window.WAYSLATE_HERO_DEMOS[activeDemo];
         if (d) copyText(d.cmd, copyBtn);
       });
     }
@@ -192,8 +192,8 @@
 
   /* 4. GHOSTTY-STYLE DOCUMENTATION ENGINE (docs.html) */
   const flatItems = [];
-  if (window.AUCTEN_DOCS_NAV) {
-    window.AUCTEN_DOCS_NAV.forEach(sec => {
+  if (window.WAYSLATE_DOCS_NAV) {
+    window.WAYSLATE_DOCS_NAV.forEach(sec => {
       sec.items.forEach(item => flatItems.push({ ...item, group: sec.group }));
     });
   }
@@ -218,7 +218,7 @@
     if (restoreFocus && wasOpen && menuBtnRef) menuBtnRef.focus();
   }
 
-  if (pageType === "docs" && window.AUCTEN_DOCS_NAV && window.AUCTEN_DOCS_PAGES) {
+  if (pageType === "docs" && window.WAYSLATE_DOCS_NAV && window.WAYSLATE_DOCS_PAGES) {
     const sidebar = document.getElementById("docsSidebar");
     const content = document.getElementById("docContent");
     const tocList = document.getElementById("docToc");
@@ -228,7 +228,7 @@
     sidebarRef = sidebar;
     menuBtnRef = menuBtn;
 
-    sidebar.innerHTML = window.AUCTEN_DOCS_NAV.map(sec => `
+    sidebar.innerHTML = window.WAYSLATE_DOCS_NAV.map(sec => `
       <div class="side-group">
         <div class="side-group-title">${sec.group}</div>
         <ul class="side-list">
@@ -300,10 +300,10 @@
     }
 
     function renderDoc(id, sectionSlug, moveFocus) {
-      const pageId = Object.hasOwn(window.AUCTEN_DOCS_PAGES, id) ? id : "start-with-ai";
-      const page = window.AUCTEN_DOCS_PAGES[pageId];
+      const pageId = Object.hasOwn(window.WAYSLATE_DOCS_PAGES, id) ? id : "start-with-ai";
+      const page = window.WAYSLATE_DOCS_PAGES[pageId];
       currentPageId = pageId;
-      document.title = `${page.title}: AUCTEN Docs`;
+      document.title = `${page.title}: WAYSLATE Docs`;
       syncTopNav(pageId);
 
       const idx = flatItems.findIndex(x => x.id === pageId);
@@ -448,7 +448,7 @@
   const searchStatus = document.getElementById("searchStatus");
 
   const searchIndex = flatItems.map(item => {
-    const p = window.AUCTEN_DOCS_PAGES[item.id];
+    const p = window.WAYSLATE_DOCS_PAGES[item.id];
     const tmp = document.createElement("div");
     tmp.innerHTML = p ? p.html : "";
     const text = (tmp.textContent || "").replace(/\s+/g, " ").trim();
@@ -477,7 +477,7 @@
     let score = 1;
     if (entry.idLower === q || entry.titleLower === q) score += 100;
     if (entry.titleLower.includes(q)) score += 40;
-    if (entry.codeTokens.includes(`aucten ${q}`) || entry.codeTokens.includes(q)) score += 35;
+    if (entry.codeTokens.includes(`wayslate ${q}`) || entry.codeTokens.includes(q)) score += 35;
     if (entry.leadLower.includes(q)) score += 15;
     return score;
   }

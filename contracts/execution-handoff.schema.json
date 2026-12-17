@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/execution-handoff.schema.json",
+  "$id": "https://wayslate.invalid/contracts/execution-handoff.schema.json",
   "title": "ExecutionHandoff",
   "description": "Four-part execution handoff manifest (manifest metadata, verbatim payload files, copy-ready runner prompt, and expected return contract).",
   "type": "object",

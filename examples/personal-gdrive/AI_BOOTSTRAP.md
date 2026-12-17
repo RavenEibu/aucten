@@ -1,7 +1,7 @@
 # AI Bootstrap: Household Budget and Operations
 
 Owner: Jordan Rivera
-Storage: Google Drive (`Aucten/Household-Budget/`, non-Git)
+Storage: Google Drive (`Wayslate/Household-Budget/`, non-Git)
 Language: auto (respond in the human's language; keep standing rules clear and concise)
 
 ## Load first

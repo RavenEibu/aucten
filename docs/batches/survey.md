@@ -8,7 +8,7 @@ Inventory and extraction report across all owner repositories on GitHub, GitLab,
 
 | Platform / Source | Total surveyed | Active | Archived / Deletion-scheduled | Notes |
 |---|---:|---:|---:|---|
-| GitHub (owner account) | 37 | 36 | 1 | Includes `aucten`, context repos, labs, tools, and public apps |
+| GitHub (owner account) | 37 | 36 | 1 | Includes `wayslate`, context repos, labs, tools, and public apps |
 | GitHub (collaborator/org) | 2 | 2 | 0 | `field-shift-context` and `AgroSpin` (`field-shift`); 10 unrelated external/university repos excluded as out-of-scope |
 | GitLab (personal + work group) | 5 | 3 | 2 | `team-proving-ground`, `work-product-repo`, `work-private-seat`, plus 2 scheduled-for-deletion legacy mirrors |
 | Local-only infrastructure | 1 | 1 | 0 | Canonical `agent-hub` on host storage (newer than its GitHub backup repo) |
@@ -20,7 +20,7 @@ Inventory and extraction report across all owner repositories on GitHub, GitLab,
 
 | Repo | Platform | Visibility | Kind | What was read | Learnings extracted |
 |---|---|---|---|---|---|
-| `aucten` | GitHub | private | context | `AI_BOOTSTRAP.md`, `README.md`, `MANIFEST.toml`, `docs/transfer-plan.md`, `docs/i18n.md`, `tools/manifest_check.py` | `AI-01`, `AI-03`, `SL-07`, `SL-08`, `PR-02`, `PR-06` |
+| `wayslate` | GitHub | private | context | `AI_BOOTSTRAP.md`, `README.md`, `MANIFEST.toml`, `docs/transfer-plan.md`, `docs/i18n.md`, `tools/manifest_check.py` | `AI-01`, `AI-03`, `SL-07`, `SL-08`, `PR-02`, `PR-06` |
 | `ai-context` | GitHub | private | context | `AI_BOOTSTRAP.md`, `DISCOVERY_ROUTING.md`, `SAFE_WRITE.md`, `CONVENTIONS.md`, `EVOLUTION_CAPTURE.md`, `projects/ai-orchestration/decisions.md` (D001–D036), `framework/*.md` (all active/candidate specs), `projects/ai-orchestration/{durable-learning-and-resume,correction-learning-and-epistemic-reconciliation,ephemeral-workspace-lifecycle,automatic-gates-20261027}.md`, `projects/local-llm-ollama/*`, `tools/` and `clients/genx/` trees | `CR-01..CR-04`, `CR-08..CR-11`, `CR-13`, `AE-01..AE-12`, `SW-01`, `SW-02`, `SW-04..SW-08`, `LG-01`, `LG-07..LG-09`, `TW-01`, `TW-02`, `TW-08`, `TW-09`, `AI-02`, `AI-05`, `LM-06`, `MP-01`, `MP-02`, `MP-04..MP-06`, `PR-01`, `PR-03`, `PR-04`, `PR-06` |
 | `ai-framework-control` | GitHub | private | context | `decisions/*` (`ADR-001`, `ADR-004`), `architecture/*`, `extraction/*`, `roadmap/current.md`, `proving-grounds/*`, `features/registry.json`, `features/upstream-evolution-coverage.json`, `state/checkpoints/owner-decisions-20261216.json`, `<27b-floor-notes>` | `CR-06`, `CR-07`, `CR-15`, `LG-01`, `LG-06`, `LG-10`, `TW-01`, `LM-01`, `LM-02`, `MP-01` |
 | `team-proving-ground` | GitLab | private | context | Way-of-working files only (`system/policy/{cooperative-gitlab,single-checkout,mr-human-gate,write-authorization,knowledge-promotion,context-growth-and-retention,semantic-compactness,scc,blocker-resolution,claim-calibration,cross-os-tooling}.md`, `system/routing/retrieval.md`, `system/skills/README.md`, objective skill, `system/tools/` list); zero domain data read | `CR-05`, `CR-07`, `CR-13`, `CR-14`, `CR-17`, `AE-01`, `AE-03`, `SW-03`, `LG-03`, `TW-03..TW-07`, `AI-05`, `AI-06`, `PR-07` |

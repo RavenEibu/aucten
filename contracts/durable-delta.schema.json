@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/durable-delta.schema.json",
+  "$id": "https://wayslate.invalid/contracts/durable-delta.schema.json",
   "title": "DurableDelta",
   "description": "Structured delta record representing a material state transition (or explicit no-op) captured at a work checkpoint.",
   "type": "object",

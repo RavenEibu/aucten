@@ -1,5 +1,5 @@
 /* ============================================================================
-   AUCTEN: Editorial Monochrome x Engineering Documentation System
+   WAYSLATE: Editorial Monochrome x Engineering Documentation System
    Crisp 0px geometry, pure OLED black / warm paper light, single restrained
    amber accent, pure monochrome brand marks, zero bloat.
    ============================================================================ */
@@ -405,23 +405,23 @@ code, pre, kbd, .mono {
 }
 
 .hero-drift-a {
-  animation: aucten-drift-a 16s ease-in-out infinite alternate;
+  animation: wayslate-drift-a 16s ease-in-out infinite alternate;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .hero-drift-b {
-  animation: aucten-drift-b 19s ease-in-out infinite alternate;
+  animation: wayslate-drift-b 19s ease-in-out infinite alternate;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-@keyframes aucten-drift-a {
+@keyframes wayslate-drift-a {
   0% { transform: translate(0, 0); }
   100% { transform: translate(12px, -10px); }
 }
 
-@keyframes aucten-drift-b {
+@keyframes wayslate-drift-b {
   0% { transform: translate(0, 0); }
   100% { transform: translate(-12px, -11px); }
 }
@@ -769,11 +769,11 @@ code, pre, kbd, .mono {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: aucten-marquee-left 44s linear infinite;
+  animation: wayslate-marquee-left 44s linear infinite;
 }
 
 .marquee-row.reverse .marquee-track {
-  animation: aucten-marquee-right 50s linear infinite;
+  animation: wayslate-marquee-right 50s linear infinite;
 }
 
 .marquee-stack.is-paused .marquee-track,
@@ -821,12 +821,12 @@ code, pre, kbd, .mono {
   letter-spacing: 0.06em;
 }
 
-@keyframes aucten-marquee-left {
+@keyframes wayslate-marquee-left {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 
-@keyframes aucten-marquee-right {
+@keyframes wayslate-marquee-right {
   from { transform: translateX(-50%); }
   to { transform: translateX(0); }
 }

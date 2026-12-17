@@ -1,4 +1,4 @@
-"""Read-only semantic diagnostics for a project, storage connectors, team state, or Aucten home."""
+"""Read-only semantic diagnostics for a project, storage connectors, team state, or Wayslate home."""
 import argparse
 import ast
 import hashlib
@@ -20,7 +20,7 @@ else:
 
 CONNECTOR_FILENAMES = {"storage-connector.json", "connector.json"}
 TEAM_HOOKS = ("pre-commit", "pre-push", "post-checkout")
-TEAM_HOOK_MARKER = "# Aucten team guard"
+TEAM_HOOK_MARKER = "# Wayslate team guard"
 
 
 def records(value):
@@ -60,7 +60,7 @@ def digest_file(file):
 
 
 def check_index(root, report):
-    index = root / ".aucten-state/index.sqlite"
+    index = root / ".wayslate-state/index.sqlite"
     if not index.is_file():
         return
     try:
@@ -133,7 +133,7 @@ def _is_connector_candidate(rel_parts, filename):
 
 def check_storage_connectors(root, report):
     """Validate BYO-Storage connector manifests against storage-connector.schema.json."""
-    skip_dirs = {".git", ".cache", "__pycache__", ".aucten-state", "contracts"}
+    skip_dirs = {".git", ".cache", "__pycache__", ".wayslate-state", "contracts"}
     schema = None
     for path in sorted(root.rglob("*.json")):
         if path.is_symlink() or not path.is_file():
@@ -161,7 +161,7 @@ def check_storage_connectors(root, report):
                 report("STORAGE_CONNECTOR_PARSE", "storage", path,
                        "Invalid JSON in storage connector manifest", str(exc.msg), "ERROR")
             continue
-        is_declared = isinstance(data, dict) and data.get("schema_version") == "aucten-storage-connector/v1"
+        is_declared = isinstance(data, dict) and data.get("schema_version") == "wayslate-storage-connector/v1"
         if not candidate_by_name and not is_declared:
             continue
         if schema is None:
@@ -193,7 +193,7 @@ def _git_readonly(root, *args):
 
 
 def check_team_state(root, report):
-    """Read-only diagnostics for multi-user cooperative repos with .git/aucten-team.toml."""
+    """Read-only diagnostics for multi-user cooperative repos with .git/wayslate-team.toml."""
     if not (root / ".git").exists():
         return
     raw_git_dir = _git_readonly(root, "rev-parse", "--git-dir")
@@ -207,13 +207,13 @@ def check_team_state(root, report):
     if not git_common.is_absolute():
         git_common = (root / git_common).resolve()
 
-    config_path = git_dir / "aucten-team.toml"
+    config_path = git_dir / "wayslate-team.toml"
     if not config_path.is_file():
-        config_path = git_common / "aucten-team.toml"
+        config_path = git_common / "wayslate-team.toml"
     if not config_path.is_file():
         return
 
-    config_rel = Path(".git/aucten-team.toml")
+    config_rel = Path(".git/wayslate-team.toml")
     try:
         config = tomllib.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
@@ -250,7 +250,7 @@ def check_team_state(root, report):
                 ok = False
         if not ok:
             report("TEAM_HOOK_MISSING", "team", root / ".git" / "hooks" / hook_name,
-                   "Cooperative team hook is missing or not installed by Aucten", hook_name, "WARN")
+                   "Cooperative team hook is missing or not installed by Wayslate", hook_name, "WARN")
 
     branch = _git_readonly(root, "symbolic-ref", "--short", "HEAD")
     if branch is None:
@@ -318,9 +318,9 @@ def _configured_providers_for_home(home_dir):
 
 
 def diagnose_home(home_path=None):
-    """Read-only diagnostics for $AUCTEN_HOME (rules, config, connectors, index, provider symlinks)."""
+    """Read-only diagnostics for $WAYSLATE_HOME (rules, config, connectors, index, provider symlinks)."""
     if home_path is None:
-        home_path = Path(os.environ.get("AUCTEN_HOME") or "~/.aucten").expanduser()
+        home_path = Path(os.environ.get("WAYSLATE_HOME") or "~/.wayslate").expanduser()
     home_dir = Path(home_path).expanduser().resolve()
     findings = []
 
@@ -336,8 +336,8 @@ def diagnose_home(home_path=None):
         report_rel(code, category, rel, message, evidence, severity)
 
     if not home_dir.is_dir():
-        report_rel("HOME_MISSING", "home", "home", "Aucten home directory does not exist",
-                   "run aucten init-home", "ERROR")
+        report_rel("HOME_MISSING", "home", "home", "Wayslate home directory does not exist",
+                   "run wayslate init-home", "ERROR")
         return findings
 
     required_files = (
@@ -348,7 +348,7 @@ def diagnose_home(home_path=None):
     for rel_str, code, msg in required_files:
         target = home_dir / rel_str
         if not target.is_file():
-            report_rel(code, "home", f"home/{rel_str}", msg, "run aucten init-home", "WARN")
+            report_rel(code, "home", f"home/{rel_str}", msg, "run wayslate init-home", "WARN")
 
     humans_file = home_dir / "config" / "humans.toml"
     if humans_file.is_file():
@@ -403,8 +403,8 @@ def diagnose_home(home_path=None):
             if resolved_target is not None and resolved_target.parent == skills_source:
                 report_rel("BROKEN_PROVIDER_SKILL_LINK", "home",
                            f"provider/{provider_name}/{entry.name}",
-                           "Dangling skill symlink pointing into Aucten home",
-                           f"{provider_name}: {entry.name} (run aucten sync)", "WARN")
+                           "Dangling skill symlink pointing into Wayslate home",
+                           f"{provider_name}: {entry.name} (run wayslate sync)", "WARN")
             else:
                 report_rel("BROKEN_PROVIDER_SKILL_LINK", "home",
                            f"provider/{provider_name}/{entry.name}",
@@ -537,9 +537,9 @@ def diagnose(root):
 def configure(parser):
     parser.add_argument("repo", type=Path, nargs="?", default=Path.cwd())
     parser.add_argument("--home", action="store_true",
-                        help="also diagnose $AUCTEN_HOME health, configs, connectors, and provider skill symlinks")
+                        help="also diagnose $WAYSLATE_HOME health, configs, connectors, and provider skill symlinks")
     parser.add_argument("--home-dir", type=Path, default=None,
-                        help="explicit Aucten home directory to diagnose (implies --home)")
+                        help="explicit Wayslate home directory to diagnose (implies --home)")
     parser.add_argument("--json", action="store_true")
     parser.set_defaults(run=run)
 
@@ -549,7 +549,7 @@ def run(args):
     check_home = getattr(args, "home", False) or getattr(args, "home_dir", None) is not None
     home_dir = None
     if check_home:
-        home_dir = (args.home_dir or Path(os.environ.get("AUCTEN_HOME") or "~/.aucten")).expanduser().resolve()
+        home_dir = (args.home_dir or Path(os.environ.get("WAYSLATE_HOME") or "~/.wayslate")).expanduser().resolve()
         findings = sorted(findings + diagnose_home(home_dir),
                           key=lambda f: (f["path"], f["id"], str(f["evidence"])))
     if args.json:

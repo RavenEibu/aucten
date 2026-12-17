@@ -1,4 +1,4 @@
-# Aucten kit manifest: what enters the kit, from where, and its disposition.
+# Wayslate kit manifest: what enters the kit, from where, and its disposition.
 # The kit is CUT from ai-context by this manifest; it is not a merge of repositories.
 # disposition: candidate | decided | core | module | adapter | dev-tool | history | deferred | excluded
 # Plan: RavenEibu/ai-framework-control extraction/kit-anexable-plan-20261216.md (lane K0 gives every
@@ -16,7 +16,7 @@ source = "AI_BOOTSTRAP.md"
 target = "core/AI_BOOTSTRAP.template.md"
 disposition = "core"
 source_commit = "f410dcb"
-note = "Generalized English template filled by `aucten init`."
+note = "Generalized English template filled by `wayslate init`."
 
 [[surface]]
 id = "discovery-routing"
@@ -75,7 +75,7 @@ source = "tools/framework_setup.py, tools/workspace_mapper.py"
 target = "tools/"
 disposition = "core"
 source_commit = "f410dcb"
-note = "Owner decision 2 (2026-12-16): v1 as published in Gen10, complemented by stdlib-only `aucten init`."
+note = "Owner decision 2 (2026-12-16): v1 as published in Gen10, complemented by stdlib-only `wayslate init`."
 
 [[surface]]
 id = "client-genx"
@@ -97,10 +97,10 @@ source_commit = "f410dcb"
 [[surface]]
 id = "core-rules"
 layer = "core"
-source = "Aucten universal baseline rules + per-user rules layer"
+source = "Wayslate universal baseline rules + per-user rules layer"
 target = "core/CORE_RULES.md"
 disposition = "core"
-note = "Seeded to $AUCTEN_HOME/rules/core.md alongside user-grown $AUCTEN_HOME/rules/user.md."
+note = "Seeded to $WAYSLATE_HOME/rules/core.md alongside user-grown $WAYSLATE_HOME/rules/user.md."
 
 [[surface]]
 id = "context-compiler"
@@ -129,14 +129,14 @@ source_commit = "f410dcb"
 [[surface]]
 id = "context-doctor"
 layer = "tools"
-source = "F-017 semantic-context-doctor (built natively for Aucten)"
+source = "F-017 semantic-context-doctor (built natively for Wayslate)"
 target = "tools/context_doctor.py"
 disposition = "core"
 
 [[surface]]
 id = "bounded-discovery"
 layer = "tools"
-source = "F-027 approved-root-bounded-discovery (built natively for Aucten)"
+source = "F-027 approved-root-bounded-discovery (built natively for Wayslate)"
 target = "tools/bounded_discovery.py"
 disposition = "core"
 
@@ -164,8 +164,8 @@ disposition = "core"
 [[surface]]
 id = "steward-review"
 layer = "module"
-source = "F-016 shadow-learning-steward-review (contracts + tools/aucten/review.py)"
-target = "tools/aucten/review.py"
+source = "F-016 shadow-learning-steward-review (contracts + tools/wayslate/review.py)"
+target = "tools/wayslate/review.py"
 disposition = "module"
 
 [[surface]]
@@ -225,7 +225,7 @@ source = "EVOLUTION_CAPTURE.md + agent-hub skills/CLI + full repository survey"
 target = "modules/skills-learning/"
 disposition = "module"
 source_commit = "f410dcb"
-note = "29 active generic skills, 99-skill MIT catalog, starter library.md, and single `aucten` CLI."
+note = "29 active generic skills, 99-skill MIT catalog, starter library.md, and single `wayslate` CLI."
 
 [[surface]]
 id = "team-model"
@@ -238,10 +238,10 @@ note = "Owner decisions 1 and 12: ported and generalized with synthetic tests an
 [[surface]]
 id = "knowledge-retrieval"
 layer = "module"
-source = "F-038 derived retrieval contract (built natively for Aucten)"
+source = "F-038 derived retrieval contract (built natively for Wayslate)"
 target = "modules/knowledge/"
 disposition = "module"
-note = "Disposable SQLite FTS5 / stdlib BM25 index, 1-hop explicit expansion, cited packs (`aucten index`, `aucten ask`)."
+note = "Disposable SQLite FTS5 / stdlib BM25 index, 1-hop explicit expansion, cited packs (`wayslate index`, `wayslate ask`)."
 
 [[surface]]
 id = "profile-27b"
@@ -373,7 +373,7 @@ path = "tools/framework_setup.py"
 features = ["F-014"]
 disposition = "core"
 target = "tools/init/"
-reason = "Base of `aucten init` (setup v1, owner decision 2)."
+reason = "Base of `wayslate init` (setup v1, owner decision 2)."
 
 [[gen10]]
 path = "tools/seat_state.py"

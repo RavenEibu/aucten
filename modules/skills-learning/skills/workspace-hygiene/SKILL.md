@@ -20,7 +20,7 @@ Core invariants: `EPHEMERAL_WORKSPACE != CANONICAL_CONTEXT`; `CLEANUP_READY != C
 3. **Promote with verified readback**: persist only compact validated conclusions, evidence pointers, or accepted diffs to their canonical owner (never dump whole scratch folders), verify exact committed SHA or file readback, and only then reclassify the exact scratch path as `DELETE_NOW`.
 4. **Remove ephemeral worktrees conservatively**: confirm all commits are reachable from a named local/remote ref, create and verify a `git bundle --all` backup if anything is unpushed, then run plain `git worktree remove <exact-path>` (no `--force`). Block cleanup on dirty, locked, stale, or unreferenced worktrees.
 5. **Reconcile canonical local clones**: after edits made in a temporary worktree, scratch copy, or another host, fast-forward the canonical local clone (`git fetch && git merge --ff-only`) and verify any newly created repository is cloned canonically and registered if a workspace registry check exists.
-6. **Close with a bounded record** (`aucten lang`): state owned paths, what was promoted and verified, what exact authorized paths were deleted, and what remains retained.
+6. **Close with a bounded record** (`wayslate lang`): state owned paths, what was promoted and verified, what exact authorized paths were deleted, and what remains retained.
 
 ## Known traps
 

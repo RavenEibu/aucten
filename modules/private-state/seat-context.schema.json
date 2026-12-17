@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/modules/private-state/seat-context.schema.json",
+  "$id": "https://wayslate.invalid/modules/private-state/seat-context.schema.json",
   "title": "SeatContext",
   "description": "Optional per-user private state snapshot tracking active topics, personal agenda pointers, environments, capabilities, and promotion candidates.",
   "type": "object",

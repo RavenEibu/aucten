@@ -1,4 +1,4 @@
-"""Tests verifying proactive turn continuity, auto-learning, auto-skills, and language defaults across Aucten entry docs and site."""
+"""Tests verifying proactive turn continuity, auto-learning, auto-skills, and language defaults across Wayslate entry docs and site."""
 from __future__ import annotations
 
 import pathlib
@@ -59,7 +59,7 @@ class ProactiveLoopDocsTests(unittest.TestCase):
 
     def test_start_with_ai_raw_links_resolve_in_repo_and_forbid_empty_stubs(self) -> None:
         start_txt = (ROOT / "START_WITH_AI.md").read_text(encoding="utf-8")
-        prefix = "https://raw.githubusercontent.com/RavenEibu/aucten/main/"
+        prefix = "https://raw.githubusercontent.com/RavenEibu/wayslate/main/"
         raw_paths = sorted(set(re.findall(re.escape(prefix) + r"([A-Za-z0-9._/\-]+)", start_txt)))
         self.assertGreaterEqual(len(raw_paths), 5, "START_WITH_AI.md must link canonical raw core files")
         for rel in raw_paths:

@@ -19,7 +19,7 @@ class FrameworkEvolutionTests(unittest.TestCase):
     def setUp(self):
         self.manifest = {
             "version": 1,
-            "channel_id": "aucten-framework-evolution",
+            "channel_id": "wayslate-framework-evolution",
             "generation": 2,
             "previous_generation": 1,
             "status": "PUBLISHED",

@@ -23,7 +23,7 @@ Core invariants: `USER_CORRECTION != MODEL_REGRESSION`; `ACKNOWLEDGED != RECONCI
 3. **Compute the propagation set** by dependency direction (not transcript recency): review active diagnosis, architecture model, plan, pending mutations, summaries, risk level, and task state; revise or strike every conclusion built on the invalidated premise.
 4. **Replay the next action** against the corrected model (`corrected_model + next_action -> still valid?`). If not, stop and replan instead of merely acknowledging the correction.
 5. **Check recurrence**: if the same superseded premise reappears later without new evidence, classify it as a `MODEL_REGRESSION` (propagation failure).
-6. **Persist or no-op**: record only reusable, verified, non-trivial lessons via `aucten learn` (never the whole chat); otherwise keep local or no-op. Report to the human in their language (`aucten lang`).
+6. **Persist or no-op**: record only reusable, verified, non-trivial lessons via `wayslate learn` (never the whole chat); otherwise keep local or no-op. Report to the human in their language (`wayslate lang`).
 
 ## Known traps
 
@@ -35,4 +35,4 @@ Core invariants: `USER_CORRECTION != MODEL_REGRESSION`; `ACKNOWLEDGED != RECONCI
 
 - Defend an earlier assistant success claim against newer direct runtime counterevidence.
 - Promote a local user heuristic into a universal destructive rule without blast-radius and counterexample checks.
-- Persist raw chat transcripts or one-off case corrections into `$AUCTEN_HOME/learning/inbox/`.
+- Persist raw chat transcripts or one-off case corrections into `$WAYSLATE_HOME/learning/inbox/`.

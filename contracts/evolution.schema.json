@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/evolution.schema.json",
+  "$id": "https://wayslate.invalid/contracts/evolution.schema.json",
   "title": "FrameworkEvolutionChannel",
   "description": "Consumer-facing contract for observing, verifying freshness of, and explicitly adopting framework evolution releases.",
   "type": "object",
@@ -25,7 +25,7 @@
     "channel_id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "default": "aucten-framework-evolution",
+      "default": "wayslate-framework-evolution",
       "description": "Stable identifier of the framework evolution channel."
     },
     "generation": {

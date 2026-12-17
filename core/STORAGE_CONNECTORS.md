@@ -1,18 +1,18 @@
 # Storage Connectors (BYO-Storage)
 
-Aucten is **BYO-AI and BYO-Storage**. Your knowledge, rules, decisions, and learning history live in storage **you own**.
+Wayslate is **BYO-AI and BYO-Storage**. Your knowledge, rules, decisions, and learning history live in storage **you own**.
 
 - **Git** is the default reference backend for software, infrastructure, and multi-user PR-reviewed workflows.
-- **Other storage backends** (local folders, **Google Drive** for personal finance spreadsheets and receipts, Dropbox, SharePoint, Notion, Confluence, Airtable, Nextcloud/WebDAV, S3-compatible buckets, Obsidian vaults, or custom MCP/CLI drivers) connect to the same Aucten core through the **Storage Connector Contract** (`contracts/storage-connector.schema.json`).
+- **Other storage backends** (local folders, **Google Drive** for personal finance spreadsheets and receipts, Dropbox, SharePoint, Notion, Confluence, Airtable, Nextcloud/WebDAV, S3-compatible buckets, Obsidian vaults, or custom MCP/CLI drivers) connect to the same Wayslate core through the **Storage Connector Contract** (`contracts/storage-connector.schema.json`).
 
 ```text
 ANY AI (Web Chats · OpenCode · Copilot · OpenRouter · Local 27B+)
         │
         ▼
-  AUCTEN CORE (AI_BOOTSTRAP · CORE_RULES · Router · Gates · Learn/Ask)
+  WAYSLATE CORE (AI_BOOTSTRAP · CORE_RULES · Router · Gates · Learn/Ask)
         │
         ▼
-  STORAGE CONNECTOR CONTRACT (aucten-storage-connector/v1)
+  STORAGE CONNECTOR CONTRACT (wayslate-storage-connector/v1)
    ├── git              (reference backend: commit SHA, branches, PR merges)
    ├── local_fs         (plain folder or Obsidian vault: sha256 + proposal folder)
    ├── google_drive     (Drive folder + Sheets/PDFs/Markdown: revisionId + staging)
@@ -22,7 +22,7 @@ ANY AI (Web Chats · OpenCode · Copilot · OpenRouter · Local 27B+)
 
 ## 1. Connector Primitives
 
-Every storage connector implements six minimal, deterministic operations so Aucten's core invariants (`FRESHNESS`, `SAFE_WRITE`, `EVIDENCE`, and human-governed learning) hold regardless of where files live:
+Every storage connector implements six minimal, deterministic operations so Wayslate's core invariants (`FRESHNESS`, `SAFE_WRITE`, `EVIDENCE`, and human-governed learning) hold regardless of where files live:
 
 | Primitive | Purpose | Invariant preserved |
 |---|---|---|
@@ -31,7 +31,7 @@ Every storage connector implements six minimal, deterministic operations so Auct
 | `stat_revision(locator)` | Return current revision token (`git_commit_sha`, `drive_revision_id`, `http_etag`, `s3_version_id`, or `content_sha256`). | Freshness gate blocks stale writes fail-closed. |
 | `stage_proposal(proposal)` | Write a candidate lesson, rule edit, or data patch into the staging surface (`learning/proposals/` or a draft branch/folder) without mutating live canonical truth. | `CANDIDATE != ACCEPTED`; human approves before apply. |
 | `commit_approved(proposal_id, expected_revision)` | Apply a human-approved change with compare-and-swap on `expected_revision` and read back the new revision token. | `CLAIM_STRENGTH <= EVIDENCE_STRENGTH`. |
-| `sync_cache(local_cache_dir)` | Optional read-only mirror into `.aucten-state/` so `aucten index build` and `aucten ask` run offline with deterministic BM25/FTS5 citations. | Derived index stays rebuildable and disposable. |
+| `sync_cache(local_cache_dir)` | Optional read-only mirror into `.wayslate-state/` so `wayslate index build` and `wayslate ask` run offline with deterministic BM25/FTS5 citations. | Derived index stays rebuildable and disposable. |
 
 ## 2. Example: Personal Finance on Google Drive
 
@@ -43,17 +43,17 @@ Many personal workflows live outside Git, such as **personal finance** stored on
   - `root_locator: "gdrive://folder/personal-finance-root"`
   - `approval_mode: "proposal_folder"` (agents stage suggested budget updates, category rules, or lessons under `proposals/` instead of overwriting live spreadsheets)
   - `freshness_token_kind: "drive_revision_id"`
-  - `auth.mode: "oauth_external_connector"` (OAuth lives in the Drive MCP runtime; zero tokens inside Aucten files)
-  - `local_cache_dir: "~/.aucten/.aucten-state/cache/finance-gdrive"` (optional local mirror for `aucten ask`)
+  - `auth.mode: "oauth_external_connector"` (OAuth lives in the Drive MCP runtime; zero tokens inside Wayslate files)
+  - `local_cache_dir: "~/.wayslate/.wayslate-state/cache/finance-gdrive"` (optional local mirror for `wayslate ask`)
 - **Daily flow:**
   1. The user asks any AI (*"How much did fixed expenses grow this quarter?"*).
-  2. Aucten routes to the `finance-gdrive` connector, checks the current Drive `revisionId`, reads the relevant sheets/CSV exports, and answers with exact file + revision citations.
+  2. Wayslate routes to the `finance-gdrive` connector, checks the current Drive `revisionId`, reads the relevant sheets/CSV exports, and answers with exact file + revision citations.
   3. On any material turn, the agent updates the working `CONTEXT` doc in place (keeping `data_artifacts` read-only and live spreadsheets untouched; if the whole Drive mount is `read_only`, it emits a copy-ready delta).
   4. If a new categorization rule or recurring procedure appears, the agent proactively asks in natural language whether to save it to `RULES`/`SKILLS` (or stages it under `proposals/` when `write_policy` is `propose_only`).
 
 ## 3. Cross-Client Connector Convergence (MCP & Native Tools)
 
-Aucten does **not** need to re-implement proprietary API clients for every cloud service. Modern AI clients (OpenCode, GitHub Copilot, OpenRouter-backed agents, desktop/web AI apps, IDE agents, and local MCP hosts) converge on the **Model Context Protocol (MCP)** (`stdio` and Streamable HTTP + OAuth) alongside local filesystem tools:
+Wayslate does **not** need to re-implement proprietary API clients for every cloud service. Modern AI clients (OpenCode, GitHub Copilot, OpenRouter-backed agents, desktop/web AI apps, IDE agents, and local MCP hosts) converge on the **Model Context Protocol (MCP)** (`stdio` and Streamable HTTP + OAuth) alongside local filesystem tools:
 
 | Storage Backend | Standard Connector / Transport | Example Endpoint or Driver |
 |---|---|---|
@@ -64,16 +64,16 @@ Aucten does **not** need to re-implement proprietary API clients for every cloud
 | **Airtable / Structured Bases** | Vendor MCP or REST/stdio bridge | `mcp.airtable.com/mcp` |
 | **Local Folder / Obsidian / NAS / S3** | Native filesystem tools or stdio MCP | Local FS, WebDAV/Nextcloud, S3 MCP |
 
-Because any MCP-capable client or local agent can expose the same storage, **any storage works with Aucten as long as it maps Aucten's six structural analogues**:
+Because any MCP-capable client or local agent can expose the same storage, **any storage works with Wayslate as long as it maps Wayslate's six structural analogues**:
 
-| Aucten Surface | Git (reference) | Cloud Drives (Google Drive, Dropbox, SharePoint) | Wikis (Notion, Confluence) | Structured Tables (Airtable) | Local / Obsidian / NAS |
+| Wayslate Surface | Git (reference) | Cloud Drives (Google Drive, Dropbox, SharePoint) | Wikis (Notion, Confluence) | Structured Tables (Airtable) | Local / Obsidian / NAS |
 |---|---|---|---|---|---|
 | **Entry (`AI_BOOTSTRAP`)** | `AI_BOOTSTRAP.md` | `AI_BOOTSTRAP.md` or pinned Doc | Pinned root page `AI_BOOTSTRAP` | `meta` table / readme view | `AI_BOOTSTRAP.md` |
 | **Router (`CONTEXT.toml`)** | `CONTEXT.toml` | `CONTEXT.toml` or folder index doc | Root index database / page tree | Registry table | `CONTEXT.toml` |
 | **Freshness token** | `git_commit_sha` | `drive_revision_id` / `content_sha256` / `http_etag` | `wiki_page_version` | `record_modified_time` | `mtime_and_sha256` |
 | **Citation format** | `path#L10-L20@SHA` | `fileId#sheet!A1:D20@rev` | `pageId#block@vN` | `base/table/recId@ts` | `relpath#L10-L20@sha256` |
 | **Safe staging** | Branch + PR / `proposals/*.patch` | `proposals/` folder or draft/suggestion copy | Draft child page (`status = Candidate`) | `proposals` table (`Pending`) | `learning/proposals/` + diff |
-| **Human apply** | Merge PR / `aucten apply` | Human accepts/moves proposal into live file | Human flips `Candidate -> Canonical` | Human approves row into live table | Human applies patch/diff |
+| **Human apply** | Merge PR / `wayslate apply` | Human accepts/moves proposal into live file | Human flips `Candidate -> Canonical` | Human approves row into live table | Human applies patch/diff |
 
 ## 4. Security and Privacy Boundaries
 

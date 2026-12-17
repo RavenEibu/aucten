@@ -6,13 +6,13 @@ Implements the Batch 10B deliverables on branch `kit/batch10b-execution-handoff-
 
 1. **Active Blocker Protocol & Handoff Preflight (`F-036`)**
    - Contracts: `contracts/blocker-packet.schema.json`, `contracts/execution-handoff.schema.json`
-   - Verifier & CLI: `tools/handoff_preflight.py`, `tools/aucten/handoff.py` (`register(commands)` for `aucten handoff-check`)
+   - Verifier & CLI: `tools/handoff_preflight.py`, `tools/wayslate/handoff.py` (`register(commands)` for `wayslate handoff-check`)
    - Enforces all 4 required handoff parts (manifest, payload files, copy-ready runner prompt, expected return contract), verbatim filename match between manifest and disk entries, shared-safe logical environment IDs, and failure-class separation (`QUERY_SHAPE_TOO_BROAD`, `EXECUTION_ENVIRONMENT_REQUIRED`, `HUMAN_EVIDENCE_REQUIRED`, `SAFETY_STOP` with permission denial finality).
    - Tests: `tests/framework/test_handoff_preflight.py`
 
 2. **Execution Plan & Policy without mandatory SeatContext (`#12`)**
    - Contract: `contracts/execution-policy.schema.json`
-   - Planner & CLI: `tools/execution_plan.py`, `tools/aucten/plan.py` (`register(commands)` for `aucten plan`)
+   - Planner & CLI: `tools/execution_plan.py`, `tools/wayslate/plan.py` (`register(commands)` for `wayslate plan`)
    - Composes invariants, topology, user policy, environment capabilities, and task requirements without requiring `SeatContext`, selecting the lowest sufficient execution layer and emitting a deterministic worker provenance record (`worker_id`, `execution_backend`, `provider`, `cost_class`, `input_contract_hash`, `output_hash`). Blocks silent expensive fallbacks, misattributed native subagents, and fan-out overflows.
    - Tests: `tests/framework/test_execution_plan.py`
 
@@ -29,7 +29,7 @@ Implements the Batch 10B deliverables on branch `kit/batch10b-execution-handoff-
 
 5. **Replay & Regression Harness (`F-029`)**
    - Contract: `contracts/replay-case.schema.json`
-   - Runner & CLI: `tools/replay_harness.py`, `tools/aucten/replay.py` (`register(commands)` for `aucten replay [DIR] [--json]`)
+   - Runner & CLI: `tools/replay_harness.py`, `tools/wayslate/replay.py` (`register(commands)` for `wayslate replay [DIR] [--json]`)
    - Sanitized canonical fixture bank: `tests/replay_fixtures/01_*.json` through `08_*.json` covering authority separation, freshness, evidence-layer claim gate, privacy boundary/compaction, blocker handoff, execution policy fallback, optimistic reconciliation conflict, and ACL cross-user isolation.
    - Tests: `tests/framework/test_replay_harness.py`
 

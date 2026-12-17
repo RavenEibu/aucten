@@ -49,7 +49,7 @@ schema is present as a test fixture for the v1 tools.
 | `tools/capability_action.py` | `modules/capabilities/capability_action.py` | `framework-evolution` | `8351f6b16dec2eab2c034998909daf0c6455034d` | Relocated the existing implementation. |
 | `tools/context_budget_probe.py` | `tools/dev/context_budget_probe.py` | `framework-evolution` | `88d36cc6a37b37610334ab9d53cea259b37549ff` | Moved the read-only measurement utility into the development tools directory. |
 | `tools/evidence_claim_gate.py` | `tools/evidence_claim_gate.py` | `framework-evolution` | `fba26be2bdd416c318135341004381e36dc07dfd` | Copied unchanged. |
-| `tools/framework_evolution.py` | `tools/framework_evolution.py` | `framework-evolution` | `c63ca0663a5c5c6329b2aa565987eb96b81e7979` | Supports the Aucten channel identifier and the legacy wire identifier. |
+| `tools/framework_evolution.py` | `tools/framework_evolution.py` | `framework-evolution` | `c63ca0663a5c5c6329b2aa565987eb96b81e7979` | Supports the Wayslate channel identifier and the legacy wire identifier. |
 | `tools/framework_setup.py` | `tools/init/framework_setup.py` | `framework-evolution` | `12ec7b935d68fef01686859df53398450119c7a1` | Adjusted the default root after the move. Kept deployment v1. |
 | `tools/genx10_facade.py` | `clients/genx/genx10_facade.py` | `main` | `3ae66cf07baa6ed6a2aa094d35764a6be1c6fca8` | Updated framework references in the planner documentation. |
 | `tools/phase_context_plan.py` | `tools/phase_context_plan.py` | `framework-evolution` | `daa6f3fdf1dc3ec8f10a2abcb220667def639c59` | Copied unchanged. |
@@ -99,9 +99,9 @@ The suite needs Python 3.11 or later, Git, and `jsonschema`.
 
 ## Integration questions
 
-- How should `aucten init` supply the v1 contracts when running the legacy
+- How should `wayslate init` supply the v1 contracts when running the legacy
   setup, mapper, and private-state tools? These tools still read the target
   workspace's `framework/contracts/` for v1 validation.
 - Does the integrator want a separate release package for GenX? This batch
-  runs the client from the Aucten checkout. The standalone installer and build
+  runs the client from the Wayslate checkout. The standalone installer and build
   scripts have no matching rows in this batch's manifest scope.

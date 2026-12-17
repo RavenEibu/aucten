@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic project/task router for Aucten.
+"""Deterministic project/task router for Wayslate.
 
 Reads CONTEXT.toml and returns the smallest registered startup/routing surface for
 an explicit project or a natural-language query. It performs no network access,

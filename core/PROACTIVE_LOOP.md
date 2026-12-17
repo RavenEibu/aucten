@@ -1,6 +1,6 @@
 # Proactive Turn Loop, Auto-Learning, and Auto-Skills
 
-Aucten agents do not wait passively for the user to remember special commands or manually copy summaries between chats. By default, every Aucten-enabled agent runs a proactive continuity and improvement loop on every material turn, with the lowest possible friction for everyday users and opt-in promotion controls for advanced and team setups.
+Wayslate agents do not wait passively for the user to remember special commands or manually copy summaries between chats. By default, every Wayslate-enabled agent runs a proactive continuity and improvement loop on every material turn, with the lowest possible friction for everyday users and opt-in promotion controls for advanced and team setups.
 
 ## 1. Per-Turn Context Loop (Continue Tomorrow, Any Provider)
 
@@ -37,7 +37,7 @@ The loop works identically whether the user relies on one AI or switches across 
 
 - **Global rules stay in English** (`core/CORE_RULES.md`, generic skills, schemas) so every user shares one portable upstream core.
 - **Automatic language detection (`auto`) is the default:** write in Spanish and the agent detects Spanish and works in Spanish; write in Chinese and it works in Chinese; switch languages or collaborate in a multilingual team without manual setup.
-- **Workspace files keep their own language:** Aucten never forces translation of existing user documents, spreadsheets, or notes.
+- **Workspace files keep their own language:** Wayslate never forces translation of existing user documents, spreadsheets, or notes.
 
 ## 4. Self-Learning and Improvement by Default (Easy vs. Advanced Promotion)
 
@@ -46,30 +46,30 @@ Self-learning is **active by default**. Users never have to remember `/learn` or
 | Governance level | Who it is for | How rules and lessons improve |
 |---|---|---|
 | **Default (Easy / Solo)** | Everyday users, chat-only, personal workspaces | The agent proactively notices corrections, preferences, and lessons during work and asks in plain conversation (*"Should I save this rule for next time?"*). When the user confirms, the agent updates `RULES` (or saves the note in `PROPOSALS` if live writes require staging) immediately. |
-| **Advanced / Team (Promotion Gates)** | Power users, shared repositories, regulated or multi-user teams | Candidates are captured into `learning/inbox/` (`aucten learn`), triaged with `aucten review` into `learning/decisions/`, distilled into reviewable patches (`learning/proposals/*.patch`), applied via `aucten apply` or PR merge, and optionally promoted from a project workspace into shared team or upstream frameworks. |
+| **Advanced / Team (Promotion Gates)** | Power users, shared repositories, regulated or multi-user teams | Candidates are captured into `learning/inbox/` (`wayslate learn`), triaged with `wayslate review` into `learning/decisions/`, distilled into reviewable patches (`learning/proposals/*.patch`), applied via `wayslate apply` or PR merge, and optionally promoted from a project workspace into shared team or upstream frameworks. |
 
 In both levels, **nothing modifies standing rules silently without human confirmation** (`CANDIDATE != ACCEPTED`, `SHADOW != HIDDEN`).
 
 ## 5. Proactive Auto-Skills
 
-Skills are reusable procedures loaded only when relevant. An Aucten agent manages skills proactively instead of waiting for manual CLI commands:
+Skills are reusable procedures loaded only when relevant. An Wayslate agent manages skills proactively instead of waiting for manual CLI commands:
 
 1. **Spot recurring procedures:** When the same multi-step workflow appears twice (for example reconciling monthly statements, reviewing PRs, formatting briefs, or triaging incidents), the agent proactively offers to activate a matching skill from the catalog or forge a new skill.
 2. **Improve skills on real friction:** If an active skill misses a step or causes a user correction, the agent proactively proposes patching that skill right after fixing the task.
 3. **Retire stale skills:** When active skills sit unused for long periods, the agent proposes moving them to `catalog/retired/` so context stays compact and fast.
-4. **Same two-tier approval:** In Default (Easy) mode, a plain-language "yes" saves or updates the skill. In Advanced/Team mode, the agent creates a proposal patch (`aucten skills activate/retire` + `aucten apply` + `aucten sync`).
+4. **Same two-tier approval:** In Default (Easy) mode, a plain-language "yes" saves or updates the skill. In Advanced/Team mode, the agent creates a proposal patch (`wayslate skills activate/retire` + `wayslate apply` + `wayslate sync`).
 
 ## 6. Multiple Tasks & Multi-User Workspaces
 
-Aucten scales from one chat to many concurrent tasks and multiple human contributors without changing core mechanics:
+Wayslate scales from one chat to many concurrent tasks and multiple human contributors without changing core mechanics:
 
 ### Multiple tasks inside one project
 - **Project level vs. task level:** `CONTEXT` (or `context.md`) holds project-wide truth and an index of active tasks. Each active task lives in its own isolated capsule (`Tasks/<slug>` in Drive/Notion/folders, `tasks/<slug>.md`, or a self-contained `tasks/<id>/` directory with `current.md`, `evidence/`, `history/`, and `candidates/`).
 - **Strict isolation:** When working on Task A, the agent loads only project startup files plus Task A's capsule, never all tasks at once. Per-turn updates write only to Task A's capsule (and update project `CONTEXT` only when project-level state changes).
-- **Deterministic routing and parallel threads:** `aucten route` resolves both numeric ticket IDs (such as `#11208`) and alphanumeric task slugs (such as `dns-migration`) from frontmatter, failing closed on ambiguity. For parallel, paused, blocked, forked, or merged tasks within a project, `aucten thread` tracks atomic `ACTIVE | PAUSED | BLOCKED | JOINED | SUPERSEDED` state with explicit dependencies and monotonic `WorkContext` epochs.
+- **Deterministic routing and parallel threads:** `wayslate route` resolves both numeric ticket IDs (such as `#11208`) and alphanumeric task slugs (such as `dns-migration`) from frontmatter, failing closed on ambiguity. For parallel, paused, blocked, forked, or merged tasks within a project, `wayslate thread` tracks atomic `ACTIVE | PAUSED | BLOCKED | JOINED | SUPERSEDED` state with explicit dependencies and monotonic `WorkContext` epochs.
 
 ### Multi-user cooperative workspaces (shared engineering or operations teams)
-When multiple people share one project repository or storage root, Aucten separates four authority surfaces:
+When multiple people share one project repository or storage root, Wayslate separates four authority surfaces:
 
 | Surface | Path / Analogue | Owner & Rule |
 |---|---|---|

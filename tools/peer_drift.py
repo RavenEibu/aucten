@@ -14,7 +14,7 @@ import sys
 from pathlib import PurePosixPath
 from typing import Any
 
-SCHEMA = "aucten/peer-drift-evidence/v1"
+SCHEMA = "wayslate/peer-drift-evidence/v1"
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 LABELS = {
     "CONFIRMED_MERGE_CONFLICT",

@@ -11,7 +11,7 @@ assert SPEC and SPEC.loader
 ep = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ep)
 
-from tools.aucten import plan as aucten_plan  # noqa: E402
+from tools.wayslate import plan as wayslate_plan  # noqa: E402
 
 
 def _base_policy() -> dict:
@@ -149,10 +149,10 @@ class ExecutionPlanTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertEqual("MAX_FAN_OUT_EXCEEDED", res["error_code"])
 
-    def test_aucten_plan_cli_register(self):
-        parser = argparse.ArgumentParser(prog="aucten")
+    def test_wayslate_plan_cli_register(self):
+        parser = argparse.ArgumentParser(prog="wayslate")
         commands = parser.add_subparsers(required=True)
-        aucten_plan.register(commands)
+        wayslate_plan.register(commands)
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "policy.json").write_text(json.dumps(_base_policy()), encoding="utf-8")

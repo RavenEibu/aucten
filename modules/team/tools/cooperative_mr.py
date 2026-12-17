@@ -64,7 +64,7 @@ def draft(root, forge, context, title, body, expected=None):
 
 def review(forge, project_id, number, comment=None):
     refs, contributor, _ = request_snapshot(forge, project_id, number)
-    marker = (f"Aucten approval for {forge.config.provider} project {project_id} request {number}\n"
+    marker = (f"Wayslate approval for {forge.config.provider} project {project_id} request {number}\n"
               f"head {refs['source']} {refs['head']}\n"
               f"base {refs['target']} {refs['base']}")
     result = {"request": number, **refs}

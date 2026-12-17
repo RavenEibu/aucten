@@ -177,7 +177,7 @@ Do not store secrets, credentials, raw private datasets, or stale plans presente
 
 ## 10. On-demand references
 
-Read these only when the current task needs them (core files live in the Aucten kit when available):
+Read these only when the current task needs them (core files live in the Wayslate kit when available):
 
 - `CONTEXT.toml`: machine-readable project, source, and structured-index registry.
 - `core/DISCOVERY_ROUTING.md`: deterministic discovery ladder, route selection, and stop conditions.

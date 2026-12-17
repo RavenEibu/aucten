@@ -1,8 +1,8 @@
 # GenX changelog
 
-## Aucten port
+## Wayslate port
 
-The launcher uses the pre-display helpers bundled with Aucten. The external
+The launcher uses the pre-display helpers bundled with Wayslate. The external
 tools pin remains available when explicitly configured. Help, status messages,
 and model prompt instructions are in English. The prompt asks the model to
 answer in the operator's language.

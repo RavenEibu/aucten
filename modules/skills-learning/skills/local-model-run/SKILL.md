@@ -18,7 +18,7 @@ Core invariants: `ROUTING != AUTHORIZATION`; `LOWEST_SUFFICIENT_LAYER_WINS`; `10
 3. **Stop on objective early exit**: if the test suite exits `0` with zero failures, return the solution immediately—zero extra critic or synthesis passes.
 4. **Cap blind self-repair at 1 cycle with checkpoint rollback**: checkpoint the best passing version before each edit. Allow at most **1** local traceback repair cycle. If failures persist, oscillate on the same error signature, or regress below the prior best score, roll back to the best checkpoint and escalate to a stronger arbiter model (or frontier/human).
 5. **Clear state between roles and cycles**: wipe intermediate chat reasoning between turns and pass only three clean inputs: immutable original spec, current diff, and structured sandbox failure report.
-6. **Measure cleanly and log**: check `finish_reason=length` (exhausted reasoning tokens) separately from logic or quantization defects, poll VRAM continuously during benchmarks (not end-of-turn), and record outcomes via `aucten route-log log`. Report in the human's language (`aucten lang`).
+6. **Measure cleanly and log**: check `finish_reason=length` (exhausted reasoning tokens) separately from logic or quantization defects, poll VRAM continuously during benchmarks (not end-of-turn), and record outcomes via `wayslate route-log log`. Report in the human's language (`wayslate lang`).
 
 ## Known traps
 

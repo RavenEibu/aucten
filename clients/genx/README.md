@@ -5,7 +5,7 @@ answer passes through `PreDisplayController`. The controller publishes it after
 a verified compare-and-swap (CAS) and readback, or after verifying that the turn
 requires no writes. This guarantee applies to turns in this CLI.
 
-## Run from an Aucten checkout
+## Run from an Wayslate checkout
 
 Requirements are Python 3.10 or newer, Git, and the selected adapter's executable
 on `PATH`. Claude Code is the default adapter. Set `GENX_ADAPTER=codex` to select
@@ -45,9 +45,9 @@ partial output. See [CHANGELOG.md](CHANGELOG.md) for changes and revocation deta
   status verbosity.
 - `GENX_AI_CONTEXT` can point to the tools directory of an external checkout.
   `pins.json` records the required external commit. `GENX_ALLOW_UNPINNED=1`
-  explicitly bypasses the external commit check. A normal Aucten checkout uses
+  explicitly bypasses the external commit check. A normal Wayslate checkout uses
   the bundled helpers.
 
-Run the automated tests from the Aucten root with
+Run the automated tests from the Wayslate root with
 `python3 -m unittest discover -s tests -v`. The tests use synthetic subprocesses
 by default. `GENX_REAL_MODEL=1` enables the live Claude Code smoke test.

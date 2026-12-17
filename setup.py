@@ -1,4 +1,4 @@
-"""Collect kit assets into share/aucten for non-editable wheel, pipx, and uv tool installs."""
+"""Collect kit assets into share/wayslate for non-editable wheel, pipx, and uv tool installs."""
 from pathlib import Path
 from setuptools import setup
 
@@ -27,13 +27,13 @@ def collect_data_files():
             if not file.is_file() or file.is_symlink() or "__pycache__" in file.parts:
                 continue
             rel = file.relative_to(ROOT)
-            dest = (Path("share/aucten") / rel.parent).as_posix()
+            dest = (Path("share/wayslate") / rel.parent).as_posix()
             grouped.setdefault(dest, []).append(rel.as_posix())
     for rel_str in EXTRA_FILES:
         file = ROOT / rel_str
         if file.is_file():
             rel = file.relative_to(ROOT)
-            dest = (Path("share/aucten") / rel.parent).as_posix()
+            dest = (Path("share/wayslate") / rel.parent).as_posix()
             grouped.setdefault(dest, []).append(rel.as_posix())
     return sorted(grouped.items())
 

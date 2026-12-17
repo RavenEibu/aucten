@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/deployment-v2.schema.json",
+  "$id": "https://wayslate.invalid/contracts/deployment-v2.schema.json",
   "title": "WorkContextDeploymentV2",
   "description": "Work-context-oriented deployment contract (v2); supports individual and Git-reviewed team modes without requiring a private-seat gateway.",
   "type": "object",
@@ -55,7 +55,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512,
-      "description": "Path or reference to the Aucten framework root."
+      "description": "Path or reference to the Wayslate framework root."
     },
     "repositories": {
       "type": "array",

@@ -1,6 +1,6 @@
 # Cross-Platform Tooling Baseline (F-037)
 
-All Aucten core tools, schemas, contracts, and tests follow a strict cross-platform baseline targeting Linux, macOS, and Windows with Python 3.11+ standard library only.
+All Wayslate core tools, schemas, contracts, and tests follow a strict cross-platform baseline targeting Linux, macOS, and Windows with Python 3.11+ standard library only.
 
 ## Mandatory Rules
 

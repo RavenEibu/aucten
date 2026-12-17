@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Documentation: AUCTEN</title>
-  <meta name="description" content="Official Aucten technical manual: quickstart, core rules, BYO-Storage connectors (Git, Google Drive, local folders, S3), CLI reference, cited retrieval, and team governance.">
+  <title>Documentation: WAYSLATE</title>
+  <meta name="description" content="Official Wayslate technical manual: quickstart, core rules, BYO-Storage connectors (Git, Google Drive, local folders, S3), CLI reference, cited retrieval, and team governance.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>
     (() => {
       try {
-        const saved = localStorage.getItem("aucten_theme");
+        const saved = localStorage.getItem("wayslate_theme");
         if (saved === "light" || saved === "dark") {
           document.documentElement.dataset.theme = saved;
           return;
@@ -27,11 +27,11 @@
     <div class="topbar-left">
       <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-controls="docsSidebar" aria-expanded="false" aria-label="Toggle sidebar">MENU</button>
       <a class="brand-link" href="index.html">
-        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten emblem">
-        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
-        <span>AUCTEN</span>
+        <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="Wayslate emblem">
+        <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="Wayslate emblem">
+        <span>WAYSLATE</span>
       </a>
-      <span class="ver-tag">0.11.0-pre</span>
+      <span class="ver-tag">0.11.0</span>
       <nav class="topbar-nav" aria-label="Primary">
         <a class="nav-link active" href="docs.html#start-with-ai">Docs</a>
         <a class="nav-link" href="docs.html#execution-modes">Modes</a>
@@ -50,7 +50,7 @@
         <kbd>Ctrl K</kbd>
       </button>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
-      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
+      <a class="icon-btn" href="https://github.com/RavenEibu/wayslate" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -61,13 +61,13 @@
 
     <main class="doc-main" id="docContent">
       <noscript>
-        <h1>Aucten Documentation</h1>
+        <h1>Wayslate Documentation</h1>
         <p class="doc-lead">JavaScript is disabled in this browser. Read the full Markdown manual directly in the repository:</p>
         <ul>
-          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/START_WITH_AI.md">START_WITH_AI.md (Start with any AI)</a></li>
-          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/docs/README.md">docs/README.md (Documentation hub)</a></li>
-          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/docs/cli.md">docs/cli.md (CLI reference)</a></li>
-          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/core/STORAGE_CONNECTORS.md">core/STORAGE_CONNECTORS.md (BYO-Storage connectors)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/wayslate/blob/main/START_WITH_AI.md">START_WITH_AI.md (Start with any AI)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/wayslate/blob/main/docs/README.md">docs/README.md (Documentation hub)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/wayslate/blob/main/docs/cli.md">docs/cli.md (CLI reference)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/wayslate/blob/main/core/STORAGE_CONNECTORS.md">core/STORAGE_CONNECTORS.md (BYO-Storage connectors)</a></li>
         </ul>
       </noscript>
     </main>
@@ -79,7 +79,7 @@
   </div>
 
   <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
-  <dialog class="search-dialog" id="searchModal" aria-label="Search Aucten documentation">
+  <dialog class="search-dialog" id="searchModal" aria-label="Search Wayslate documentation">
     <div class="search-modal">
       <div class="search-input-row">
         <span aria-hidden="true">&gt;_</span>
@@ -90,7 +90,7 @@
       <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
       <div class="search-foot">
         <span>Up/Down navigate &middot; Enter open</span>
-        <span>Aucten docs index</span>
+        <span>Wayslate docs index</span>
       </div>
     </div>
   </dialog>

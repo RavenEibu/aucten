@@ -23,7 +23,7 @@ Core invariants: `SEAT = AUTHENTICATED_USER`; `FETCH != MUTATE`; `SOURCE_HEAD + 
 5. **Prepare and gate exact-head PRs/MRs**:
    - Open draft/review PRs or MRs from `<user-branch>/<login>` targeting `main` (for example with `python3 modules/team/tools/cooperative_mr.py preview` and `submit`); never self-approve or self-merge.
    - For the human merge gate: record `challenge_head = H` and `challenge_target_base = T`, require manual human approval after challenge time, re-verify both `H` and `T` are unchanged before merging (for example with `cooperative_mr.py review <id> --comment <cid>`; any move requires re-approval), and immediately verify the resulting merge commit has parents `T + H` (stop and escalate `POST_MERGE_REVISION_RACE` on mismatch).
-6. **Report status** in the human's language (`aucten lang`) with exact refs, drift classes, and any unverified boundaries.
+6. **Report status** in the human's language (`wayslate lang`) with exact refs, drift classes, and any unverified boundaries.
 
 ## Known traps
 

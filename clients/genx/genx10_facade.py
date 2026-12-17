@@ -2,7 +2,7 @@
 
 This does NOT execute commands, authenticate, fetch evidence, persist checkpoints,
 or grant permission. The trusted client/controller provides capability observations
-and calls the existing Aucten authority_workspace and response_checkpoint tools.
+and calls the existing Wayslate authority_workspace and response_checkpoint tools.
 No SSH implementation is bundled here; product adapters live in project owners.
 """
 from __future__ import annotations

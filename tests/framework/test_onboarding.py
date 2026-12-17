@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from aucten import onboard, preflight
+from wayslate import onboard, preflight
 from onboarding import STAGES, blueprint, scaffold
 
 VALUES = dict(project="sample", user_id="owner", language="es-AR", mode="INDIVIDUAL_WORK",
@@ -23,7 +23,7 @@ class Onboarding(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.repo = root / "repo"
         self.home = root / "state"
-        self.enterContext(patch.dict(os.environ, AUCTEN_HOME=str(self.home)))
+        self.enterContext(patch.dict(os.environ, WAYSLATE_HOME=str(self.home)))
         self.parser = argparse.ArgumentParser()
         commands = self.parser.add_subparsers()
         onboard.register(commands)

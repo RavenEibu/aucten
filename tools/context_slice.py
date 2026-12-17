@@ -330,7 +330,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 def run(args: argparse.Namespace) -> int:
     if args.section and args.lines:
-        print("aucten slice: use either --section or --lines, not both", file=sys.stderr)
+        print("wayslate slice: use either --section or --lines, not both", file=sys.stderr)
         return 2
     try:
         if args.section:

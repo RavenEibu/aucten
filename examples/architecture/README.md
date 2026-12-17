@@ -1,6 +1,6 @@
 # Architecture example: Courtyard House 04
 
-Synthetic building-architecture (CAD) project demonstrating how Aucten pairs the same generic core with a domain-specific skill (`skills/cad-layer-audit/SKILL.md`).
+Synthetic building-architecture (CAD) project demonstrating how Wayslate pairs the same generic core with a domain-specific skill (`skills/cad-layer-audit/SKILL.md`).
 
 ## Layout
 

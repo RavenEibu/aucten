@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from tools.aucten import slice_cmd
+from tools.wayslate import slice_cmd
 from tools.context_slice import BudgetExceededError, SliceError, outline_file, parse_sections, slice_lines, slice_sections
 
 SAMPLE = """---

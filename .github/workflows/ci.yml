@@ -1,4 +1,4 @@
-name: Aucten CI
+name: Wayslate CI
 
 on:
   push:
@@ -33,8 +33,8 @@ jobs:
 
       - name: Configure synthetic Git identity for test fixtures
         run: |
-          git config --global user.name "Aucten CI"
-          git config --global user.email "ci@aucten.invalid"
+          git config --global user.name "Wayslate CI"
+          git config --global user.email "ci@wayslate.invalid"
 
       - name: Install optional schema test dependency
         run: python3 -m pip install --upgrade "jsonschema>=4.20"
@@ -51,27 +51,27 @@ jobs:
       - name: Run manifest, check, doctor, routing, and replay gates
         run: |
           python3 tools/manifest_check.py
-          ./tools/bin/aucten check .
-          ./tools/bin/aucten doctor .
-          ./tools/bin/aucten doctor examples/personal-gdrive
-          ./tools/bin/aucten doctor examples/team
-          ./tools/bin/aucten route --root examples/team --check
-          ./tools/bin/aucten replay
+          ./tools/bin/wayslate check .
+          ./tools/bin/wayslate doctor .
+          ./tools/bin/wayslate doctor examples/personal-gdrive
+          ./tools/bin/wayslate doctor examples/team
+          ./tools/bin/wayslate route --root examples/team --check
+          ./tools/bin/wayslate replay
 
       - name: Verify non-editable wheel installation (pipx / uv tool path)
         run: |
-          python3 -m venv "$RUNNER_TEMP/aucten-venv"
-          "$RUNNER_TEMP/aucten-venv/bin/python" -m pip install --upgrade pip setuptools
-          "$RUNNER_TEMP/aucten-venv/bin/python" -m pip install --no-deps --no-build-isolation .
-          AUCTEN_BIN="$RUNNER_TEMP/aucten-venv/bin/aucten"
-          export AUCTEN_HOME="$RUNNER_TEMP/aucten-home"
+          python3 -m venv "$RUNNER_TEMP/wayslate-venv"
+          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --upgrade pip setuptools
+          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --no-deps --no-build-isolation .
+          WAYSLATE_BIN="$RUNNER_TEMP/wayslate-venv/bin/wayslate"
+          export WAYSLATE_HOME="$RUNNER_TEMP/wayslate-home"
           mkdir -p "$RUNNER_TEMP/smoke-cwd"
           cd "$RUNNER_TEMP/smoke-cwd"
-          "$AUCTEN_BIN" start "$RUNNER_TEMP/demo-proj" --name "CI Demo" --owner "CI" --yes --no-sync
-          "$AUCTEN_BIN" ask "What is the current goal?"
-          "$AUCTEN_BIN" doctor "$RUNNER_TEMP/demo-proj" --home
-          "$AUCTEN_BIN" slice "$RUNNER_TEMP/demo-proj/AI_BOOTSTRAP.md" --outline
-          "$AUCTEN_BIN" replay
+          "$WAYSLATE_BIN" start "$RUNNER_TEMP/demo-proj" --name "CI Demo" --owner "CI" --yes --no-sync
+          "$WAYSLATE_BIN" ask "What is the current goal?"
+          "$WAYSLATE_BIN" doctor "$RUNNER_TEMP/demo-proj" --home
+          "$WAYSLATE_BIN" slice "$RUNNER_TEMP/demo-proj/AI_BOOTSTRAP.md" --outline
+          "$WAYSLATE_BIN" replay
 
   site-syntax:
     name: Docs site JavaScript syntax check

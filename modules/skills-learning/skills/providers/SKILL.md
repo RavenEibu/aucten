@@ -5,7 +5,7 @@ description: Map of the three agents (Claude Code, Codex, agy/Antigravity), thei
 
 # Providers and delegation
 
-Every agent shares the generic Aucten skills (`$AUCTEN_HOME/skills/`: agent-retro, benchmark-checklist, blast-radius, claim-calibrate, compact-capsule, create-verification, diagnose, epistemic-reconcile, grill, handoff, how, improve, learn, local-model-run, objective, plan-change, principles, privacy-gate, promotion-review, providers, review-change, skill-forge, tdd, to-spec, tune-prompt, unblock-handoff, unslop, why, workspace-hygiene; plus module skills such as `cooperative-sync` when enabled). Strengths and the skill catalog: `$AUCTEN_HOME/library.md`.
+Every agent shares the generic Wayslate skills (`$WAYSLATE_HOME/skills/`: agent-retro, benchmark-checklist, blast-radius, claim-calibrate, compact-capsule, create-verification, diagnose, epistemic-reconcile, grill, handoff, how, improve, learn, local-model-run, objective, plan-change, principles, privacy-gate, promotion-review, providers, review-change, skill-forge, tdd, to-spec, tune-prompt, unblock-handoff, unslop, why, workspace-hygiene; plus module skills such as `cooperative-sync` when enabled). Strengths and the skill catalog: `$WAYSLATE_HOME/library.md`.
 
 ## Who is good at what
 
@@ -52,17 +52,17 @@ What to do per verdict:
 When closing the task, log the result (seconds, never blocks):
 
 ```bash
-aucten route-log log --model claude:opus-5.5:med --type design-risk --risk high \
+wayslate route-log log --model claude:opus-5.5:med --type design-risk --risk high \
   --first-try yes --verdict ok [--escalation "from sonnet after 2 failures"] [--note "..."]
 ```
 
-Verdict: `ok`, `oversized` (a smaller model would have done) or `undersized` (it slipped, rework or rescue). Judge it on evidence (attempts, rework), not impressions. `aucten route-log summary` shows hit rates per type and model; `/improve` uses it to tune this table.
+Verdict: `ok`, `oversized` (a smaller model would have done) or `undersized` (it slipped, rework or rescue). Judge it on evidence (attempts, rework), not impressions. `wayslate route-log summary` shows hit rates per type and model; `/improve` uses it to tune this table.
 
-The strengths are provisional (2026 blog posts, no own measurements). If the user's experience contradicts them, experience wins: update `$AUCTEN_HOME/library.md` and this skill.
+The strengths are provisional (2026 blog posts, no own measurements). If the user's experience contradicts them, experience wins: update `$WAYSLATE_HOME/library.md` and this skill.
 
 ## Launching and delegating agents
 
 Launch and coordinate other agents through whatever orchestration your environment provides (native subagents, an IDE/workspace orchestrator, or isolated terminal sessions). Keep one writer per checkout or worktree, run exploratory and review tasks in read-only or sandboxed modes where available, and never approve trust prompts, hooks, or elevated permissions on the user's behalf—if a delegated agent blocks waiting for human approval, report it and stop.
 
-- Before delegating or after a problem: `grep -ril "task: <type>" "$AUCTEN_HOME/learning"` and the `learn` skill.
-- Write briefs to other agents in English; ask them to report to the human in the human's language (`aucten lang`).
+- Before delegating or after a problem: `grep -ril "task: <type>" "$WAYSLATE_HOME/learning"` and the `learn` skill.
+- Write briefs to other agents in English; ask them to report to the human in the human's language (`wayslate lang`).

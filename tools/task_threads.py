@@ -4,8 +4,8 @@ import json
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from aucten.common import atomic_write, home, locked
-from aucten.contracts import encoded, validate
+from wayslate.common import atomic_write, home, locked
+from wayslate.contracts import encoded, validate
 
 
 def transition(threads, project, context, action, thread_id=None, title=None, target=None,
@@ -53,7 +53,7 @@ def transition(threads, project, context, action, thread_id=None, title=None, ta
 def execute(project, work_context, **options):
     key = hashlib.sha256(encoded([project, work_context])).hexdigest()
     path = home() / "threads" / f"{key}.json"
-    with locked(home() / ".aucten-state/threads.lock"):
+    with locked(home() / ".wayslate-state/threads.lock"):
         threads = json.loads(path.read_bytes()) if path.exists() else {}
         if not isinstance(threads, dict):
             raise ValueError("invalid thread ledger")

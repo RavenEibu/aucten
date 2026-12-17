@@ -11,15 +11,15 @@ Core invariants: `CANDIDATE != ACCEPTED`; `HUMAN_NOMINATION != HUMAN_GATE`; `AI_
 
 ## Steps
 
-1. **Resolve role and load lazily**: determine whether the current session is acting as proposer/contributor or maintainer/steward, and open the candidate inbox on demand (e.g., `$AUCTEN_HOME/learning/inbox/` or the project's candidate inbox). Never preload candidate inboxes during routine startup.
+1. **Resolve role and load lazily**: determine whether the current session is acting as proposer/contributor or maintainer/steward, and open the candidate inbox on demand (e.g., `$WAYSLATE_HOME/learning/inbox/` or the project's candidate inbox). Never preload candidate inboxes during routine startup.
 2. **Filter quality and origin**: verify each candidate is durable, evidence-backed, and uses a deterministic hash ID (never a shared sequential counter). Preserve origin (`AI_DETECTED`, `HUMAN_NOMINATED`, `JOINT_CONFIRMED`, `REAL_REGRESSION`); a failed command is not a regression unless an expected contract was violated.
 3. **Classify novelty** using compact indexes or manifests first (and the upstream `framework-evolution` ref when checking framework novelty, never `main`):
    - `NEW_KNOWLEDGE`, `UPDATE_EXISTING` (prefer over overlapping files), `CONTRADICTS_EXISTING` (always surface—stale truth misroutes future work), `NEW_EXCEPTION`, `ALREADY_KNOWN` (drop), or `TASK_SPECIFIC` (keep local).
 4. **Verify smallest owner and claim calibration**:
-   - Route each item to its smallest owner: personal preferences to personal context, domain facts to the project repo, generic workflow lessons to `$AUCTEN_HOME` (via `/improve` + `aucten apply`), and sanitized generic mechanics upstream.
+   - Route each item to its smallest owner: personal preferences to personal context, domain facts to the project repo, generic workflow lessons to `$WAYSLATE_HOME` (via `/improve` + `wayslate apply`), and sanitized generic mechanics upstream.
    - Run `claim-calibrate`: require `claim_breadth <= evidence_breadth` (or explicit scope-validation refs) and `claim_calibration = SUPPORTED` before marking `READY_FOR_GATE`.
-5. **Surface and record a terminal decision receipt**: present candidate ID, claim, novelty, evidence level, and proposed target in the human's language (`aucten lang`). Only the designated human/steward issues terminal outcomes (`ACCEPTED`, `ACCEPTED_WITH_EDIT`, `KEEP_LOCAL`, `NEEDS_EVIDENCE`, `REWORK`, `REJECTED`, `ALREADY_SOLVED_UPSTREAM`). Persist the decision receipt with origin-to-decision provenance.
-6. **Apply as one logical change**: when applying an accepted promotion (`aucten apply` or reviewed PR), update canonical content and its discovery index together and prove the change against a small sanitized replay of the motivating case.
+5. **Surface and record a terminal decision receipt**: present candidate ID, claim, novelty, evidence level, and proposed target in the human's language (`wayslate lang`). Only the designated human/steward issues terminal outcomes (`ACCEPTED`, `ACCEPTED_WITH_EDIT`, `KEEP_LOCAL`, `NEEDS_EVIDENCE`, `REWORK`, `REJECTED`, `ALREADY_SOLVED_UPSTREAM`). Persist the decision receipt with origin-to-decision provenance.
+6. **Apply as one logical change**: when applying an accepted promotion (`wayslate apply` or reviewed PR), update canonical content and its discovery index together and prove the change against a small sanitized replay of the motivating case.
 
 ## Known traps
 

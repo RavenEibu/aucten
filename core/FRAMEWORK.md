@@ -1,6 +1,6 @@
-# Aucten Framework Overview
+# Wayslate Framework Overview
 
-Aucten is a provider-neutral, domain-agnostic context and continuity framework. It coordinates work across chats, models, tools, and environments without turning every interaction into permanent memory or binding project truth to any single AI provider.
+Wayslate is a provider-neutral, domain-agnostic context and continuity framework. It coordinates work across chats, models, tools, and environments without turning every interaction into permanent memory or binding project truth to any single AI provider.
 
 ## Core Direction
 

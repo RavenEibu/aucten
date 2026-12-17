@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/blocker-packet.schema.json",
+  "$id": "https://wayslate.invalid/contracts/blocker-packet.schema.json",
   "title": "BlockerPacket",
   "description": "Structured blocker packet separating failure classes so query-shape narrowing, execution handoffs, human evidence requests, and terminal safety stops are never conflated.",
   "type": "object",

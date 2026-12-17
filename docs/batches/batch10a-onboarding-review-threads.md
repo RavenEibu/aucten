@@ -7,19 +7,19 @@ The tools use Python 3.11+ and the standard library. Team preflight also uses Gi
 ## First run and readiness
 
 ```sh
-aucten onboard project --project sample --user-id owner --language auto \
+wayslate onboard project --project sample --user-id owner --language auto \
   --mode INDIVIDUAL_WORK --source docs --methodology incremental \
   --verification tests --collaboration review --specialist editor \
   --calibration concise --generation local
-aucten preflight project/deployment.json --user-id owner
+wayslate preflight project/deployment.json --user-id owner
 ```
 
 Omit inputs to pause at the first incomplete stage or use `--stop-at`.
 Run onboard again for the same directory with any remaining flags. The
-checkpoint and work profile live under `$AUCTEN_HOME/.aucten-state/onboarding/`
+checkpoint and work profile live under `$WAYSLATE_HOME/.wayslate-state/onboarding/`
 keyed by the resolved project directory. Use a separate home for each user.
 `--private-state` seeds a private SeatContext there. The shared deployment
-uses `aucten:kit` to reference the running kit without embedding a machine path.
+uses `wayslate:kit` to reference the running kit without embedding a machine path.
 
 The blueprint creates a thin adapter (L0), startup and current context (L1),
 a task template (L2), source routes and specialist binding (L3), and an
@@ -40,11 +40,11 @@ Use `review nominate INBOX_FILENAME --origin HUMAN_NOMINATED --ownership-level P
 after capture with `learn`. The lesson body digest identifies the candidate.
 `review list` shows high severity first. Use `review decide ID KEEP_LOCAL --reason TEXT`
 and `review history ID` for ordered receipts under
-`$AUCTEN_HOME/learning/decisions/ID/`. Approval records intent only.
+`$WAYSLATE_HOME/learning/decisions/ID/`. Approval records intent only.
 The original lesson stays in the inbox.
 
 Every thread action requires `--project ID --work-context ID`. The local
-ledger in `$AUCTEN_HOME/threads/` uses both identifiers. Start and fork take
+ledger in `$WAYSLATE_HOME/threads/` uses both identifiers. Start and fork take
 `--title` and repeatable `--depends-on ID`. Fork names the parent as its
 positional argument. Pause and block are resumable. Block requires a summary.
 Join and supersede require a source ID, `--target ID` and `--summary TEXT`.
@@ -52,14 +52,14 @@ Both participants retain the event. Terminal records remain visible in list.
 
 ## Explicit cleanup
 
-A workspace producer writes `$AUCTEN_HOME/.aucten-state/ephemeral.json`
+A workspace producer writes `$WAYSLATE_HOME/.wayslate-state/ephemeral.json`
 according to the ephemeral workspace contract. Set owner to the current user
-and list exact relative file paths under `$AUCTEN_HOME/ephemeral/OWNER/`,
+and list exact relative file paths under `$WAYSLATE_HOME/ephemeral/OWNER/`,
 each with its SHA-256 and disposition. Run `clean --plan` to inspect and
 `clean --apply` to recheck and act. No automatic collection runs.
 
 Active files remain. Unknown entries stop the entire plan before deletion.
-Promotion copies to the same relative path under `$AUCTEN_HOME/promoted/OWNER/`
+Promotion copies to the same relative path under `$WAYSLATE_HOME/promoted/OWNER/`
 and verifies the destination before deleting the source. Cleanup never
 recurses or discovers siblings. Use a quiescent workspace during apply.
 Operations are per file. After a partial failure, reconcile the manifest

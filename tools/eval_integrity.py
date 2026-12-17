@@ -9,13 +9,13 @@ from pathlib import Path
 
 
 def _schema_path():
-    env_kit = os.environ.get("AUCTEN_KIT")
+    env_kit = os.environ.get("WAYSLATE_KIT")
     candidates = []
     if env_kit:
         candidates.append(Path(env_kit).expanduser().resolve())
     candidates.extend([
         Path(__file__).resolve().parents[1],
-        Path(sys.prefix) / "share" / "aucten",
+        Path(sys.prefix) / "share" / "wayslate",
     ])
     for root in candidates:
         candidate = root / "contracts" / "benchmark-evaluation.schema.json"

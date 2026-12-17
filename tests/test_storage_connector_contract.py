@@ -23,12 +23,12 @@ class StorageConnectorContractTests(unittest.TestCase):
     def test_schema_and_doc_exist(self) -> None:
         self.assertTrue(SCHEMA_PATH.is_file())
         self.assertTrue(DOC_PATH.is_file())
-        self.assertEqual(self.schema["properties"]["schema_version"]["const"], "aucten-storage-connector/v1")
-        self.assertEqual(self.schema["$id"], "https://aucten.invalid/contracts/storage-connector.schema.json")
+        self.assertEqual(self.schema["properties"]["schema_version"]["const"], "wayslate-storage-connector/v1")
+        self.assertEqual(self.schema["$id"], "https://wayslate.invalid/contracts/storage-connector.schema.json")
 
     def test_git_reference_connector_valid(self) -> None:
         manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "core-git",
             "backend_type": "git",
             "display_name": "Primary Git Repository",
@@ -50,13 +50,13 @@ class StorageConnectorContractTests(unittest.TestCase):
 
     def test_google_drive_finance_connector_valid(self) -> None:
         manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "finance-gdrive",
             "backend_type": "google_drive",
             "display_name": "Personal Finance (Google Drive)",
             "domain": "finance",
             "root_locator": "gdrive://folder/personal-finance-root",
-            "local_cache_dir": "~/.aucten/.aucten-state/cache/finance-gdrive",
+            "local_cache_dir": "~/.wayslate/.wayslate-state/cache/finance-gdrive",
             "connector_driver": "mcp:google-drive",
             "approval_mode": "proposal_folder",
             "write_policy": "propose_only",
@@ -71,7 +71,7 @@ class StorageConnectorContractTests(unittest.TestCase):
             },
             "auth": {
                 "mode": "oauth_external_connector",
-                "credential_ref": "keyring:aucten/finance-gdrive",
+                "credential_ref": "keyring:wayslate/finance-gdrive",
             },
             "mounts": [
                 {"surface": "bootstrap", "path": "AI_BOOTSTRAP.md"},
@@ -85,7 +85,7 @@ class StorageConnectorContractTests(unittest.TestCase):
 
     def test_local_fs_connector_valid(self) -> None:
         manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "studio-local",
             "backend_type": "local_fs",
             "domain": "architecture",
@@ -105,7 +105,7 @@ class StorageConnectorContractTests(unittest.TestCase):
 
     def test_notion_wiki_connector_with_provider_bindings_valid(self) -> None:
         manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "handbook-notion",
             "backend_type": "notion",
             "display_name": "Team Handbook (Notion)",
@@ -133,7 +133,7 @@ class StorageConnectorContractTests(unittest.TestCase):
 
     def test_inline_secret_and_invalid_nested_fields_rejected(self) -> None:
         manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "bad-drive",
             "backend_type": "google_drive",
             "root_locator": "gdrive://folder/finance",

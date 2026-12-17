@@ -3,8 +3,8 @@
 
 Usage:
   python3 tools/manifest_check.py
-  AUCTEN_PRIVATE_MARKERS="host1|company" python3 tools/manifest_check.py
-  AUCTEN_PRIVATE_MARKERS_FILE="$HOME/.aucten/private-markers.txt" python3 tools/manifest_check.py
+  WAYSLATE_PRIVATE_MARKERS="host1|company" python3 tools/manifest_check.py
+  WAYSLATE_PRIVATE_MARKERS_FILE="$HOME/.wayslate/private-markers.txt" python3 tools/manifest_check.py
 
 Exit 0 when the manifest is well formed and no forbidden marker is found.
 """
@@ -28,12 +28,12 @@ SKIP = {"MANIFEST.toml", "manifest_check.py", ".git", "catalog", "__pycache__"} 
 def _load_custom_patterns():
     """Load optional owner-local private markers from env or an out-of-repo file."""
     patterns = []
-    raw_env = os.environ.get("AUCTEN_PRIVATE_MARKERS", "").strip()
+    raw_env = os.environ.get("WAYSLATE_PRIVATE_MARKERS", "").strip()
     if raw_env:
         terms = [re.escape(t.strip()) for t in re.split(r"[\n,|]+", raw_env) if t.strip()]
         if terms:
             patterns.append(re.compile(r"\b(" + "|".join(terms) + r")\b", re.I))
-    markers_file = os.environ.get("AUCTEN_PRIVATE_MARKERS_FILE", "").strip()
+    markers_file = os.environ.get("WAYSLATE_PRIVATE_MARKERS_FILE", "").strip()
     if markers_file:
         path = Path(markers_file).expanduser()
         if path.is_file():

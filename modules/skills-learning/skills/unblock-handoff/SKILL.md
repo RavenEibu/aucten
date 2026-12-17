@@ -25,7 +25,7 @@ Core invariants: `BLOCKED != STOP`; `PROVIDER_SESSION_GAP != EVIDENCE_GAP`; `QUE
 4. **Build and preflight an execution handoff** (for `EXECUTION_ENVIRONMENT_REQUIRED`):
    - Require all four parts before declaring `HANDOFF_READY`: (a) structured manifest (question, hypotheses, minimum fields, logical target environment, freshness, fallback), (b) exact payload artifacts, (c) a **copy-ready runner prompt**, and (d) preflight check proving every manifest-referenced filename exists verbatim.
    - Keep handoff metadata shared-safe: logical environment IDs only, no private paths or secrets.
-5. **Exit cleanly** with one terminal status (`RESOLVED`, `EXECUTION_ENVIRONMENT_REQUIRED`, `HUMAN_EVIDENCE_REQUIRED`, `HUMAN_DESIGN_DECISION_REQUIRED`, or `BLOCKED_EXTERNAL`) and update task state or `aucten goal` status if authorized. Report in the human's language (`aucten lang`).
+5. **Exit cleanly** with one terminal status (`RESOLVED`, `EXECUTION_ENVIRONMENT_REQUIRED`, `HUMAN_EVIDENCE_REQUIRED`, `HUMAN_DESIGN_DECISION_REQUIRED`, or `BLOCKED_EXTERNAL`) and update task state or `wayslate goal` status if authorized. Report in the human's language (`wayslate lang`).
 
 ## Known traps
 

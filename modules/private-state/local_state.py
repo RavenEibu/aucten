@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only local Git freshness manifest for Aucten workspaces.
+"""Read-only local Git freshness manifest for Wayslate workspaces.
 
 By default this script does not contact remotes and does not mutate repositories.
 Use --verify-remote to compare the checked-out branch with its remote branch via

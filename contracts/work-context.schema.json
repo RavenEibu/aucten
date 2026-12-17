@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/work-context.schema.json",
+  "$id": "https://wayslate.invalid/contracts/work-context.schema.json",
   "title": "WorkContext",
   "description": "Compact, provider-neutral canonical work state for resuming a project or task across chats, models, and environments.",
   "type": "object",

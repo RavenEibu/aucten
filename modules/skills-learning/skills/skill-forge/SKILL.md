@@ -5,22 +5,22 @@ description: Proactively learn, forge, improve, and manage reusable skills acros
 
 # Skill forge
 
-A skill is a procedure the agent loads only when it applies. Your Aucten home (`$AUCTEN_HOME`) keeps a small set of **active** skills (`skills/`, linked into every provider) and a large **catalog** of inactive ones (`catalog/<source>/`, vendored from the sources the user chose). Skills earn their place by use: learn from lessons, pull from the catalog when a need appears, forge new ones when nothing fits, and retire what nobody uses.
+A skill is a procedure the agent loads only when it applies. Your Wayslate home (`$WAYSLATE_HOME`) keeps a small set of **active** skills (`skills/`, linked into every provider) and a large **catalog** of inactive ones (`catalog/<source>/`, vendored from the sources the user chose). Skills earn their place by use: learn from lessons, pull from the catalog when a need appears, forge new ones when nothing fits, and retire what nobody uses.
 
 ## Proactive mode by default
 
 Do not wait for the user to remember skill commands. Watch during normal work and propose the smallest helpful action in the user's detected language:
 
 - **Default (Easy / Solo):** Ask in plain language (*"We have done this twice; want me to save it as a reusable skill?"* or *"Want me to update this skill with the fix we just found?"*). Once the user says yes, write or update the skill immediately.
-- **Advanced / Team:** Stage every activation, edit, creation, or retirement as a proposal in `learning/proposals/` (or branch/PR); apply only after explicit human approval (`aucten apply` + `aucten sync`).
+- **Advanced / Team:** Stage every activation, edit, creation, or retirement as a proposal in `learning/proposals/` (or branch/PR); apply only after explicit human approval (`wayslate apply` + `wayslate sync`).
 
 ## The cycle
 
-1. **Measure**: check usage (`aucten skills usage --days 60` when CLI is present, or observe which workspace skills actually fire).
-2. **Pull**: a case needs something the active set lacks -> look in the catalog first (`aucten skills list --catalog`), read the candidate, and propose activating/adapting it (`aucten skills activate <source>/<path> [--name <english-name>]`).
+1. **Measure**: check usage (`wayslate skills usage --days 60` when CLI is present, or observe which workspace skills actually fire).
+2. **Pull**: a case needs something the active set lacks -> look in the catalog first (`wayslate skills list --catalog`), read the candidate, and propose activating/adapting it (`wayslate skills activate <source>/<path> [--name <english-name>]`).
 3. **Forge**: nothing in the catalog fits -> proactively offer to create a new skill (below).
 4. **Improve**: a skill missed a step or needed a user correction -> proactively offer to patch that skill right after finishing the task.
-5. **Retire**: an active skill sits unused for 60+ days with no recent lesson pointing at it -> offer to move it to `catalog/retired/` (`aucten skills retire <skill>`, never deletes). Ask before retiring manual skills (`disable-model-invocation: true`).
+5. **Retire**: an active skill sits unused for 60+ days with no recent lesson pointing at it -> offer to move it to `catalog/retired/` (`wayslate skills retire <skill>`, never deletes). Ask before retiring manual skills (`disable-model-invocation: true`).
 
 ## When to forge a new one
 
@@ -28,22 +28,22 @@ Do not wait for the user to remember skill commands. Watch during normal work an
 - The user explained the same procedure twice, or asks for a skill.
 - A new domain shows up (a project, a trade, a recurring personal task) with its own steps, vocabulary or checks.
 
-Before forging, check `$AUCTEN_HOME/skills/` and the project's own skills (`rg -l <keyword>`): extending an existing skill beats creating a new one.
+Before forging, check `$WAYSLATE_HOME/skills/` and the project's own skills (`rg -l <keyword>`): extending an existing skill beats creating a new one.
 
 ## Where it lives
 
-- **Generic** (useful for any person or project): `$AUCTEN_HOME/skills/<name>/`. In Default (Easy / Solo) mode, write directly after the user confirms in conversation (and run `aucten sync` if CLI is installed); in Advanced / Team mode, submit a proposal patch and apply via `aucten apply`.
+- **Generic** (useful for any person or project): `$WAYSLATE_HOME/skills/<name>/`. In Default (Easy / Solo) mode, write directly after the user confirms in conversation (and run `wayslate sync` if CLI is installed); in Advanced / Team mode, submit a proposal patch and apply via `wayslate apply`.
 - **Project or workspace specific**: the workspace's own `SKILLS` surface (`Skills/` folder in Drive/Notion/local or `skills/` in a Git repo). In Default (Easy / Solo) mode, write after user confirmation; in Advanced / Team Git repos, use the project's normal branch and PR/MR flow.
 - **About one person**: not a skill; it goes to that person's `RULES` or personal context.
 
 ## How
 
-1. **Name**: short, kebab-case, verb or noun (`review-change`, `monthly-reconcile`). Keep generic `$AUCTEN_HOME` skill names in English and check they do not clash with built-in commands of the user's AI client.
+1. **Name**: short, kebab-case, verb or noun (`review-change`, `monthly-reconcile`). Keep generic `$WAYSLATE_HOME` skill names in English and check they do not clash with built-in commands of the user's AI client.
 2. **Description** (one or two sentences): what it does and exact triggers ("Use for ..., when ..."). The description is what makes it fire; test it against two real phrasings the user has used.
 3. **Body**: steps in imperative, each one checkable; known traps with the evidence that taught them; what not to do. Under ~60 lines; long reference material goes in a sibling file the skill points to.
-4. **Language**: write generic `$AUCTEN_HOME` skills in English so they stay portable; write workspace-local skills in the workspace's declared language. Output toward the human follows automatic language detection (`auto`, or `aucten lang` when configured).
+4. **Language**: write generic `$WAYSLATE_HOME` skills in English so they stay portable; write workspace-local skills in the workspace's declared language. Output toward the human follows automatic language detection (`auto`, or `wayslate lang` when configured).
 5. **Prove it**: run the skill once on the real case that motivated it and keep the evidence. An untested skill is a draft.
-6. **Wire it**: in CLI setups, run `aucten sync` (or `aucten apply` in Advanced mode) so generic skills link into all configured clients, and mention new generic skills in `library.md`. In chat-only/Drive/Notion setups, reference the new skill from `SKILLS` or `AI_BOOTSTRAP`.
+6. **Wire it**: in CLI setups, run `wayslate sync` (or `wayslate apply` in Advanced mode) so generic skills link into all configured clients, and mention new generic skills in `library.md`. In chat-only/Drive/Notion setups, reference the new skill from `SKILLS` or `AI_BOOTSTRAP`.
 
 ## Do not
 

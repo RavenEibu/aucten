@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/storage-connector.schema.json",
-  "title": "Aucten Storage Connector Contract",
-  "description": "Declares a pluggable storage backend for Aucten context, rules, knowledge, and governed proposals. Git is the reference backend; local filesystems, Google Drive, Nextcloud/WebDAV, S3-compatible stores, Obsidian vaults, and custom connectors share the same contract.",
+  "$id": "https://wayslate.invalid/contracts/storage-connector.schema.json",
+  "title": "Wayslate Storage Connector Contract",
+  "description": "Declares a pluggable storage backend for Wayslate context, rules, knowledge, and governed proposals. Git is the reference backend; local filesystems, Google Drive, Nextcloud/WebDAV, S3-compatible stores, Obsidian vaults, and custom connectors share the same contract.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "aucten-storage-connector/v1"
+      "const": "wayslate-storage-connector/v1"
     },
     "connector_id": {
       "type": "string",
@@ -139,7 +139,7 @@
         "credential_ref": {
           "type": "string",
           "pattern": "^(env|keyring|mcp|oauth|ssh):[A-Za-z0-9_./:-]+$",
-          "description": "Symbolic reference such as env:GDRIVE_OAUTH_PROFILE or keyring:aucten/finance-drive; never a raw secret."
+          "description": "Symbolic reference such as env:GDRIVE_OAUTH_PROFILE or keyring:wayslate/finance-drive; never a raw secret."
         }
       }
     },

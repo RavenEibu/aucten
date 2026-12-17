@@ -7,7 +7,7 @@
 Precedence: --detail flag > GENX_DETAIL env > $GENX_HOME/config.json {"detail": ...} > normal.
 The level only changes how much is explained. EVERY failure kind keeps its marker and the fact that the
 answer was withheld at every level (errors are never suppressed), and the level never touches stdout
-(the gated model answer is printed by `publish`, independent of detail). Pure module: no genx/Aucten imports.
+(the gated model answer is printed by `publish`, independent of detail). Pure module: no genx/Wayslate imports.
 """
 from __future__ import annotations
 

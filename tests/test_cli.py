@@ -16,17 +16,17 @@ class CLI(unittest.TestCase):
         self.directory = Path(temp.name).resolve()
         self.account = self.directory / "account"
         self.account.mkdir()
-        self.root = self.directory / "aucten home"
+        self.root = self.directory / "wayslate home"
         self.env = {
             **os.environ, "HOME": str(self.account), "USERPROFILE": str(self.account),
-            "CODEX_HOME": str(self.account / "codex"), "AUCTEN_HOME": str(self.root),
-            "AUCTEN_HUMAN": "sam", "PYTHONPATH": str(TOOLS), "GIT_CONFIG_NOSYSTEM": "1",
+            "CODEX_HOME": str(self.account / "codex"), "WAYSLATE_HOME": str(self.root),
+            "WAYSLATE_HUMAN": "sam", "PYTHONPATH": str(TOOLS), "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_CONFIG_GLOBAL": os.devnull,
         }
         self.cli("init-home")
 
     def cli(self, *args, data="", code=0, cwd=None):
-        result = subprocess.run([sys.executable, "-m", "aucten", *args], input=data,
+        result = subprocess.run([sys.executable, "-m", "wayslate", *args], input=data,
                                 cwd=cwd or self.directory, env=self.env, text=True, capture_output=True)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return result
@@ -44,7 +44,7 @@ class CLI(unittest.TestCase):
 
     def repo(self):
         self.git("init", "-q")
-        self.git("config", "user.name", "Aucten Test")
+        self.git("config", "user.name", "Wayslate Test")
         self.git("config", "user.email", "test@example.invalid")
         self.git("add", "-A")
         self.git("commit", "-qm", "Initial home")
@@ -222,8 +222,8 @@ class InitHomeSeedTest(unittest.TestCase):
         from pathlib import Path
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
-            env = dict(os.environ, AUCTEN_HOME=str(Path(tmp) / "home"), PYTHONPATH=str(root / "tools"), HOME=tmp)
-            subprocess.run([sys.executable, "-m", "aucten", "init-home"], env=env, check=True, capture_output=True)
+            env = dict(os.environ, WAYSLATE_HOME=str(Path(tmp) / "home"), PYTHONPATH=str(root / "tools"), HOME=tmp)
+            subprocess.run([sys.executable, "-m", "wayslate", "init-home"], env=env, check=True, capture_output=True)
             h = Path(tmp) / "home"
             self.assertTrue((h / "skills" / "learn" / "SKILL.md").is_file())
             self.assertTrue((h / "skills" / "cooperative-sync" / "SKILL.md").is_file())
@@ -234,7 +234,7 @@ class InitHomeSeedTest(unittest.TestCase):
             self.assertTrue((h / "rules" / "AGENTS.md").is_file())
             (h / "skills" / "learn" / "SKILL.md").write_text("mine", encoding="utf-8")
             (h / "rules" / "user.md").write_text("my-rule", encoding="utf-8")
-            subprocess.run([sys.executable, "-m", "aucten", "init-home"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, "-m", "wayslate", "init-home"], env=env, check=True, capture_output=True)
             self.assertEqual((h / "skills" / "learn" / "SKILL.md").read_text(encoding="utf-8"), "mine")   # never overwritten
             self.assertEqual((h / "rules" / "user.md").read_text(encoding="utf-8"), "my-rule")            # never overwritten
 
@@ -247,7 +247,7 @@ class InitProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, PYTHONPATH=str(root / "tools"), HOME=tmp)
             repo = Path(tmp) / "proj"
-            cmd = [sys.executable, "-m", "aucten", "init", str(repo), "--name", 'Garden "Log"', "--owner", "Sam", "--language", "en-US"]
+            cmd = [sys.executable, "-m", "wayslate", "init", str(repo), "--name", 'Garden "Log"', "--owner", "Sam", "--language", "en-US"]
             subprocess.run(cmd, env=env, check=True, capture_output=True)
             text = (repo / "AI_BOOTSTRAP.md").read_text()
             self.assertIn('Garden "Log"', text); self.assertNotIn("{{", text)
@@ -271,24 +271,24 @@ class StartWizardTest(unittest.TestCase):
             t = Path(tmp)
             h = t / "home"
             proj = t / "demo-garden"
-            env = dict(os.environ, AUCTEN_HOME=str(h), PYTHONPATH=str(root / "tools"), HOME=tmp, CODEX_HOME=str(t / ".codex"))
+            env = dict(os.environ, WAYSLATE_HOME=str(h), PYTHONPATH=str(root / "tools"), HOME=tmp, CODEX_HOME=str(t / ".codex"))
             cmd = [
-                sys.executable, "-m", "aucten", "start", str(proj),
+                sys.executable, "-m", "wayslate", "start", str(proj),
                 "--name", "Demo Garden", "--owner", "Alex", "--language", "es-AR", "--mode", "solo", "--yes",
             ]
             res = subprocess.run(cmd, env=env, check=True, capture_output=True, text=True)
             self.assertIn("Ready.", res.stdout)
-            self.assertIn("AUCTEN_CHECK=PASS", res.stdout)
+            self.assertIn("WAYSLATE_CHECK=PASS", res.stdout)
             self.assertTrue((h / "rules" / "core.md").is_file())
             self.assertTrue((h / "rules" / "user.md").is_file())
             self.assertTrue((proj / "AI_BOOTSTRAP.md").is_file())
             dep = json.loads((proj / "deployment.json").read_text(encoding="utf-8"))
             self.assertEqual(dep["mode"], "INDIVIDUAL_WORK")
             self.assertEqual(dep["users"][0]["language"], "es-AR")
-            pf = subprocess.run([sys.executable, "-m", "aucten", "preflight", str(proj), "--user-id", "alex"],
+            pf = subprocess.run([sys.executable, "-m", "wayslate", "preflight", str(proj), "--user-id", "alex"],
                                 env=env, check=True, capture_output=True, text=True)
             self.assertIn('"ready": true', pf.stdout)
-            ask = subprocess.run([sys.executable, "-m", "aucten", "ask", "Demo Garden"],
+            ask = subprocess.run([sys.executable, "-m", "wayslate", "ask", "Demo Garden"],
                                  env=env, check=True, capture_output=True, text=True)
             self.assertIn("demo-garden:", ask.stdout)
 

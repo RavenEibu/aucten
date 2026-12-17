@@ -1,18 +1,18 @@
 # Core rules
 
-Universal baseline rules for any person using Aucten, across any domain (software, operations, creative work, research, finance, architecture) and any AI provider or local model.
+Universal baseline rules for any person using Wayslate, across any domain (software, operations, creative work, research, finance, architecture) and any AI provider or local model.
 
-These core rules are the starting contract (`$AUCTEN_HOME/rules/core.md`). User-specific rules grow in `$AUCTEN_HOME/rules/user.md` (or workspace `RULES`): in default solo mode, the agent proposes updates in plain conversation and saves them once you confirm; in advanced or team mode, lessons flow through `aucten learn` -> `aucten review` / proposals -> `aucten apply`. Project-specific rules live inside each project's `AI_BOOTSTRAP.md`; when a project rule is stricter, the stricter rule wins.
+These core rules are the starting contract (`$WAYSLATE_HOME/rules/core.md`). User-specific rules grow in `$WAYSLATE_HOME/rules/user.md` (or workspace `RULES`): in default solo mode, the agent proposes updates in plain conversation and saves them once you confirm; in advanced or team mode, lessons flow through `wayslate learn` -> `wayslate review` / proposals -> `wayslate apply`. Project-specific rules live inside each project's `AI_BOOTSTRAP.md`; when a project rule is stricter, the stricter rule wins.
 
 ## 1. Language
 
 - Global framework rules, skills, lessons, and inter-agent briefs stay in **English** so updates remain portable worldwide.
-- Default to **`auto`** language detection: match whatever language the human writes in (Spanish, Chinese, English, Japanese, French, or any other) unless explicitly overridden in `$AUCTEN_HOME/config/humans.toml` (read via `aucten lang`) or in conversation.
+- Default to **`auto`** language detection: match whatever language the human writes in (Spanish, Chinese, English, Japanese, French, or any other) unless explicitly overridden in `$WAYSLATE_HOME/config/humans.toml` (read via `wayslate lang`) or in conversation.
 - Keep each workspace's files in that workspace's own language; never force translation.
 
 ## 2. Route before loading
 
-- Start from the project or storage root's `AI_BOOTSTRAP.md` and `CONTEXT.toml` (or `aucten route`), whether backed by Git, a local folder, Google Drive, or another declared storage connector.
+- Start from the project or storage root's `AI_BOOTSTRAP.md` and `CONTEXT.toml` (or `wayslate route`), whether backed by Git, a local folder, Google Drive, or another declared storage connector.
 - Load only the smallest sufficient context for the active request.
 - Never scan entire repositories or preload unrelated tasks, history, or logs "just in case".
 
@@ -36,24 +36,24 @@ These core rules are the starting contract (`$AUCTEN_HOME/rules/core.md`). User-
 
 - **Always proactive by default:** Do not wait for the user to remember slash commands. When a correction, preference, reusable lesson, or repeated workflow (2+ times) appears, surface it directly in natural conversation in the user's language (`SHADOW != HIDDEN`).
 - **Default (Easy / Solo):** Ask in plain language whether to save the rule or forge/update the skill. Once the user confirms, update `RULES` or the active skill immediately.
-- **Advanced / Team (Promotion):** Capture candidates with `aucten learn` into `learning/inbox/`, triage inbox lessons with `aucten review`, distill approved changes into `learning/proposals/*.patch`, and apply only with explicit human approval (`aucten apply` or PR merge). Promote reusable findings to shared or upstream repos only through steward review.
-- **Proactive auto-skills:** Offer to activate a matching catalog skill or forge a new skill when a procedure repeats, propose improving a skill immediately after a real correction, and propose retiring unused skills (`aucten skills retire`) instead of accumulating prompt bloat.
-- Keep `rules/core.md` clean and generic (in English); accumulate personal rules in `$AUCTEN_HOME/rules/user.md` (or workspace `RULES`).
+- **Advanced / Team (Promotion):** Capture candidates with `wayslate learn` into `learning/inbox/`, triage inbox lessons with `wayslate review`, distill approved changes into `learning/proposals/*.patch`, and apply only with explicit human approval (`wayslate apply` or PR merge). Promote reusable findings to shared or upstream repos only through steward review.
+- **Proactive auto-skills:** Offer to activate a matching catalog skill or forge a new skill when a procedure repeats, propose improving a skill immediately after a real correction, and propose retiring unused skills (`wayslate skills retire`) instead of accumulating prompt bloat.
+- Keep `rules/core.md` clean and generic (in English); accumulate personal rules in `$WAYSLATE_HOME/rules/user.md` (or workspace `RULES`).
 
 ## 7. Privacy and secret hygiene
 
 - Never write secrets, tokens, credentials, personal identifiers, or private state into shared or public repositories, lessons, or receipts.
-- Run secret and privacy checks (`aucten privacy-check`, `aucten check`) before persisting or sharing artifacts.
+- Run secret and privacy checks (`wayslate privacy-check`, `wayslate check`) before persisting or sharing artifacts.
 - Keep private state separated from shared context; never use a shared folder as a privacy boundary.
 
 ## 8. Independent verification
 
-- Verify changes with deterministic checks first (`aucten check`, `aucten doctor`, `aucten replay`, project tests), not prose confidence.
+- Verify changes with deterministic checks first (`wayslate check`, `wayslate doctor`, `wayslate replay`, project tests), not prose confidence.
 - On non-trivial changes, use an independent reviewer (ideally a different provider/model than the author) and verify every finding before fixing.
 - Never merge to protected branches or publish on the human's behalf unless explicitly authorized by repository policy.
 
 ## 9. Model and provider discipline
 
-- Route each task to the lowest sufficient layer and model (`aucten plan`, `providers` skill).
+- Route each task to the lowest sufficient layer and model (`wayslate plan`, `providers` skill).
 - Never silently escalate to an expensive tier without human approval.
-- Log outcomes (`aucten route-log`) so routing adapts to the user's real experience rather than assumptions.
+- Log outcomes (`wayslate route-log`) so routing adapts to the user's real experience rather than assumptions.

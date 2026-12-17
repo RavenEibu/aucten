@@ -11,8 +11,8 @@ Each concurrent workstream lives in its own folder so contributors do not collid
 
 ## Setup summary
 
-1. Bootstrap the repository with `aucten init` and copy `modules/team/` into the repo.
-2. Each contributor creates a local `.git/aucten-team.toml` from `modules/team/config.example.toml` (kept out of Git).
+1. Bootstrap the repository with `wayslate init` and copy `modules/team/` into the repo.
+2. Each contributor creates a local `.git/wayslate-team.toml` from `modules/team/config.example.toml` (kept out of Git).
 3. Install the cooperative hooks with `python3 modules/team/tools/install_cooperative_hooks.py --install`.
 4. Before shared edits or PRs, run `cooperative-sync` (`modules/team/skills/cooperative-sync/SKILL.md`).
-5. Route directly to a task folder with `aucten route --root examples/team --query "invoice-idempotency"`.
+5. Route directly to a task folder with `wayslate route --root examples/team --query "invoice-idempotency"`.

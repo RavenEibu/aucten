@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/execution-policy.schema.json",
+  "$id": "https://wayslate.invalid/contracts/execution-policy.schema.json",
   "title": "ExecutionPolicy",
   "description": "User-scoped execution policy governing preferred backends, cost/scarcity classes, explicit fallback rules, and fan-out bounds without requiring SeatContext.",
   "type": "object",

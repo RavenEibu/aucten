@@ -5,9 +5,9 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from aucten.common import atomic_write, git, home, locked
-from aucten.contracts import encoded, validate
-from aucten.init_project import ADAPTER, CONTEXT, CONTEXT_MD, KIT
+from wayslate.common import atomic_write, git, home, locked
+from wayslate.contracts import encoded, validate
+from wayslate.init_project import ADAPTER, CONTEXT, CONTEXT_MD, KIT
 
 STAGES = {
     "UNINITIALIZED": (),
@@ -24,7 +24,7 @@ STAGES = {
 def deployment(values):
     project = values["project"]
     data = dict(version=2, deployment_id=project, mode=values["mode"],
-                context_registry="CONTEXT.toml", framework_root="aucten:kit",
+                context_registry="CONTEXT.toml", framework_root="wayslate:kit",
                 users=[dict(user_id=values["user_id"], language=values["language"])],
                 repositories=[dict(repository_id=project, role="PROJECT_CONTEXT",
                                    location=".", authority=True)],
@@ -115,7 +115,7 @@ def seed_private_state(folder, profile):
 
 def onboard(root, updates, stop_at=None):
     root = root.resolve()
-    folder = home() / ".aucten-state/onboarding" / hashlib.sha256(bytes(root)).hexdigest()
+    folder = home() / ".wayslate-state/onboarding" / hashlib.sha256(bytes(root)).hexdigest()
     if home().is_relative_to(root) or folder.resolve() != folder:
         raise ValueError("private onboarding state must be outside the project")
     state = folder / "state.json"
@@ -154,7 +154,7 @@ def preflight(path, user, branch):
         raise ValueError("duplicate repository or context")
     root = path.resolve().parent
     registry = (root / data["context_registry"]).resolve()
-    framework = KIT if data["framework_root"] == "aucten:kit" else root / data["framework_root"]
+    framework = KIT if data["framework_root"] == "wayslate:kit" else root / data["framework_root"]
     if not registry.is_relative_to(root) or not (framework / "contracts/deployment-v2.schema.json").is_file():
         raise ValueError("invalid registry or framework boundary")
     config = tomllib.loads(registry.read_text(encoding="utf-8"))

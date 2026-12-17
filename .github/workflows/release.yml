@@ -27,16 +27,16 @@ jobs:
 
       - name: Run full test suite and gates
         run: |
-          git config --global user.name "Aucten Release CI"
-          git config --global user.email "ci@aucten.invalid"
+          git config --global user.name "Wayslate Release CI"
+          git config --global user.email "ci@wayslate.invalid"
           python -m unittest discover -s tests -p "test_*.py"
           PYTHONPATH=. python -m unittest discover -s modules/knowledge/tests
           PYTHONPATH=. python -m unittest discover -s modules/private-state/tests
           PYTHONPATH=. python -m unittest discover -s modules/team/tests
           python tools/manifest_check.py
-          ./tools/bin/aucten check .
-          ./tools/bin/aucten doctor .
-          ./tools/bin/aucten replay
+          ./tools/bin/wayslate check .
+          ./tools/bin/wayslate doctor .
+          ./tools/bin/wayslate replay
 
       - name: Build sdist and wheel
         run: python -m build
@@ -46,12 +46,12 @@ jobs:
 
       - name: Smoke-test installed wheel with zero runtime deps
         run: |
-          python -m venv /tmp/aucten-wheel-smoke
-          /tmp/aucten-wheel-smoke/bin/pip install --no-deps dist/aucten-*.whl
+          python -m venv /tmp/wayslate-wheel-smoke
+          /tmp/wayslate-wheel-smoke/bin/pip install --no-deps dist/wayslate-*.whl
           cd /tmp
-          /tmp/aucten-wheel-smoke/bin/aucten --version
-          /tmp/aucten-wheel-smoke/bin/aucten --help > /dev/null
-          /tmp/aucten-wheel-smoke/bin/aucten replay
+          /tmp/wayslate-wheel-smoke/bin/wayslate --version
+          /tmp/wayslate-wheel-smoke/bin/wayslate --help > /dev/null
+          /tmp/wayslate-wheel-smoke/bin/wayslate replay
 
       - name: Upload distribution artifacts
         uses: actions/upload-artifact@v4
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/aucten
+      url: https://pypi.org/p/wayslate
     permissions:
       id-token: write
     steps:

@@ -7,7 +7,7 @@ The task owner owns the objective, next authorized action, acceptance criteria, 
 ## Install in a repository
 
 1. Copy this module into the repository and commit its tools. Use Python 3.11 or newer and Git with support for `git worktree list --porcelain -z`. The installer uses POSIX shell hooks and requires a filesystem that supports hard links.
-2. From the primary checkout root, copy `modules/team/config.example.toml` to `.git/aucten-team.toml`. Set the provider API root, full repository path, remote name, exact fetch and push URLs, integration branch, contributor prefix, reviewer logins, and local policy paths. Use the clone URLs returned by the provider. Keep the local policy and its approval files under trusted human control.
+2. From the primary checkout root, copy `modules/team/config.example.toml` to `.git/wayslate-team.toml`. Set the provider API root, full repository path, remote name, exact fetch and push URLs, integration branch, contributor prefix, reviewer logins, and local policy paths. Use the clone URLs returned by the provider. Keep the local policy and its approval files under trusted human control.
 3. Make a human provider credential available in the configured environment variable through your credential manager. Use a credential for the intended repository with permission to read the account, repository, branches, review records, and GitLab membership. Draft creation also needs permission to create a request. Keep credentials out of Git and receipts.
 4. Check out your existing contributor branch. For a newly enrolled contributor, branch from the current integration tip after checking whether your contributor branch already exists on the remote. The API login must match the branch suffix.
 5. Preview and install the hooks from the checkout root.
@@ -18,7 +18,7 @@ python3 modules/team/tools/install_cooperative_hooks.py --dry-run
 python3 modules/team/tools/install_cooperative_hooks.py --install
 ```
 
-Pass `--root` and `--config` before the subcommand when using a different checkout root or trusted config location. The hooks use a snapshot of the committed tools and read the clone's live local configuration. An installation with the same snapshot is repeatable. Review and reconcile existing hooks or a configured `core.hooksPath` before installing. To upgrade the installed snapshot, inspect and remove the three previous Aucten wrappers, then install from the newly committed version.
+Pass `--root` and `--config` before the subcommand when using a different checkout root or trusted config location. The hooks use a snapshot of the committed tools and read the clone's live local configuration. An installation with the same snapshot is repeatable. Review and reconcile existing hooks or a configured `core.hooksPath` before installing. To upgrade the installed snapshot, inspect and remove the three previous Wayslate wrappers, then install from the newly committed version.
 
 Startup, commit, and push checks require one registered primary checkout, live provider identity and repository access, and the authenticated contributor's branch. A push can publish that branch for the first time or advance it by fast-forward. The post-checkout hook reports a failed check after Git changes the checkout. Task and receipt advisories inspect the proposed commit against the locally available target-tracking ref.
 
@@ -80,7 +80,7 @@ When a guard blocks work, record the affected operation, the exact failed prereq
 
 ## Skill
 
-- [`skills/cooperative-sync/SKILL.md`](skills/cooperative-sync/SKILL.md) guides agents through read-only peer drift checks, single-checkout hygiene, receipt inspection, and exact-head PR/MR verification using the wrappers in `modules/team/tools/`. `aucten init-home` seeds it into `$AUCTEN_HOME/skills/` automatically.
+- [`skills/cooperative-sync/SKILL.md`](skills/cooperative-sync/SKILL.md) guides agents through read-only peer drift checks, single-checkout hygiene, receipt inspection, and exact-head PR/MR verification using the wrappers in `modules/team/tools/`. `wayslate init-home` seeds it into `$WAYSLATE_HOME/skills/` automatically.
 
 ## Tests
 

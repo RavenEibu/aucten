@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-white-transparent.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-black-transparent.png">
-    <img alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente" src="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-light.png" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/brand/wayslate-wordmark-white-transparent.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/brand/wayslate-wordmark-black-transparent.png">
+    <img alt="WAYSLATE: Tua scientia · Tuae leges · Quavis mente" src="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/brand/wayslate-wordmark-light.png" width="520">
   </picture>
 </p>
 
-# Aucten
+# Wayslate
 
 **Your knowledge, rules, and learning system for any AI, any storage, and anyone.**
 *Tua scientia · Tuae leges · Quavis mente.*
 
-Aucten keeps what an AI needs to work with you (context, standing rules, decisions, and reusable skills) in **storage you own**: Git, a local folder, Google Drive, Dropbox, Notion, Nextcloud, or S3. Switch models, providers, or machines anytime; your context stays with you.
+Wayslate keeps what an AI needs to work with you (context, standing rules, decisions, and reusable skills) in **storage you own**: Git, a local folder, Google Drive, Dropbox, Notion, Nextcloud, or S3. Switch models, providers, or machines anytime; your context stays with you.
 
 <p align="center">
-  <img alt="15-second real handoff from Claude Code to Codex CLI using Aucten" src="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/demo-claude-to-codex.gif" width="840">
+  <img alt="15-second real handoff from Claude Code to Codex CLI using Wayslate" src="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/demo-claude-to-codex.gif" width="840">
 </p>
 
 ## Quick Start
@@ -26,10 +26,14 @@ Start with zero setup in any AI chat, or install the CLI when you want local ind
 Paste this prompt (in **your own language**) into **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder:
 
 ```text
-Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its raw links to set up my <topic> workspace in Google Drive.
+Read these Wayslate files and set up my <topic> workspace in Google Drive:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
 ```
 
-> Use the `raw.githubusercontent.com` URL: web chats (Gemini, ChatGPT, Claude) often cannot open `github.com` HTML pages, but they read `raw.githubusercontent.com` Markdown directly and follow every raw link inside [`START_WITH_AI.md`](START_WITH_AI.md).
+> Why 4 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 4 raw URLs directly lets any cloud AI read the complete framework on Turn 1 (verified live on Gemini web + Google Drive).
 
 The AI detects your language automatically, reads the canonical raw framework files, and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
 
@@ -37,17 +41,17 @@ The AI detects your language automatically, reads the canonical raw framework fi
 
 ```sh
 # Install globally without cloning (pick one)
-pipx install aucten          # or: uv tool install aucten
+pipx install wayslate          # or: uv tool install wayslate
 
 # Guided one-command setup (4 short questions: name, language, project, solo/team)
-aucten start ~/my-project
+wayslate start ~/my-project
 ```
 
-*(Developing on Aucten itself? Run `pip install -e .` or `./tools/bin/aucten --help` inside a local checkout.)*
+*(Developing on Wayslate itself? Run `pip install -e .` or `./tools/bin/wayslate --help` inside a local checkout.)*
 
-Everyday commands are four: `aucten start`, `aucten ask`, `aucten learn`, and `aucten check`. For diagnostics and bounded reading on 27B/local models, use `aucten doctor --home` and `aucten slice`.
+Everyday commands are four: `wayslate start`, `wayslate ask`, `wayslate learn`, and `wayslate check`. For diagnostics and bounded reading on 27B/local models, use `wayslate doctor --home` and `wayslate slice`.
 
-## How Aucten Works
+## How Wayslate Works
 
 - **BYO-AI, BYO-Storage.** Git is the reference backend; pluggable storage connectors ([`core/STORAGE_CONNECTORS.md`](core/STORAGE_CONNECTORS.md)) extend the same core to cloud drives, wikis, and local folders. Any AI reads the same contract through thin adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
 - **Deterministic first.** Routing (`CONTEXT.toml`), freshness, privacy projection, slicing, and replay invariants are code and schemas, not prompts.
@@ -79,10 +83,10 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 ## Support & Enterprise
 
 - **Support independent development:** [Ko-fi (USD / International)](https://ko-fi.com/raveneibu) · [Cafecito (ARS / Argentina)](https://cafecito.app/raveneibu)
-- **Enterprise & team use:** For commercial licensing, team deployments, custom storage connectors, or curated domain skill packs, contact [arcemartinez.agustin@gmail.com](mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry).
+- **Enterprise & team use:** For commercial licensing, team deployments, custom storage connectors, or curated domain skill packs, contact [arcemartinez.agustin@gmail.com](mailto:arcemartinez.agustin@gmail.com?subject=Wayslate%20Enterprise%20Inquiry).
 
 ## Status & License
 
-**Pre-release (`0.11.0` candidate, All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, and automated CI.
+**Release `0.11.0` (live on [PyPI](https://pypi.org/project/wayslate/), All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
 
 Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).
