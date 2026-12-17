@@ -73,7 +73,11 @@
         copyBtn.dataset.origLabel = lbl;
         if (!copyBtn._copyTimer) copyBtn.textContent = lbl;
       }
-      tabs.forEach(t => t.classList.toggle("active", t.dataset.demo === key));
+      tabs.forEach(t => {
+        const active = t.dataset.demo === key;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
     }
 
     tabs.forEach(t => t.addEventListener("click", () => renderDemo(t.dataset.demo)));
@@ -236,6 +240,8 @@
       }
 
       window.scrollTo({ top: 0, behavior: "instant" });
+      const pb = document.getElementById("scrollProgress");
+      if (pb) pb.style.width = "0%";
     }
 
     window.addEventListener("scroll", () => {

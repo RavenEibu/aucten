@@ -41,7 +41,14 @@
   <main>
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <img src="assets/hero-stage.jpg" alt="">
+        <svg class="hero-geometry" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="800" cy="360" r="320" stroke="currentColor" stroke-opacity="0.06"/>
+          <circle cx="800" cy="360" r="520" stroke="currentColor" stroke-opacity="0.045"/>
+          <circle cx="800" cy="360" r="720" stroke="currentColor" stroke-opacity="0.03"/>
+          <line x1="0" y1="360" x2="1600" y2="360" stroke="currentColor" stroke-opacity="0.035"/>
+          <line x1="800" y1="0" x2="800" y2="900" stroke="currentColor" stroke-opacity="0.035"/>
+        </svg>
+        <img src="assets/hero-stage.jpg" width="1344" height="756" alt="">
       </div>
       <div class="wrap">
         <div class="hero-stage">
@@ -250,45 +257,45 @@
         </div>
 
         <div class="arch-diagram" data-reveal aria-label="Aucten three-layer architecture diagram">
-          <svg viewBox="0 0 960 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Any AI client connects through Aucten deterministic layer to user-owned storage">
+          <svg viewBox="0 0 1020 196" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Any AI client connects through Aucten deterministic layer to user-owned storage">
             <!-- Left box: Any AI -->
-            <rect x="8" y="24" width="236" height="142" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
-            <text x="26" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">LAYER 01 &middot; REPLACEABLE</text>
-            <text x="26" y="78" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Any AI Client</text>
-            <text x="26" y="106" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Claude &middot; Codex &middot; Antigravity</text>
-            <text x="26" y="126" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Cursor &middot; OpenCode &middot; Hermes</text>
-            <text x="26" y="146" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Web chats &middot; Local 27B+</text>
+            <rect x="8" y="24" width="248" height="148" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
+            <text x="28" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.1">LAYER 01 &middot; REPLACEABLE</text>
+            <text x="28" y="79" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Any AI Client</text>
+            <text x="28" y="108" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Claude &middot; Codex &middot; Antigravity</text>
+            <text x="28" y="129" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Cursor &middot; OpenCode &middot; Hermes</text>
+            <text x="28" y="150" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Web chats &middot; Local 27B+</text>
 
             <!-- Arrow 1 -->
-            <line x1="244" y1="95" x2="314" y2="95" stroke="var(--accent)" stroke-width="1.5"/>
-            <polyline points="306,89 314,95 306,101" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-            <text x="279" y="83" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">AGENTS.md</text>
+            <line x1="256" y1="98" x2="330" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
+            <polyline points="322,92 330,98 322,104" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+            <text x="293" y="85" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">AGENTS.md</text>
 
             <!-- Center box: Aucten Core -->
-            <rect x="316" y="12" width="328" height="166" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-soft)"/>
-            <text x="336" y="40" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">AUCTEN &middot; SOVEREIGN LAYER</text>
-            <text x="336" y="66" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="17" font-weight="700">Deterministic Context &amp; Governance</text>
-            <rect x="336" y="84" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="404" y="104" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">route &amp; slice</text>
-            <rect x="488" y="84" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="556" y="104" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">doctor &amp; replay</text>
-            <rect x="336" y="128" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="404" y="148" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">SKILL.md / learn</text>
-            <rect x="488" y="128" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="556" y="148" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">human approval</text>
+            <rect x="332" y="12" width="356" height="172" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-soft)"/>
+            <text x="354" y="40" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.3">AUCTEN &middot; SOVEREIGN LAYER</text>
+            <text x="354" y="67" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16.5" font-weight="700">Deterministic Context Core</text>
+            <rect x="354" y="86" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="428" y="107" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">route &amp; slice</text>
+            <rect x="518" y="86" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="592" y="107" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">doctor &amp; replay</text>
+            <rect x="354" y="132" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="428" y="153" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">SKILL.md / learn</text>
+            <rect x="518" y="132" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="592" y="153" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">human approval</text>
 
             <!-- Arrow 2 -->
-            <line x1="644" y1="95" x2="714" y2="95" stroke="var(--accent)" stroke-width="1.5"/>
-            <polyline points="706,89 714,95 706,101" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-            <text x="679" y="83" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">connector/v1</text>
+            <line x1="688" y1="98" x2="762" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
+            <polyline points="754,92 762,98 754,104" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+            <text x="725" y="85" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">connector/v1</text>
 
             <!-- Right box: Your Storage -->
-            <rect x="716" y="24" width="236" height="142" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
-            <text x="734" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">LAYER 03 &middot; USER-OWNED</text>
-            <text x="734" y="78" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Your Storage</text>
-            <text x="734" y="106" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Git &middot; Local folders</text>
-            <text x="734" y="126" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Google Drive &middot; Notion</text>
-            <text x="734" y="146" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Dropbox &middot; Nextcloud &middot; S3</text>
+            <rect x="764" y="24" width="248" height="148" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
+            <text x="784" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.1">LAYER 03 &middot; USER-OWNED</text>
+            <text x="784" y="79" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Your Storage</text>
+            <text x="784" y="108" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Git &middot; Local folders</text>
+            <text x="784" y="129" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Google Drive &middot; Notion</text>
+            <text x="784" y="150" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Dropbox &middot; Nextcloud &middot; S3</text>
           </svg>
         </div>
 
@@ -438,6 +445,50 @@
             <span class="go">Read guide &rarr;</span>
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- SOVEREIGNTY MANIFESTO & SEAL -->
+    <section class="manifesto" aria-label="Sovereignty manifesto">
+      <svg class="manifesto-geometry" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="720" cy="240" r="190" stroke="currentColor" stroke-opacity="0.07"/>
+        <circle cx="720" cy="240" r="310" stroke="currentColor" stroke-opacity="0.05"/>
+        <circle cx="720" cy="240" r="440" stroke="currentColor" stroke-opacity="0.035"/>
+        <circle cx="560" cy="240" r="260" stroke="currentColor" stroke-opacity="0.035"/>
+        <circle cx="880" cy="240" r="260" stroke="currentColor" stroke-opacity="0.035"/>
+        <line x1="0" y1="240" x2="1440" y2="240" stroke="currentColor" stroke-opacity="0.04"/>
+        <line x1="720" y1="0" x2="720" y2="560" stroke="currentColor" stroke-opacity="0.04"/>
+      </svg>
+      <div class="wrap manifesto-inner" data-reveal>
+        <div class="sovereignty-seal" role="img" aria-label="Aucten seal: Borrow every mind, belong to none">
+          <svg class="seal-ring" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <path id="sealTopArc" d="M 28,130 A 102,102 0 1,1 232,130"/>
+              <path id="sealBottomArc" d="M 20,130 A 110,110 0 1,0 240,130"/>
+            </defs>
+            <circle cx="130" cy="130" r="126" stroke="var(--accent)" stroke-width="0.75" stroke-opacity="0.45"/>
+            <circle cx="130" cy="130" r="122" stroke="var(--ink-strong)" stroke-width="1.4" stroke-opacity="0.88"/>
+            <circle cx="130" cy="130" r="90" stroke="var(--ink-strong)" stroke-width="1" stroke-opacity="0.42"/>
+            <polygon points="24,126 28,130 24,134 20,130" fill="var(--accent)"/>
+            <polygon points="236,126 240,130 236,134 232,130" fill="var(--accent)"/>
+            <text fill="var(--ink-strong)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="3.1">
+              <textPath href="#sealTopArc" startOffset="50%" text-anchor="middle">BORROW EVERY MIND</textPath>
+            </text>
+            <text fill="var(--ink-strong)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" letter-spacing="3.4">
+              <textPath href="#sealBottomArc" startOffset="50%" text-anchor="middle">BELONG TO NONE</textPath>
+            </text>
+          </svg>
+          <img class="seal-emblem logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="">
+          <img class="seal-emblem logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="">
+        </div>
+
+        <p class="manifesto-quote">
+          Models rise, change hands, and fade.<br>
+          Keep your judgment, your rules, and your memory in your own ground.
+        </p>
+        <p class="manifesto-sub">
+          Switch Claude, Codex, Gemini, or a local 27B+ model tomorrow without starting from zero.
+        </p>
       </div>
     </section>
   </main>

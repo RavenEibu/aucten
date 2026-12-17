@@ -998,7 +998,7 @@ skills_dir = "~/.config/opencode/skills"</code></pre>
   brand: {
     group: "REFERENCE",
     title: "Brand & Visual Identity",
-    lead: "Pure 1-bit monochrome marks combining NERV institutional typography with brutalist neo-Tokyo line work.",
+    lead: "Pure monochrome marks pairing classical serif typography with sharp editorial geometry.",
     html: `
       <h2>Name, etymology, and motto</h2>
       <ul>
