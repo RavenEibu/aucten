@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AUCTEN: For any AI, any storage, and anyone</title>
-  <meta name="description" content="Your knowledge, rules, and learning system for any AI, any storage, and anyone. Automatic language detection, zero-CLI chat start, Git, Google Drive, Dropbox, Notion, local folders, and S3.">
+  <title>Aucten: Your knowledge, rules, and learning system for any AI</title>
+  <meta name="description" content="Your knowledge, rules, and learning system for any AI, any storage, and anyone. Automatic language detection, zero-CLI start, Git, Google Drive, Dropbox, Notion, local folders, and S3.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -17,7 +17,7 @@
         <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
         <span>AUCTEN</span>
       </a>
-      <span class="ver-tag">v0.11.0-pre</span>
+      <span class="ver-tag">0.11.0-pre</span>
       <nav class="topbar-nav" aria-label="Primary">
         <a class="nav-link" href="docs.html#start-with-ai">Docs</a>
         <a class="nav-link" href="docs.html#execution-modes">Modes</a>
@@ -28,321 +28,296 @@
     </div>
     <div class="topbar-right">
       <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
-        <span>SEARCH DOCS</span>
+        <span>Search docs</span>
         <kbd>Ctrl K</kbd>
       </button>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
-      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GITHUB</a>
+      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
-
-  <!-- TELEMETRY STRIP -->
-  <div class="telemetry-bar">
-    <span class="live"><i class="led"></i> SYS-00 // TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</span>
-    <span>PYTHON 3.11+ STDLIB-ONLY &middot; 26 CLI COMMANDS &middot; BYO-AI &middot; BYO-STORAGE</span>
-  </div>
 
   <!-- HERO SECTION -->
   <main>
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="hero-eyebrow"><i class="led"></i> FRAMEWORK SPECIFICATION // FINAL GEN</div>
+          <div class="hero-eyebrow">Tua scientia &middot; Tuae leges &middot; Quavis mente</div>
           <div class="hero-wordmark">
             <img class="logo-dark" src="assets/brand/aucten-wordmark-white-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
             <img class="logo-light" src="assets/brand/aucten-wordmark-black-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
           </div>
-          <h1 class="hero-headline">Your knowledge, rules, and learning system. Any AI. Any storage. Anyone.</h1>
+          <h1 class="hero-headline">The sovereign context layer for any AI.</h1>
           <p class="hero-lead">
-            <strong>Aucten</strong> (from Latin <em>auctus / augere</em>, &ldquo;to make grow&rdquo;) updates your context
-            on every material turn so you can continue tomorrow in the same AI or a different one. Hand it to <strong>any AI</strong>
-            (web chat, OpenCode, Copilot, OpenRouter, or a local model) in your own language: it detects your language automatically,
-            learns proactively, and forges reusable skills by default. Advanced promotion and team gates stay opt-in.
+            Not another agent daemon or locked-in chat memory. <strong>Aucten</strong> keeps your context,
+            standing rules, and open-standard skills (<code>SKILL.md</code>) in storage you own, with
+            deterministic checks and human-approved learning across every AI client.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="docs.html#start-with-ai">START WITH ANY AI &rarr;</a>
-            <a class="btn btn-secondary" href="docs.html#proactive-loop">HOW THE LOOP WORKS</a>
-            <a class="btn btn-secondary" href="docs.html#quickstart">CLI QUICKSTART</a>
+            <a class="btn btn-primary" href="docs.html#start-with-ai">Start with any AI &rarr;</a>
+            <a class="btn btn-secondary" href="docs.html#quickstart">CLI quickstart</a>
+            <a class="btn btn-secondary" href="docs.html#cli-reference">26 CLI commands</a>
           </div>
           <div class="hero-specs">
-            <span><strong>PER-TURN</strong> CONTEXT CONTINUITY</span>
-            <span><strong>PROACTIVE</strong> LEARNING &amp; AUTO-SKILLS</span>
-            <span><strong>AUTO</strong> LANGUAGE DETECTION</span>
-            <span><strong>ANY</strong> AI &middot; <strong>ANY</strong> STORAGE</span>
+            <span><strong>Python 3.11+</strong> stdlib-only</span>
+            <span><strong>Auto</strong> language detection</span>
+            <span><strong>Git, Drive, Notion,</strong> local, S3</span>
+            <span><strong>Local 27B+</strong> &amp; cloud models</span>
           </div>
         </div>
 
         <!-- INTERACTIVE TERMINAL SHOWCASE -->
         <div class="terminal-frame" aria-label="Interactive Aucten session demo">
           <div class="terminal-chrome">
-            <span class="term-title"><i class="led ok"></i> AUCTEN // LIVE FLOWS (DAY 1 TO TEAM)</span>
+            <span class="term-title">aucten // interactive examples</span>
             <button type="button" class="copy-mini" id="copyHeroCmd">COPY PROMPT</button>
           </div>
           <div class="term-tabs" role="tablist">
-            <button type="button" class="term-tab active" role="tab" data-demo="chat">01 &middot; day 1 (chat)</button>
-            <button type="button" class="term-tab" role="tab" data-demo="nextday">02 &middot; day 2 + auto-skill</button>
-            <button type="button" class="term-tab" role="tab" data-demo="ask">03 &middot; cli ask</button>
-            <button type="button" class="term-tab" role="tab" data-demo="team">04 &middot; team &amp; promote</button>
+            <button type="button" class="term-tab active" role="tab" data-demo="chat">01 &middot; Day 1 (chat)</button>
+            <button type="button" class="term-tab" role="tab" data-demo="nextday">02 &middot; Day 2 + skill</button>
+            <button type="button" class="term-tab" role="tab" data-demo="ask">03 &middot; CLI ask</button>
+            <button type="button" class="term-tab" role="tab" data-demo="team">04 &middot; Team gate</button>
           </div>
           <div class="term-body" id="heroTerminal"></div>
           <div class="term-foot">
-            <span id="heroTermMeta">LEVEL 1 &middot; ANY AI &middot; ANY STORAGE &middot; AUTO LANGUAGE</span>
-            <span>ALWAYS LEARNING &middot; ALWAYS PROACTIVE</span>
+            <span id="heroTermMeta">Level 1 &middot; Any AI &middot; Any storage &middot; Auto language</span>
+            <span>Proactive continuity</span>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="hazard-strip" aria-hidden="true"></div>
+    <!-- COMPATIBILITY BAR -->
+    <div class="compat-bar">
+      <div class="wrap compat-inner">
+        <span class="compat-label">Works with any client &amp; open standards</span>
+        <div class="compat-list">
+          <span>Claude Code</span>
+          <span>Codex</span>
+          <span>OpenCode</span>
+          <span>Hermes Agent</span>
+          <span>Copilot</span>
+          <span>Web chats</span>
+          <span>Local 27B+</span>
+          <span>AGENTS.md &middot; SKILL.md</span>
+        </div>
+      </div>
+    </div>
 
-    <!-- PROGRESSIVE 3-LEVEL LADDER -->
+    <!-- 01: PROGRESSIVE ADOPTION -->
     <section class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="sec-code">SEC-01 // PROGRESSIVE DEPTH</div>
-            <h2 class="sec-title">Simple to start. Deep when you need it. Same behavior.</h2>
+            <div class="sec-code">01 &middot; Progressive adoption</div>
+            <h2 class="sec-title">Start in a chat. Scale to deterministic gates.</h2>
           </div>
-          <p class="sec-note">Every level runs on the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime with zero migration.</p>
+          <p class="sec-note">Every level uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime without migrating files.</p>
         </div>
 
         <div class="storage-grid">
           <article class="storage-card featured">
             <div class="storage-top">
-              <span class="badge red">LEVEL 1 // ZERO TERMINAL</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">30 SEC</span>
+              <span class="badge accent">Level 1 &middot; No terminal</span>
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">30 sec</span>
             </div>
-            <h3>Just give Aucten to your AI</h3>
-            <p>Paste <code>START_WITH_AI.md</code> (or the repo link) into any AI chat or agent (web chat, OpenCode, Copilot, OpenRouter, or local). It creates <code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, and <code>PROPOSALS</code> directly in your storage.</p>
-            <div class="storage-meta">NEEDS: ONLY AN AI CHAT + YOUR STORAGE</div>
+            <h3>Hand Aucten to any AI</h3>
+            <p>Give <code>START_WITH_AI.md</code> (or this repo URL) to any AI client connected to Google Drive, Notion, Dropbox, or a local folder. It detects your language, asks up to 2 questions, and sets up your workspace.</p>
+            <div class="storage-meta">Requires: any AI client + your storage</div>
           </article>
 
           <article class="storage-card">
             <div class="storage-top">
-              <span class="badge amber">LEVEL 2 // OPTIONAL CLI</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">1 MIN</span>
+              <span class="badge">Level 2 &middot; Optional CLI</span>
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">1 min</span>
             </div>
-            <h3>Add local checks &amp; search</h3>
-            <p>Run <code>aucten start</code> to add offline SQLite FTS5 cited search (<code>aucten ask</code>), secret-checked lessons (<code>aucten learn</code>), 30 active skills + 99 catalog skills, and <code>aucten check</code>.</p>
-            <div class="storage-meta">NEEDS: PYTHON 3.11+ STDLIB ONLY</div>
+            <h3>Add local search, doctor &amp; slicing</h3>
+            <p>Install via <code>pipx install .</code> or <code>uv tool install .</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
+            <div class="storage-meta">Requires: Python 3.11+ (zero runtime deps)</div>
           </article>
 
           <article class="storage-card">
             <div class="storage-top">
-              <span class="badge ok">LEVEL 3 // POWER &amp; TEAMS</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">FULL SPEC</span>
+              <span class="badge">Level 3 &middot; Power &amp; teams</span>
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">Full spec</span>
             </div>
             <h3>Deterministic governance</h3>
-            <p>Turn on <code>CONTEXT.toml</code> routing, cooperative per-user Git branches, pre-push guards, Gen11 context compilation, privacy projection, and 8 adversarial replay invariants.</p>
-            <div class="storage-meta">SAME RULES &middot; ENFORCED IN CODE</div>
+            <p>Enable <code>CONTEXT.toml</code> routing, cooperative per-user Git branches (<code>user/&lt;login&gt;</code>), self-contained <code>tasks/&lt;id&gt;/</code> folders, privacy projection, and 8 behavioral replay invariants.</p>
+            <div class="storage-meta">Same files &middot; Enforced in code</div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- CORE PILLARS -->
+    <!-- 02: ARCHITECTURE -->
     <section class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="sec-code">SEC-02 // CORE INVARIANTS</div>
+            <div class="sec-code">02 &middot; Architecture</div>
             <h2 class="sec-title">Models are replaceable. Your context stays yours.</h2>
           </div>
-          <p class="sec-note">Verifiable checks run as Python code and JSON schemas. Prompts stay small and gates fail closed.</p>
+          <p class="sec-note">Routing, freshness, slicing, and privacy checks run as deterministic Python and JSON schemas, not brittle prompt instructions.</p>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar">
-            <div class="pillar-id"><span>01 // BYO-AI</span><span>L0</span></div>
-            <h3>Any model, one contract</h3>
-            <p>Thin adapters (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>) point cloud models and local 27B+ LLMs to one <code>AI_BOOTSTRAP.md</code>.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>02 // BYO-STORAGE</span><span>IO</span></div>
-            <h3>Git, Drive, NAS, or Local</h3>
-            <p>Git is the reference backend. Google Drive, Dropbox, Notion, local folders, Nextcloud, and S3 connect through <code>storage-connector/v1</code>.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>03 // DETERMINISTIC</span><span>GATE</span></div>
-            <h3>Code checks before claims</h3>
-            <p>Routing, revision freshness, evidence gates, privacy projection, and 8 replay invariants execute locally before writes happen.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>04 // PROACTIVE LOOP</span><span>EVOL</span></div>
-            <h3>Per-turn continuity &amp; auto-skills</h3>
-            <p>Updates <code>CONTEXT</code> on every material turn, proposes lessons and reusable skills in plain conversation, and lets advanced users turn on promotion gates.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4-STAGE PIPELINE -->
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <div class="sec-code">SEC-03 // EXECUTION PIPELINE</div>
-            <h2 class="sec-title">Four layers from prompt to verified state</h2>
-          </div>
-          <p class="sec-note"><code>DISCOVER &rarr; MAP &rarr; RESUME &rarr; WORK &rarr; RECONCILE</code></p>
-        </div>
-
-        <div class="pipeline">
-          <div class="stage-card">
-            <div class="stage-tag">STAGE 01 // ADAPTERS</div>
-            <h3>Provider Entry</h3>
+            <div class="pillar-id"><span>01</span><span>Adapters</span></div>
+            <h3>Any model, one entry</h3>
             <ul class="stage-list">
               <li>AGENTS.md</li>
               <li>CLAUDE.md</li>
               <li>GEMINI.md</li>
               <li>Local 27B+</li>
             </ul>
-            <p>Each AI tool loads the same core rules, personal rules, and automatic human language (<code>auto</code> default) with no duplicated policy.</p>
-          </div>
-          <div class="stage-card is-amber">
-            <div class="stage-tag">STAGE 02 // STORAGE</div>
-            <h3>Storage Connector</h3>
+            <p>Thin shims point cloud providers and local models to one <code>AI_BOOTSTRAP.md</code> with automatic language detection.</p>
+          </article>
+
+          <article class="pillar">
+            <div class="pillar-id"><span>02</span><span>Storage</span></div>
+            <h3>Pluggable backends</h3>
             <ul class="stage-list">
               <li>git</li>
               <li>google_drive</li>
-              <li>notion / dropbox</li>
+              <li>notion</li>
               <li>local / s3</li>
             </ul>
-            <p>Resolves locators, checks revision tokens (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>), and stages proposals before touching live files.</p>
-          </div>
-          <div class="stage-card is-red">
-            <div class="stage-tag">STAGE 03 // GATES</div>
-            <h3>Router &amp; Gates</h3>
+            <p><code>storage-connector/v1</code> verifies revision tokens (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>) and stages changes before touching live files.</p>
+          </article>
+
+          <article class="pillar">
+            <div class="pillar-id"><span>03</span><span>Gates</span></div>
+            <h3>Deterministic checks</h3>
             <ul class="stage-list">
-              <li>CONTEXT.toml</li>
-              <li>Gen11 Compiler</li>
-              <li>Freshness</li>
-              <li>Privacy</li>
+              <li>aucten route</li>
+              <li>aucten slice</li>
+              <li>aucten doctor</li>
+              <li>aucten replay</li>
             </ul>
-            <p>Loads the smallest cited context pack, blocks stale revisions, and enforces <code>CLAIM &lt;= EVIDENCE</code>.</p>
-          </div>
-          <div class="stage-card is-ok">
-            <div class="stage-tag">STAGE 04 // LEARNING</div>
-            <h3>Governed Evolution</h3>
+            <p>Loads exact literal slices without silent truncation, blocks stale revisions, and enforces <code>CLAIM &lt;= EVIDENCE</code>.</p>
+          </article>
+
+          <article class="pillar">
+            <div class="pillar-id"><span>04</span><span>Evolution</span></div>
+            <h3>Proactive learning</h3>
             <ul class="stage-list">
+              <li>CONTEXT</li>
               <li>aucten learn</li>
               <li>proposals/</li>
-              <li>aucten apply</li>
               <li>skill-forge</li>
             </ul>
-            <p>Distills verified lessons into <code>rules/user.md</code> and retires unused skills to keep context compact.</p>
-          </div>
+            <p>Updates <code>CONTEXT</code> after material turns, proposes lessons and reusable skills, and promotes rules only with human approval.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- BYO-STORAGE SHOWCASE -->
+    <!-- 03: STORAGE BACKENDS -->
     <section class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="sec-code">SEC-04 // BYO-STORAGE CONNECTORS</div>
-            <h2 class="sec-title">Use the storage your workflow already lives in</h2>
+            <div class="sec-code">03 &middot; BYO-Storage</div>
+            <h2 class="sec-title">Keep your context where your work already lives.</h2>
           </div>
-          <p class="sec-note">Run the same Aucten core on Git for code, Google Drive for personal finance, or Notion for team handbooks.</p>
+          <p class="sec-note">Use Git for software teams, Google Drive for personal finance, or Notion and local folders for operations and CAD.</p>
         </div>
 
         <div class="storage-grid">
           <article class="storage-card">
             <div class="storage-top">
-              <span class="badge ok">REFERENCE BACKEND</span>
+              <span class="badge">Reference</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">git</span>
             </div>
-            <h3>Git Repositories</h3>
-            <p>Commit SHAs, per-user cooperative branches (<code>user/&lt;login&gt;</code>), pre-push guards, and human-approved pull requests.</p>
-            <div class="storage-meta">FRESHNESS: git_commit_sha &middot; APPROVAL: git_pr</div>
+            <h3>Git repositories</h3>
+            <p>Commit SHAs, per-user cooperative branches (<code>user/&lt;login&gt;</code>), pre-push guards, and exact-head human pull request reviews.</p>
+            <div class="storage-meta">Freshness: git_commit_sha &middot; Approval: git_pr</div>
           </article>
 
           <article class="storage-card featured">
             <div class="storage-top">
-              <span class="badge red">MCP CONNECTOR</span>
+              <span class="badge accent">Non-Git MCP</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">google_drive</span>
             </div>
-            <h3>Google Drive (Finance &amp; Docs)</h3>
-            <p>Connect personal finance spreadsheets, bank CSVs, tax PDFs, and Markdown ledgers through Drive MCP, with <code>revisionId</code> checks and a <code>proposals/</code> folder.</p>
-            <div class="storage-meta">FRESHNESS: drive_revision_id &middot; APPROVAL: proposal_folder</div>
+            <h3>Google Drive &amp; cloud drives</h3>
+            <p>Attach budgets, CSV exports, PDFs, and Markdown notes through Drive MCP with <code>revisionId</code> freshness checks and a <code>proposals/</code> staging folder.</p>
+            <div class="storage-meta">Example: examples/personal-gdrive/</div>
           </article>
 
           <article class="storage-card">
             <div class="storage-top">
-              <span class="badge amber">PLUGGABLE</span>
+              <span class="badge">Pluggable</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">mcp / local / s3</span>
             </div>
-            <h3>Dropbox, Notion, Local &amp; S3</h3>
-            <p>Attach Dropbox, SharePoint, Notion, Confluence, Airtable, Obsidian vaults, Nextcloud, or versioned S3 buckets through MCP or local tools.</p>
-            <div class="storage-meta">FRESHNESS: sha256 / etag / version_id &middot; APPROVAL: human review</div>
+            <h3>Notion, Dropbox, local &amp; S3</h3>
+            <p>Connect wikis, Obsidian vaults, Nextcloud/WebDAV, or versioned S3 buckets through the same validated connector schema with zero inline secrets.</p>
+            <div class="storage-meta">Freshness: sha256 / etag / version_id</div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- FEATURED DOCS INDEX -->
+    <!-- 04: DOCUMENTATION INDEX -->
     <section class="section">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="sec-code">SEC-05 // DOCUMENTATION INDEX</div>
+            <div class="sec-code">04 &middot; Documentation</div>
             <h2 class="sec-title">Technical manual</h2>
           </div>
-          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search topics and all 26 CLI commands.</p>
+          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search guides, schemas, and all 26 CLI commands.</p>
         </div>
 
         <div class="docs-cards">
           <a class="doc-card" href="docs.html#start-with-ai">
-            <span class="k">DOC-01 // 30 SECONDS</span>
-            <h3>Start with Any AI (No CLI)</h3>
-            <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and let it create your Google Drive, Notion, or folder workspace.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Guide &middot; 30 seconds</span>
+            <h3>Start with any AI (no CLI)</h3>
+            <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and create your Drive, Notion, or folder workspace.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#proactive-loop">
-            <span class="k">DOC-02 // ALWAYS LEARNING</span>
-            <h3>Per-Turn Loop &amp; Auto-Skills</h3>
-            <p>Continue tomorrow in the same AI or a different one, with proactive self-learning and auto-skills on by default.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Core &middot; Continuity</span>
+            <h3>Per-turn loop &amp; auto-skills</h3>
+            <p>Continue tomorrow in the same AI or a different one, with proactive learning and skill forging on by default.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#storage-overview">
-            <span class="k">DOC-03 // BYO-STORAGE</span>
-            <h3>Storage Connectors</h3>
-            <p>How standard MCP connectors and local tools map Aucten onto Git, Google Drive, Dropbox, Notion, local folders, and S3 for any AI client.</p>
-            <span class="go">OPEN SPEC &rarr;</span>
+            <span class="k">Spec &middot; BYO-Storage</span>
+            <h3>Storage connectors</h3>
+            <p>Map Aucten onto Git, Google Drive, Dropbox, Notion, local folders, and S3 through MCP or local tools.</p>
+            <span class="go">Read spec &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#execution-modes">
-            <span class="k">DOC-04 // TOPOLOGY &amp; PRIVACY</span>
-            <h3>Execution Modes &amp; Privacy</h3>
-            <p>Single or multi-provider setups, chat-only, OpenRouter, local executors, local 27B+ LLMs, and <code>PRIVACY_FIRST</code>.</p>
-            <span class="go">OPEN SPEC &rarr;</span>
+            <span class="k">Spec &middot; Topology</span>
+            <h3>Execution modes &amp; privacy</h3>
+            <p>Single or multi-provider setups, chat-only, OpenRouter, local 27B+ LLMs, and privacy presets.</p>
+            <span class="go">Read spec &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#cli-reference">
-            <span class="k">DOC-05 // 26 COMMANDS</span>
-            <h3>CLI Command Reference</h3>
-            <p>The 4 daily commands plus onboarding, preflight, routing, doctor, privacy, replay, threads, and skills.</p>
-            <span class="go">OPEN REFERENCE &rarr;</span>
+            <span class="k">Reference &middot; 26 commands</span>
+            <h3>CLI command reference</h3>
+            <p>Everyday commands plus <code>aucten slice</code>, <code>aucten doctor --home</code>, onboarding, privacy, replay, and skills.</p>
+            <span class="go">Open reference &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#team-mode">
-            <span class="k">DOC-06 // ADVANCED &amp; TEAMS</span>
-            <h3>Team Mode &amp; Promotion</h3>
-            <p>Cooperative user branches, steward review, cross-workspace promotion, and optional isolated private state.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Guide &middot; Multi-user</span>
+            <h3>Team cooperative mode</h3>
+            <p>Per-user branches, self-contained <code>tasks/&lt;id&gt;/</code> folders, steward review, and isolated private state.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER WITH INSTITUTIONAL SEAL -->
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="wrap footer-grid">
       <div class="footer-brand">
-        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten institutional emblem">
-        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten institutional emblem">
+        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten emblem">
+        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
         <div>
           <div class="footer-motto">TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</div>
-          <div class="footer-sub">AUCTEN &middot; PRE-RELEASE &middot; ALL RIGHTS RESERVED &middot; OPEN-CORE APACHE-2.0 AT RELEASE</div>
+          <div class="footer-sub">Aucten 0.11.0-pre &middot; All rights reserved &middot; Open-core Apache-2.0 planned at release</div>
         </div>
       </div>
       <div class="footer-links">
@@ -350,7 +325,7 @@
         <a href="docs.html#storage-overview">Storage</a>
         <a href="docs.html#cli-reference">CLI</a>
         <a href="docs.html#schemas">Schemas</a>
-        <a href="docs.html#brand">Brand</a>
+        <a href="docs.html#brand">Identity</a>
         <a href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
@@ -366,8 +341,8 @@
       </div>
       <ul class="search-results" id="searchResults"></ul>
       <div class="search-foot">
-        <span>UP/DOWN NAVIGATE &middot; ENTER OPEN</span>
-        <span>AUCTEN DOCS INDEX</span>
+        <span>Up/Down navigate &middot; Enter open</span>
+        <span>Aucten docs index</span>
       </div>
     </div>
   </div>
