@@ -64,7 +64,7 @@
             <span><strong>Python 3.11+</strong> stdlib-only</span>
             <span><strong>Auto</strong> language detection</span>
             <span><strong>Git, Drive, Notion,</strong> local, S3</span>
-            <span><strong>Local 27B+</strong> &amp; cloud models</span>
+            <span><strong>Local 27B+</strong> to cloud models</span>
           </div>
         </div>
 
@@ -247,6 +247,49 @@
             <h2 class="sec-title">Models are replaceable. Your context stays yours.</h2>
           </div>
           <p class="sec-note">Routing, freshness, slicing, and privacy checks run as deterministic Python and JSON schemas, not brittle prompt instructions.</p>
+        </div>
+
+        <div class="arch-diagram" data-reveal aria-label="Aucten three-layer architecture diagram">
+          <svg viewBox="0 0 960 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Any AI client connects through Aucten deterministic layer to user-owned storage">
+            <!-- Left box: Any AI -->
+            <rect x="8" y="24" width="236" height="142" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
+            <text x="26" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">LAYER 01 &middot; REPLACEABLE</text>
+            <text x="26" y="78" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Any AI Client</text>
+            <text x="26" y="106" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Claude &middot; Codex &middot; Antigravity</text>
+            <text x="26" y="126" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Cursor &middot; OpenCode &middot; Hermes</text>
+            <text x="26" y="146" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Web chats &middot; Local 27B+</text>
+
+            <!-- Arrow 1 -->
+            <line x1="244" y1="95" x2="314" y2="95" stroke="var(--accent)" stroke-width="1.5"/>
+            <polyline points="306,89 314,95 306,101" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+            <text x="279" y="83" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">AGENTS.md</text>
+
+            <!-- Center box: Aucten Core -->
+            <rect x="316" y="12" width="328" height="166" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-soft)"/>
+            <text x="336" y="40" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.4">AUCTEN &middot; SOVEREIGN LAYER</text>
+            <text x="336" y="66" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="17" font-weight="700">Deterministic Context &amp; Governance</text>
+            <rect x="336" y="84" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="404" y="104" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">route &amp; slice</text>
+            <rect x="488" y="84" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="556" y="104" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">doctor &amp; replay</text>
+            <rect x="336" y="128" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="404" y="148" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">SKILL.md / learn</text>
+            <rect x="488" y="128" width="136" height="32" stroke="var(--line-strong)" fill="var(--bg)"/>
+            <text x="556" y="148" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">human approval</text>
+
+            <!-- Arrow 2 -->
+            <line x1="644" y1="95" x2="714" y2="95" stroke="var(--accent)" stroke-width="1.5"/>
+            <polyline points="706,89 714,95 706,101" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+            <text x="679" y="83" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">connector/v1</text>
+
+            <!-- Right box: Your Storage -->
+            <rect x="716" y="24" width="236" height="142" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
+            <text x="734" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">LAYER 03 &middot; USER-OWNED</text>
+            <text x="734" y="78" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Your Storage</text>
+            <text x="734" y="106" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Git &middot; Local folders</text>
+            <text x="734" y="126" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Google Drive &middot; Notion</text>
+            <text x="734" y="146" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Dropbox &middot; Nextcloud &middot; S3</text>
+          </svg>
         </div>
 
         <div class="pillars-grid">
