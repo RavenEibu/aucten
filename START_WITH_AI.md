@@ -1,12 +1,20 @@
 # Start Aucten with Any AI (No Terminal Required)
 
-Hand this file (or the Aucten repository URL) to **any AI assistant or model** (web chat, OpenCode, GitHub Copilot, OpenRouter client, IDE agent, or a local model) and ask in **whatever language you write**, for example:
+Hand this raw file URL to **any AI assistant or model** (web chat, OpenCode, GitHub Copilot, OpenRouter client, IDE agent, or a local model) and ask in **whatever language you write**:
 
-> "Use Aucten to organize my study notes and reading list in Google Drive."
-> "Usá Aucten para organizar mi presupuesto familiar en Google Drive."
-> "用 Aucten 在 Notion 里管理我的工作项目和笔记。"
+```text
+Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its instructions and raw links to set up my <topic> workspace in <Google Drive / Notion / Dropbox / local folder>.
+```
 
-No Python, Git, terminal, or language setup is required. Core rules are written in English because they are global; the AI automatically detects the language you write in and works in that language. If you later add the `aucten` CLI or Git guards, the files and rules stay the same.
+> Why the `raw.githubusercontent.com` URL? Many web chats (including Gemini, ChatGPT, and Claude web) cannot read `github.com` HTML repository pages directly, but they read `raw.githubusercontent.com` Markdown files cleanly and can follow every raw link inside this document.
+
+Examples in any language:
+
+> "Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and set up my household budget workspace in Google Drive."
+> "Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y armame un proyecto en Google Drive sobre Front Mission 3."
+> "阅读 https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md 并在 Notion 里帮我建立项目工作区。"
+
+No Python, Git, terminal, or language setup is required. Core rules are written in English because they are global; the AI automatically detects the language you write in and works in that language. If you later add the `aucten` CLI (`pipx install aucten`) or Git team guards, the files and rules stay the same.
 
 ---
 
@@ -14,9 +22,31 @@ No Python, Git, terminal, or language setup is required. Core rules are written 
 
 Follow these steps in order when a user asks you to set up Aucten:
 
-### Step 1: Load the core rules
+### Step 1: Fetch and read the canonical raw framework files
 
-Read [`core/CORE_RULES.md`](core/CORE_RULES.md) if available in the repo. If only this file was provided, enforce these core rules directly:
+If you have HTTP fetch or web-reading capability, **read these three canonical raw files before creating anything** so you apply the complete framework instead of guessing:
+
+1. **Core baseline rules (9 universal invariants):**
+   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md`
+2. **Proactive per-turn loop, auto-learning, auto-skills, multi-task & multi-user model:**
+   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md`
+3. **Storage connector mapping (Google Drive, Notion, Dropbox, SharePoint, local folders, Git):**
+   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md`
+
+Load these **on-demand raw references** only when the user's request needs them:
+
+- Conventions, status vocabularies, and compact capsule rules:
+  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CONVENTIONS.md`
+- Full technical/multi-task bootstrap template:
+  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/AI_BOOTSTRAP.template.md`
+- Durable per-task resume capsule template:
+  `https://raw.githubusercontent.com/RavenEibu/aucten/main/templates/task-context.md`
+- Execution topologies and privacy presets (chat-only, local 27B+, hybrid):
+  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/EXECUTION_TOPOLOGY.md`
+- Reference non-Git Google Drive workspace example:
+  `https://raw.githubusercontent.com/RavenEibu/aucten/main/examples/personal-gdrive/README.md`
+
+#### Offline / no-fetch fallback (enforce directly if you cannot fetch URLs)
 
 1. **Automatic language detection:** Global framework rules stay in English. Detect the user's language automatically from their messages (`auto` by default): if they write in Spanish, work and write workspace files in Spanish; if they write in Chinese, work and write in Chinese; never force English on the user's own files.
 2. **Route first:** Always read `AI_BOOTSTRAP` and `CONTEXT` before loading other files. Never scan an entire drive or folder unnecessarily.
@@ -29,95 +59,73 @@ Read [`core/CORE_RULES.md`](core/CORE_RULES.md) if available in the repo. If onl
 
 ### Step 2: Ask only what is missing (at most 2 short questions)
 
-Do not ask questions the user already answered, and do not ask what language they speak (detect it automatically from their message unless they explicitly ask for a different workspace language). Confirm only:
+Do not ask questions the user already answered, and do not ask what language they speak (detect it automatically from their message unless they explicitly ask for a different workspace language):
 
-1. **Workspace topic** (e.g., household budget, study notes, small business operations, writing, software).
-2. **Storage location** (e.g., Google Drive / Docs / Sheets, Dropbox, Notion, SharePoint, local folder, or Git repository), using whichever connector or file tool you already have connected.
+- If the user did **not** name the topic or storage yet, ask only for the missing piece (topic and/or connected storage: Google Drive, Notion, Dropbox, SharePoint, local folder, or Git).
+- If the user **already** named both topic and storage (for example *"armame un proyecto en Google Drive sobre Front Mission 3"*), **do not stall**: create the full, domain-tailored workspace immediately using sensible defaults for that domain, and end with 1 to 2 optional questions to customize it further.
 
-### Step 3: Create the 5 starter Aucten items in the user's storage
+### Step 3: Create the 5 Aucten surfaces (plus `Tasks/` when the topic has multiple tracks)
 
-Create a clean folder (or root page in Notion/Confluence) for the workspace with **five starter items**. Use the storage's native format (Google Docs inside a Google Drive folder, Markdown files in a local/Git/Dropbox folder, or child pages in Notion):
+Create a clean root folder (or root page in Notion/Confluence) for the workspace using the storage's native format (Google Docs/Sheets inside Google Drive, Markdown files in a local/Git/Dropbox folder, or child pages in Notion):
 
-| Item | Native analogue (Drive / Notion / Folder) | Purpose |
+| Surface | Native analogue (Drive / Notion / Folder) | Purpose |
 |---|---|---|
-| `AI_BOOTSTRAP` | Google Doc / Notion page / `AI_BOOTSTRAP.md` | Entry instruction for any future chat or AI. |
-| `RULES` | Google Doc / Notion page / `RULES.md` | Personal standing rules that grow proactively when the user confirms. |
-| `CONTEXT` | Google Doc / Notion page / `CONTEXT.md` | Living state updated on every material turn so you can resume tomorrow in any AI. |
-| `SKILLS` | Subfolder `Skills/` or Doc/Page | Reusable procedures forged or improved proactively when tasks repeat. |
-| `PROPOSALS` | Subfolder `Proposals/` or Draft Doc/Page | Staging area for drafts, suggested live-file edits, or team promotion candidates. |
+| `AI_BOOTSTRAP` | Google Doc / Notion page / `AI_BOOTSTRAP.md` | Entry instruction any future chat or AI reads first. |
+| `RULES` | Google Doc / Notion page / `RULES.md` | Standing domain and personal rules, owner-approved. |
+| `CONTEXT` | Google Doc / Notion page / `CONTEXT.md` | Living state updated on every material turn so you resume tomorrow in any AI. |
+| `SKILLS` | Subfolder `Skills/` + `INDEX` + 1 starter skill | Reusable workflows forged or improved proactively when tasks repeat. |
+| `PROPOSALS` | Subfolder `Proposals/` + `QUEUE` log | Staging area for drafts, suggested live-file edits, or team promotion candidates. |
+| `Tasks/` *(recommended when multi-track)* | Subfolder `Tasks/` + 1 starter task capsule | Isolated per-task capsules so parallel tracks never mix state. |
 
-### Step 4: Populate the starter files
+### Step 4: Populate real, domain-tailored content (NO empty stubs)
 
-Adapt the templates below to the user's topic and language:
+**Never leave `RULES`, `CONTEXT`, `SKILLS`, or `PROPOSALS` empty or filled with hollow `<placeholder>` skeletons.** Write real, useful content tailored to the user's exact topic and language from Turn 1:
 
-#### Template: `AI_BOOTSTRAP`
+1. **`AI_BOOTSTRAP` (complete entry contract):**
+   - State the workspace name, topic, storage root, and Aucten motto (`Tua scientia · Tuae leges · Quavis mente`).
+   - List the exact folder/document map created in this workspace (so future AIs route instead of scanning).
+   - Include the 6 operating rules in the user's language:
+     1. Read `RULES` and `CONTEXT` first (plus only the active task in `Tasks/` when applicable).
+     2. Auto-detect language (`auto`); keep workspace files in the user's language.
+     3. Cite exact document names, sheet tabs, or sections for every figure or claim (`EVIDENCE != AUTHORIZATION`).
+     4. Never overwrite live user data silently: stage edits to live documents/sheets in `PROPOSALS` and ask approval (bounded per-turn `CONTEXT` updates and user-confirmed solo `RULES`/`SKILLS` updates are allowed directly).
+     5. Per-turn continuity: on every material turn (decision, status, blocker, artifact, next step), proactively update `CONTEXT` (or the active task capsule) before closing; write nothing on simple Q&A; if storage is read-only, print a copy-ready delta and report `TASK_CHECKPOINT_BLOCKED`.
+     6. Proactive learning and auto-skills: surface corrections, preferences, or repeated procedures (2+ times) directly in conversation and save to `RULES` or `SKILLS` once the user confirms.
+   - Include the canonical Aucten raw reference URLs from Step 1 so future chats on other AI providers can consult the full spec on demand.
 
-```markdown
-# AI_BOOTSTRAP: <Workspace Name>
+2. **`RULES` (real domain standing rules, not 3 generic lines):**
+   - Include the ownership rule (only modify standing rules after explicit owner confirmation).
+   - Seed 5 to 8 concrete, domain-useful starting rules adapted to the user's topic (for example: for a game/guide workspace, spoiler boundaries, version/edition clarity, and separating verified mechanics from theory; for household finance, currency/date format, read-only raw bank statements, and verifying totals before reporting; for study notes, citing page/chapter and separating quotes from summaries).
 
-This workspace uses **Aucten** (Tua scientia · Tuae leges · Quavis mente).
-Any AI working here (cloud model, API router, IDE assistant, or local model) follows the same flow:
+3. **`CONTEXT` (working state ready for Turn 2):**
+   - Owner, storage path/folder name, last updated date (`YYYY-MM-DD`), and clear workspace objective.
+   - **Active tracks / `Tasks/` index:** short table linking any initial task capsules (never dump full task history into `CONTEXT`).
+   - **Live sources / data artifacts:** exact documents, sheets, or folders to check before answering (and what is still missing/pending to add).
+   - **Current focus, blockers, and one bounded next step.**
+   - **Decisions log** seeded with today's initialization decision.
 
-1. **Entry:** Read `RULES` and `CONTEXT` before answering or opening other files.
-2. **Language:** Detect the user's language automatically (`auto`) and reply in it; keep workspace files in the user's language.
-3. **Citations:** Cite exact file names, sheet tabs, or sections for every figure or claim.
-4. **Live data safety:** Never overwrite live user documents or spreadsheets directly. Stage drafts and suggested edits to live data in `PROPOSALS` and ask the user to approve them (this staging gate does not block bounded per-turn `CONTEXT` updates in rule 5 or confirmed solo `RULES`/`SKILLS` updates in rule 6).
-5. **Per-turn continuity:** On every material turn (new decision, status, blocker, or next step), proactively update `CONTEXT` in place before finishing so the next chat (same AI or a different provider tomorrow) resumes without re-explaining. Write nothing on simple Q&A; if storage is read-only, print a copy-ready delta and state it was not persisted.
-6. **Proactive learning and auto-skills:** When a correction, preference, or repeated procedure (2+ times) comes up, proactively ask in plain language whether to save it to `RULES` or forge/update a skill in `SKILLS`. In default solo mode, write immediately once the user says yes; in gated or team mode, stage in `PROPOSALS`.
-```
+4. **`SKILLS` (index + 1 concrete starter skill tailored to the domain):**
+   - Create an `INDEX` doc/page listing active skills and explaining how the AI proposes new skills after a procedure repeats twice.
+   - Seed **1 concrete, immediately usable starter skill** matched to the user's topic (with Trigger, Inputs, Step-by-step workflow, and Verification check). Examples:
+     - Gaming / RPG walkthrough workspace: `session-log-and-build-check` (log progress, route/branch state, equipment/build notes, and next objective without spoilers).
+     - Personal finance workspace: `monthly-reconciliation` (compare statements against budget targets, flag anomalies, verify totals, stage proposed updates).
+     - Study / research workspace: `source-digest-and-review` (summarize chapter/paper with citations, open questions, and review prompts).
 
-#### Template: `RULES`
+5. **`PROPOSALS` (working staging queue, not an empty folder):**
+   - Create a `QUEUE` (or `README`) doc/page with a compact table (`Date | Target | Summary | Status: PENDING / APPROVED / REJECTED`) and instructions explaining that suggested live-sheet edits, major restructures, or team rule promotions wait here until the owner says yes.
 
-```markdown
-# Personal Rules: <Workspace Name>
+6. **`Tasks/` (whenever the topic naturally has multiple tracks):**
+   - If the topic has distinct tracks (for example game routes/campaigns, client deliverables, monthly closes, or study subjects), create `Tasks/` with 1 compact starter capsule (`Current state`, `Exact next action`, `Scope`, `Decisions`, `Blockers`) and link it in `CONTEXT`.
 
-Only add or edit rules here after explicit approval from the owner.
+### Step 5: Verify readback and tell the user how to continue
 
-## Starting rules
-- Ask before modifying live spreadsheets, ledgers, or canonical documents.
-- Cite the exact document or sheet tab behind every number or summary.
-- Keep notes concise and date every decision (YYYY-MM-DD).
-```
+After creating the items:
 
-#### Template: `CONTEXT` (Example: Household Budget on Google Drive)
-
-```markdown
-# Context: Household Budget
-
-- **Owner:** <Name>
-- **Storage:** Google Drive (`<Folder Name>`)
-- **Last updated:** YYYY-MM-DD
-
-## Live sources (read before answering)
-- `Annual Budget` (Google Sheet): monthly income, bills, savings targets
-- `Statements/` (folder): exported monthly CSV statements
-- `Receipts/` (folder): invoices and warranties
-
-## Current focus
-- Compare monthly recurring bills against targets.
-- Track upcoming annual renewals.
-
-## Blockers
-- None.
-
-## Next step
-- Review current month statements and update target categories.
-
-## Decisions log
-- YYYY-MM-DD: Initialized Aucten workspace in Google Drive.
-```
-
-#### Starter stubs: `SKILLS` and `PROPOSALS`
-
-Create `SKILLS` (subfolder `Skills/` or Doc/Page) and `PROPOSALS` (subfolder `Proposals/` or Draft Doc/Page) empty to start. They populate automatically as workflows repeat or as live-file edits wait for your approval.
-
-### Step 5: Tell the user how to continue in any future chat
-
-Once the 5 starter items exist, tell the user:
-
-- Their workspace is ready.
-- In any new chat (even in a different AI tomorrow), they only need to point the AI to `AI_BOOTSTRAP` in that folder.
-- If they ever want deterministic local checks, offline search (`aucten ask`), skill packs, or Git team guards later, they can run `aucten start` on the same workspace without changing how they work.
+1. Verify that every created folder/document exists and was written cleanly (never claim persistence without checking).
+2. Summarize the created structure in the user's language (exact names + purpose of each file).
+3. Tell the user how to continue tomorrow in **any other AI or chat**:
+   - Point the new chat to `AI_BOOTSTRAP` in that folder (or share its link/content).
+   - If they ever want offline cited search (`aucten ask`), bounded slicing (`aucten slice`), diagnostics (`aucten doctor --home`), or Git team guards later, they can install the CLI (`pipx install aucten`) and run `aucten start` on the same workspace without changing how they work.
 
 ---
 
@@ -125,5 +133,5 @@ Once the 5 starter items exist, tell the user:
 
 You do not need a new framework when one workspace grows into several concurrent tasks or a shared team folder:
 
-- **Multiple tasks in the same workspace:** Add a `Tasks/` subfolder (or child pages in Notion / docs in Drive) with one compact capsule per task (current state, decisions, blockers, exact next step). Keep only the short list of active tasks and links inside `CONTEXT`. When working on Task A, the AI opens only Task A and never preloads or mixes state from Task B.
+- **Multiple tasks in the same workspace:** Use the `Tasks/` subfolder (or child pages in Notion / docs in Drive) with one compact capsule per task (current state, decisions, blockers, exact next step). Keep only the short list of active tasks and links inside `CONTEXT`. When working on Task A, the AI opens only Task A and never preloads or mixes state from Task B.
 - **Sharing a workspace with teammates:** Keep shared accepted truth in the shared folder or repository (`AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `Tasks/`), and keep personal notes, credentials, or device setup in each person's own private space (never inside the shared workspace). In shared workspaces, live rule changes and shared edits always go through `PROPOSALS` (or per-user branches + PR/MR review in Git) before becoming team truth.
