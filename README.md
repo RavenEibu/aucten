@@ -14,7 +14,14 @@
 Wayslate keeps what an AI needs to work with you (context, standing rules, decisions, and reusable skills) in **storage you own**: Git, a local folder, Google Drive, Dropbox, Notion, Nextcloud, or S3. Switch models, providers, or machines anytime; your context stays with you.
 
 <p align="center">
-  <img alt="15-second real handoff from Claude Code to Codex CLI using Wayslate" src="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/demo-claude-to-codex.gif" width="840">
+  <img alt="26-second Wayslate handoff from Claude Code to Codex CLI with zero shared chat history" src="https://raw.githubusercontent.com/RavenEibu/wayslate/main/docs/demo-wayslate-handoff.gif" width="840">
+</p>
+
+<p align="center">
+  <sub>
+    Watch all 4 progressive HD walkthroughs (26s to 28s each) on <a href="https://raveneibu.github.io/wayslate/#demos"><strong>raveneibu.github.io/wayslate/#demos</strong></a>:<br>
+    01 Cloud Drive (Zero CLI) &middot; 02 Claude to Codex (Solo CLI) &middot; 03 Local 27B &amp; Offline FTS5 &middot; 04 Multi-User Team Governance
+  </sub>
 </p>
 
 ## Quick Start

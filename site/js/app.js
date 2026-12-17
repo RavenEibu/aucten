@@ -155,6 +155,11 @@
 
     const demoVideo = document.getElementById("demoVideo");
     const demoToggle = document.getElementById("demoVideoToggle");
+    const demoRestart = document.getElementById("demoVideoRestart");
+    const demoTitle = document.getElementById("demoVideoTitle");
+    const demoSummary = document.getElementById("demoVideoSummary");
+    const demoCmd = document.getElementById("demoVideoCmd");
+    const demoTabs = Array.from(document.querySelectorAll(".demo-tab"));
     if (demoVideo && demoToggle) {
       let userPaused = reducedMotion;
       const syncVideoBtn = () => {
@@ -162,6 +167,58 @@
         demoToggle.setAttribute("aria-pressed", String(paused));
         demoToggle.textContent = paused ? "Play" : "Pause";
       };
+      const selectDemoTab = (tab, autoPlay) => {
+        if (!tab) return;
+        demoTabs.forEach(t => {
+          const active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        const nextSrc = tab.getAttribute("data-src");
+        const nextPoster = tab.getAttribute("data-poster");
+        const nextTitle = tab.getAttribute("data-title");
+        const nextSummary = tab.getAttribute("data-summary");
+        const nextCmd = tab.getAttribute("data-cmd");
+        const nextAria = tab.getAttribute("data-aria");
+        if (nextPoster) demoVideo.setAttribute("poster", nextPoster);
+        if (nextAria) demoVideo.setAttribute("aria-label", nextAria);
+        if (demoTitle && nextTitle) demoTitle.textContent = nextTitle;
+        if (demoSummary && nextSummary) demoSummary.textContent = nextSummary;
+        if (demoCmd && nextCmd) demoCmd.textContent = nextCmd;
+        if (nextSrc && demoVideo.getAttribute("src") !== nextSrc) {
+          demoVideo.setAttribute("src", nextSrc);
+          demoVideo.load();
+        }
+        demoVideo.currentTime = 0;
+        if (autoPlay && !reducedMotion) {
+          userPaused = false;
+          demoVideo.play().catch(() => {});
+        }
+        syncVideoBtn();
+      };
+
+      demoTabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => selectDemoTab(tab, true));
+        tab.addEventListener("keydown", e => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const delta = e.key === "ArrowRight" ? 1 : -1;
+            const next = demoTabs[(idx + delta + demoTabs.length) % demoTabs.length];
+            next.focus();
+            selectDemoTab(next, true);
+          }
+        });
+      });
+
+      if (demoRestart) {
+        demoRestart.addEventListener("click", () => {
+          demoVideo.currentTime = 0;
+          userPaused = false;
+          demoVideo.play().catch(() => {});
+          syncVideoBtn();
+        });
+      }
+
       demoToggle.addEventListener("click", () => {
         if (demoVideo.paused) {
           userPaused = false;
