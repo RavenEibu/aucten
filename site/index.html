@@ -41,7 +41,11 @@
     </div>
     <div class="topbar-right">
       <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
-        <span>Search docs</span>
+        <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8"/>
+          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2"/>
+        </svg>
+        <span class="search-label">Search docs</span>
         <kbd>Ctrl K</kbd>
       </button>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
@@ -54,15 +58,198 @@
   <main>
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <svg class="hero-geometry" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="800" cy="360" r="320" stroke="currentColor" stroke-opacity="0.06"/>
-          <circle cx="800" cy="360" r="520" stroke="currentColor" stroke-opacity="0.045"/>
-          <circle cx="800" cy="360" r="720" stroke="currentColor" stroke-opacity="0.03"/>
-          <line x1="0" y1="360" x2="1600" y2="360" stroke="currentColor" stroke-opacity="0.035"/>
-          <line x1="800" y1="0" x2="800" y2="900" stroke="currentColor" stroke-opacity="0.035"/>
+        <svg class="hero-horizon" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="heroSkyGlow" cx="50%" cy="28%" r="48%">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.09"/>
+              <stop offset="55%" stop-color="var(--accent)" stop-opacity="0.02"/>
+              <stop offset="100%" stop-color="var(--bg)" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroGroundFade" x1="0" y1="560" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--hero-ridge-near)" stop-opacity="0.96"/>
+              <stop offset="52%" stop-color="var(--bg)" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="var(--bg)" stop-opacity="1"/>
+            </linearGradient>
+            <linearGradient id="heroHorizonLine" x1="0" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0"/>
+              <stop offset="22%" stop-color="currentColor" stop-opacity="0.14"/>
+              <stop offset="50%" stop-color="var(--accent)" stop-opacity="0.22"/>
+              <stop offset="78%" stop-color="currentColor" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="heroRootFade" x1="0" y1="590" x2="0" y2="830" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.82"/>
+              <stop offset="65%" stop-color="var(--accent)" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="heroVeinFade" x1="0" y1="620" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.85"/>
+              <stop offset="60%" stop-color="var(--accent)" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.14"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Open sky subtle atmosphere & celestial geometry -->
+          <rect width="1600" height="900" fill="url(#heroSkyGlow)"/>
+          <g class="hero-geo">
+            <circle cx="800" cy="330" r="285" stroke="currentColor" stroke-opacity="0.065"/>
+            <circle cx="800" cy="330" r="465" stroke="currentColor" stroke-opacity="0.05"/>
+            <circle cx="800" cy="330" r="655" stroke="currentColor" stroke-opacity="0.036"/>
+            <circle cx="800" cy="330" r="850" stroke="currentColor" stroke-opacity="0.024"/>
+            <circle cx="290" cy="370" r="390" stroke="currentColor" stroke-opacity="0.032"/>
+            <circle cx="1310" cy="370" r="390" stroke="currentColor" stroke-opacity="0.032"/>
+            <line x1="0" y1="618" x2="1600" y2="618" stroke="url(#heroHorizonLine)"/>
+            <line x1="800" y1="0" x2="800" y2="620" stroke="currentColor" stroke-opacity="0.032"/>
+          </g>
+
+          <!-- Quiet distant star pinpoints flanking the open sky -->
+          <g class="hero-stars" fill="currentColor">
+            <circle cx="134" cy="112" r="1.2" opacity="0.36"/>
+            <circle cx="268" cy="78" r="1.5" opacity="0.44"/>
+            <circle cx="386" cy="146" r="1.1" opacity="0.32"/>
+            <circle cx="468" cy="84" r="1.0" opacity="0.28"/>
+            <circle cx="182" cy="236" r="1.1" opacity="0.26"/>
+            <circle cx="1136" cy="86" r="1.0" opacity="0.28"/>
+            <circle cx="1224" cy="144" r="1.2" opacity="0.34"/>
+            <circle cx="1348" cy="74" r="1.5" opacity="0.44"/>
+            <circle cx="1466" cy="128" r="1.2" opacity="0.35"/>
+            <circle cx="1418" cy="242" r="1.1" opacity="0.26"/>
+          </g>
+
+          <!-- Distant open-horizon ridge (no walls, no roof) -->
+          <path d="M 0,632 C 130,598 250,578 395,594 C 540,610 660,642 800,644 C 940,642 1060,612 1210,592 C 1350,574 1475,596 1600,630 L 1600,900 L 0,900 Z" fill="var(--hero-ridge-far)"/>
+          <path d="M 0,632 C 130,598 250,578 395,594 C 540,610 660,642 800,644 C 940,642 1060,612 1210,592 C 1350,574 1475,596 1600,630" stroke="currentColor" stroke-opacity="0.11" stroke-width="1"/>
+
+          <!-- Sculpted earth promontories left & right, wide open valley center -->
+          <path d="M 0,618 C 85,596 168,588 242,600 C 335,615 415,648 535,664 C 660,680 730,684 800,684 C 870,684 940,680 1065,664 C 1185,648 1265,616 1362,602 C 1438,590 1518,598 1600,620 L 1600,900 L 0,900 Z" fill="url(#heroGroundFade)"/>
+          <path d="M 0,618 C 85,596 168,588 242,600 C 335,615 415,648 535,664 C 660,680 730,684 800,684 C 870,684 940,680 1065,664 C 1185,648 1265,616 1362,602 C 1438,590 1518,598 1600,620" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2"/>
+
+          <!-- Subterranean kintsugi root network ("in your own ground") -->
+          <g stroke="url(#heroRootFade)" stroke-linecap="round" fill="none">
+            <!-- Left deep roots -->
+            <path d="M 206,600 C 194,638 176,668 134,712 C 102,744 74,772 48,808" stroke-width="2.1"/>
+            <path d="M 212,602 C 218,648 232,686 218,744 C 210,776 196,804 184,832" stroke-width="1.8"/>
+            <path d="M 220,602 C 254,644 302,674 368,700 C 424,722 478,742 544,756" stroke-width="1.6"/>
+            <path d="M 176,668 C 142,678 106,690 66,698" stroke-width="1.1"/>
+            <path d="M 262,654 C 284,696 306,736 332,782" stroke-width="1.1"/>
+            <!-- Connecting central foundation filaments -->
+            <path d="M 368,700 C 488,728 638,738 800,738 C 962,738 1112,728 1232,700" stroke-width="1.0" stroke-opacity="0.55"/>
+            <path d="M 520,746 C 620,762 712,768 800,768 C 888,768 980,762 1080,746" stroke-width="0.85" stroke-opacity="0.38"/>
+            <!-- Right deep roots -->
+            <path d="M 1392,602 C 1404,640 1426,672 1468,716 C 1498,748 1528,776 1554,812" stroke-width="2.1"/>
+            <path d="M 1384,604 C 1378,650 1364,690 1378,748 C 1386,780 1400,808 1412,834" stroke-width="1.8"/>
+            <path d="M 1376,604 C 1342,646 1294,676 1232,700 C 1176,722 1120,740 1054,754" stroke-width="1.6"/>
+            <path d="M 1424,670 C 1460,680 1498,692 1538,700" stroke-width="1.1"/>
+            <path d="M 1336,656 C 1314,698 1292,738 1266,784" stroke-width="1.1"/>
+          </g>
+
+          <!-- LEFT WINDSWEPT ANCIENT BOUGH (open sky above, framing left third) -->
+          <g class="hero-tree-left">
+            <!-- Sculpted tapered trunk & sweeping boughs -->
+            <path d="M 192,606 C 198,554 206,506 218,460 C 234,398 260,342 302,292 C 336,252 378,220 426,196 C 384,226 346,260 314,302 C 276,352 252,408 238,468 C 228,512 224,558 228,608 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="1.1"/>
+            <!-- Leftward wind-swept upper limb -->
+            <path d="M 228,452 C 194,412 152,374 104,344 C 74,326 44,312 16,304 C 50,318 82,336 112,358 C 156,390 192,428 218,470 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="1"/>
+            <!-- Mid-left rising secondary branch -->
+            <path d="M 248,386 C 232,334 218,284 214,232 C 212,202 216,174 224,148 C 220,178 220,206 224,234 C 230,282 246,330 264,376 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="0.9"/>
+            <!-- Fine organic twigs -->
+            <g stroke="var(--hero-ink)" stroke-linecap="round" fill="none">
+              <path d="M 284,322 C 318,308 354,300 392,296" stroke-width="1.4"/>
+              <path d="M 332,262 C 354,228 378,200 408,176" stroke-width="1.2"/>
+              <path d="M 222,256 C 194,234 166,216 134,204" stroke-width="1.2"/>
+              <path d="M 148,376 C 122,386 92,394 58,396" stroke-width="1.1"/>
+              <path d="M 274,358 C 312,356 348,360 384,370" stroke-width="1.0"/>
+            </g>
+            <!-- Golden kintsugi heart-vein rising up trunk into open branches -->
+            <path d="M 208,602 C 214,548 224,496 238,444 C 254,386 282,332 322,282 C 350,248 384,220 422,198" stroke="url(#heroVeinFade)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M 232,442 C 196,404 156,368 108,340" stroke="url(#heroVeinFade)" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M 252,374 C 236,322 224,268 220,210" stroke="url(#heroVeinFade)" stroke-width="1.0" stroke-linecap="round"/>
+
+            <!-- Crisp lanceolate diamond foliage (echoing Aucten emblem laurel) -->
+            <g class="hero-foliage-muted" fill="var(--hero-leaf)">
+              <path d="M 96,340 L 114,328 L 106,346 L 88,354 Z"/>
+              <path d="M 68,324 L 88,314 L 78,332 L 58,338 Z"/>
+              <path d="M 134,366 L 154,356 L 144,376 L 124,382 Z"/>
+              <path d="M 176,228 L 194,214 L 188,236 L 170,246 Z"/>
+              <path d="M 218,196 L 234,178 L 232,202 L 216,216 Z"/>
+              <path d="M 224,154 L 238,136 L 238,158 L 224,172 Z"/>
+              <path d="M 306,306 L 326,294 L 318,314 L 298,322 Z"/>
+              <path d="M 352,294 L 374,284 L 364,302 L 342,308 Z"/>
+              <path d="M 332,360 L 354,352 L 344,370 L 322,374 Z"/>
+            </g>
+            <g class="hero-foliage-gold" fill="var(--accent)">
+              <path d="M 342,248 L 362,232 L 356,254 L 336,266 Z" opacity="0.88"/>
+              <path d="M 378,216 L 398,200 L 390,222 L 370,232 Z" opacity="0.92"/>
+              <path d="M 414,192 L 434,178 L 424,198 L 406,206 Z" opacity="0.86"/>
+              <path d="M 398,176 L 416,160 L 410,180 L 392,190 Z" opacity="0.78"/>
+              <path d="M 206,222 L 222,206 L 218,228 L 202,238 Z" opacity="0.74"/>
+              <path d="M 124,202 L 142,190 L 134,210 L 116,216 Z" opacity="0.68"/>
+              <path d="M 384,292 L 404,284 L 394,300 L 376,304 Z" opacity="0.72"/>
+            </g>
+          </g>
+
+          <!-- RIGHT WINDSWEPT ANCIENT BOUGH (asymmetric twin, framing right third) -->
+          <g class="hero-tree-right">
+            <path d="M 1408,608 C 1402,556 1392,504 1378,454 C 1360,390 1330,330 1286,278 C 1250,236 1208,204 1162,182 C 1204,212 1242,246 1274,288 C 1314,340 1340,400 1356,464 C 1366,510 1372,558 1368,610 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="1.1"/>
+            <!-- Rightward sweeping outer limb -->
+            <path d="M 1368,444 C 1404,404 1446,368 1494,340 C 1524,322 1554,310 1584,302 C 1550,316 1518,334 1488,356 C 1444,388 1406,424 1378,464 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="1"/>
+            <!-- Upper-right vertical crown branch -->
+            <path d="M 1346,374 C 1362,320 1374,268 1376,214 C 1378,184 1374,154 1366,128 C 1370,158 1370,188 1366,218 C 1360,268 1344,318 1328,364 Z" fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-width="0.9"/>
+            <!-- Fine organic twigs -->
+            <g stroke="var(--hero-ink)" stroke-linecap="round" fill="none">
+              <path d="M 1308,312 C 1272,298 1236,290 1196,288" stroke-width="1.4"/>
+              <path d="M 1262,250 C 1238,216 1212,188 1180,164" stroke-width="1.2"/>
+              <path d="M 1372,242 C 1402,220 1432,202 1466,190" stroke-width="1.2"/>
+              <path d="M 1450,370 C 1478,382 1508,390 1542,394" stroke-width="1.1"/>
+              <path d="M 1320,352 C 1282,350 1246,356 1210,368" stroke-width="1.0"/>
+            </g>
+            <!-- Golden kintsugi heart-vein -->
+            <path d="M 1388,604 C 1382,548 1372,494 1356,440 C 1338,380 1308,322 1266,270 C 1236,234 1202,206 1166,184" stroke="url(#heroVeinFade)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M 1362,436 C 1400,398 1442,364 1490,336" stroke="url(#heroVeinFade)" stroke-width="1.1" stroke-linecap="round"/>
+            <path d="M 1340,362 C 1356,308 1368,254 1370,196" stroke="url(#heroVeinFade)" stroke-width="1.0" stroke-linecap="round"/>
+
+            <!-- Crisp lanceolate diamond foliage -->
+            <g class="hero-foliage-muted" fill="var(--hero-leaf)">
+              <path d="M 1502,336 L 1484,324 L 1492,342 L 1510,350 Z"/>
+              <path d="M 1532,320 L 1512,310 L 1522,328 L 1542,334 Z"/>
+              <path d="M 1464,362 L 1444,352 L 1454,372 L 1474,378 Z"/>
+              <path d="M 1418,216 L 1400,202 L 1406,224 L 1424,234 Z"/>
+              <path d="M 1372,182 L 1356,164 L 1358,188 L 1374,202 Z"/>
+              <path d="M 1366,138 L 1352,120 L 1352,142 L 1366,156 Z"/>
+              <path d="M 1286,298 L 1266,286 L 1274,306 L 1294,314 Z"/>
+              <path d="M 1240,286 L 1218,276 L 1228,294 L 1250,300 Z"/>
+              <path d="M 1260,356 L 1238,348 L 1248,366 L 1270,370 Z"/>
+            </g>
+            <g class="hero-foliage-gold" fill="var(--accent)">
+              <path d="M 1250,236 L 1230,220 L 1236,242 L 1256,254 Z" opacity="0.88"/>
+              <path d="M 1212,204 L 1192,188 L 1200,210 L 1220,220 Z" opacity="0.92"/>
+              <path d="M 1174,178 L 1154,164 L 1164,184 L 1182,192 Z" opacity="0.86"/>
+              <path d="M 1190,162 L 1172,146 L 1178,166 L 1196,176 Z" opacity="0.78"/>
+              <path d="M 1384,210 L 1368,194 L 1372,216 L 1388,226 Z" opacity="0.74"/>
+              <path d="M 1474,188 L 1456,176 L 1464,196 L 1482,202 Z" opacity="0.68"/>
+              <path d="M 1206,284 L 1186,276 L 1196,292 L 1214,296 Z" opacity="0.72"/>
+            </g>
+          </g>
+
+          <!-- WINDBORNE FREE LEAVES & GOLDEN SEEDS (detaching into the boundless open sky) -->
+          <g class="hero-drift-a" fill="var(--accent)">
+            <path d="M 456,158 L 470,148 L 464,162 L 450,168 Z" opacity="0.84"/>
+            <path d="M 498,118 L 510,110 L 504,122 L 492,126 Z" opacity="0.68"/>
+            <path d="M 432,248 L 444,240 L 438,252 L 426,256 Z" opacity="0.58"/>
+            <circle cx="478" cy="186" r="2.1" opacity="0.72"/>
+            <circle cx="526" cy="96" r="1.6" opacity="0.52"/>
+            <circle cx="384" cy="118" r="1.8" opacity="0.58"/>
+            <circle cx="294" cy="148" r="1.5" opacity="0.46"/>
+          </g>
+          <g class="hero-drift-b" fill="var(--accent)">
+            <path d="M 1132,146 L 1118,136 L 1124,150 L 1138,156 Z" opacity="0.84"/>
+            <path d="M 1086,108 L 1074,100 L 1080,112 L 1092,116 Z" opacity="0.68"/>
+            <path d="M 1156,238 L 1144,230 L 1150,242 L 1162,246 Z" opacity="0.58"/>
+            <circle cx="1108" cy="176" r="2.1" opacity="0.72"/>
+            <circle cx="1058" cy="88" r="1.6" opacity="0.52"/>
+            <circle cx="1212" cy="112" r="1.8" opacity="0.58"/>
+            <circle cx="1302" cy="142" r="1.5" opacity="0.46"/>
+          </g>
         </svg>
-        <img class="hero-art-dark" src="assets/hero-stage.jpg" width="1344" height="756" alt="">
-        <img class="hero-art-light" src="assets/hero-stage-light.jpg" width="1344" height="756" alt="">
       </div>
       <div class="wrap">
         <div class="hero-stage">
@@ -70,15 +257,14 @@
             <img class="logo-dark" src="assets/brand/aucten-wordmark-white-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
             <img class="logo-light" src="assets/brand/aucten-wordmark-black-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
           </div>
-          <h1 class="hero-headline">The sovereign context layer for any AI.</h1>
+          <h1 class="hero-headline">Switch AI. Keep your context.</h1>
           <p class="hero-lead">
-            Not another agent daemon or locked-in chat memory. <strong>Aucten</strong> sits underneath the tools you
-            already use: human decisions first, evolving context across every session, stored where you own it.
+            <strong>Aucten</strong> stores your rules, decisions, and reusable skills in plain files you control.
+            Start with Claude, continue in Codex, or work locally. Your knowledge stays yours.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="docs.html#start-with-ai">Start with any AI &rarr;</a>
             <a class="btn btn-secondary" href="docs.html#quickstart">CLI quickstart</a>
-            <a class="btn btn-secondary" href="docs.html#cli-reference">26 CLI commands</a>
           </div>
           <div class="hero-specs">
             <span><strong>Python 3.11+</strong> stdlib-only</span>
@@ -94,13 +280,13 @@
             <span class="term-title">aucten // interactive examples</span>
             <button type="button" class="copy-mini" id="copyHeroCmd">COPY PROMPT</button>
           </div>
-          <div class="term-tabs" role="tablist">
-            <button type="button" class="term-tab active" role="tab" data-demo="chat">01 &middot; Day 1 (chat)</button>
-            <button type="button" class="term-tab" role="tab" data-demo="nextday">02 &middot; Day 2 + skill</button>
-            <button type="button" class="term-tab" role="tab" data-demo="ask">03 &middot; CLI ask</button>
-            <button type="button" class="term-tab" role="tab" data-demo="team">04 &middot; Team gate</button>
+          <div class="term-tabs" role="tablist" aria-label="Aucten workflow examples">
+            <button type="button" class="term-tab active" role="tab" id="tab-nextday" aria-selected="true" aria-controls="heroTerminal" tabindex="0" data-demo="nextday">01 &middot; Switch AI (Day 2)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-chat" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="chat">02 &middot; Day 1 (chat)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-ask" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="ask">03 &middot; CLI ask</button>
+            <button type="button" class="term-tab" role="tab" id="tab-team" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="team">04 &middot; Team gate</button>
           </div>
-          <div class="term-body" id="heroTerminal"></div>
+          <div class="term-body" id="heroTerminal" role="tabpanel" aria-labelledby="tab-nextday" tabindex="0"></div>
           <div class="term-foot">
             <span id="heroTermMeta">Level 1 &middot; Any AI &middot; Any storage &middot; Auto language</span>
             <span>Proactive continuity</span>
@@ -113,12 +299,15 @@
     <section class="compat-bar" data-reveal aria-label="Compatible AI clients, storage backends, and open standards">
       <div class="wrap">
         <div class="compat-head">
-          <span class="compat-label">Works alongside your stack &middot; Not a replacement</span>
-          <p class="compat-sub">Keep the AI tools you already use. Aucten sits underneath them: human decisions first, evolving context across every session, nothing lost when you switch models or providers.</p>
+          <div class="compat-copy">
+            <span class="compat-label">Works alongside your stack &middot; Not a replacement</span>
+            <p class="compat-sub">Keep your preferred chat, IDE, CLI, or local runner. Aucten keeps human decisions, active context, and reusable skills portable across every switch.</p>
+          </div>
+          <button type="button" class="marquee-toggle" id="marqueeToggle" aria-pressed="false">Pause motion</button>
         </div>
       </div>
 
-      <div class="marquee-stack">
+      <div class="marquee-stack" id="marqueeStack">
         <!-- Row 1: AI agents, IDEs, chats, routers, and local runners -->
         <div class="marquee-row">
           <div class="marquee-track">
@@ -219,7 +408,7 @@
         <div class="section-head" data-reveal>
           <div>
             <div class="sec-code">01 &middot; Progressive adoption</div>
-            <h2 class="sec-title">Start in a chat. Scale to deterministic gates.</h2>
+            <h2 class="sec-title">Start in a chat. Add checks as your work grows.</h2>
           </div>
           <p class="sec-note">Every level uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime without migrating files.</p>
         </div>
@@ -228,7 +417,7 @@
           <article class="storage-card featured" data-reveal>
             <div class="storage-top">
               <span class="badge accent">Level 1 &middot; No terminal</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">30 sec</span>
+              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">~1 min</span>
             </div>
             <h3>Hand Aucten to any AI</h3>
             <p>Give <code>START_WITH_AI.md</code> (or this repo URL) to any AI client connected to Google Drive, Notion, Dropbox, or a local folder. It detects your language, asks up to 2 questions, and sets up your workspace.</p>
@@ -269,47 +458,53 @@
           <p class="sec-note">Routing, freshness, slicing, and privacy checks run as deterministic Python and JSON schemas, not brittle prompt instructions.</p>
         </div>
 
-        <div class="arch-diagram" data-reveal aria-label="Aucten three-layer architecture diagram">
-          <svg viewBox="0 0 1020 196" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Any AI client connects through Aucten deterministic layer to user-owned storage">
-            <!-- Left box: Any AI -->
-            <rect x="8" y="24" width="248" height="148" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
-            <text x="28" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.1">LAYER 01 &middot; REPLACEABLE</text>
-            <text x="28" y="79" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Any AI Client</text>
-            <text x="28" y="108" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Claude &middot; Codex &middot; Antigravity</text>
-            <text x="28" y="129" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Cursor &middot; OpenCode &middot; Hermes</text>
-            <text x="28" y="150" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Web chats &middot; Local 27B+</text>
+        <div class="arch-flow" data-reveal aria-label="Aucten three-layer architecture">
+          <div class="arch-node">
+            <div class="arch-kicker">Layer 01 &middot; Replaceable</div>
+            <h3 class="arch-title">Any AI Client</h3>
+            <ul class="arch-items">
+              <li>Claude &middot; Codex &middot; Antigravity</li>
+              <li>Cursor &middot; OpenCode &middot; Hermes</li>
+              <li>Web chats &middot; Local 27B+</li>
+            </ul>
+          </div>
 
-            <!-- Arrow 1 -->
-            <line x1="256" y1="98" x2="330" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
-            <polyline points="322,92 330,98 322,104" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-            <text x="293" y="85" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">AGENTS.md</text>
+          <div class="arch-link" aria-hidden="true">
+            <span class="arch-proto">AGENTS.md</span>
+            <svg class="arch-arrow" viewBox="0 0 64 16" width="64" height="16" fill="none">
+              <line x1="0" y1="8" x2="58" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+              <polyline points="51,2 59,8 51,14" stroke="var(--accent)" stroke-width="1.5"/>
+            </svg>
+          </div>
 
-            <!-- Center box: Aucten Core -->
-            <rect x="332" y="12" width="356" height="172" stroke="var(--accent)" stroke-width="1.5" fill="var(--accent-soft)"/>
-            <text x="354" y="40" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.3">AUCTEN &middot; SOVEREIGN LAYER</text>
-            <text x="354" y="67" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16.5" font-weight="700">Deterministic Context Core</text>
-            <rect x="354" y="86" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="428" y="107" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">route &amp; slice</text>
-            <rect x="518" y="86" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="592" y="107" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">doctor &amp; replay</text>
-            <rect x="354" y="132" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="428" y="153" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">SKILL.md / learn</text>
-            <rect x="518" y="132" width="148" height="34" stroke="var(--line-strong)" fill="var(--bg)"/>
-            <text x="592" y="153" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">human approval</text>
+          <div class="arch-node core">
+            <div class="arch-kicker accent">Aucten &middot; Sovereign Layer</div>
+            <h3 class="arch-title">Deterministic Context Core</h3>
+            <div class="arch-cells">
+              <span>route &amp; slice</span>
+              <span>doctor &amp; replay</span>
+              <span>SKILL.md / learn</span>
+              <span>human approval</span>
+            </div>
+          </div>
 
-            <!-- Arrow 2 -->
-            <line x1="688" y1="98" x2="762" y2="98" stroke="var(--accent)" stroke-width="1.5"/>
-            <polyline points="754,92 762,98 754,104" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
-            <text x="725" y="85" text-anchor="middle" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10">connector/v1</text>
+          <div class="arch-link" aria-hidden="true">
+            <span class="arch-proto">connector/v1</span>
+            <svg class="arch-arrow" viewBox="0 0 64 16" width="64" height="16" fill="none">
+              <line x1="0" y1="8" x2="58" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+              <polyline points="51,2 59,8 51,14" stroke="var(--accent)" stroke-width="1.5"/>
+            </svg>
+          </div>
 
-            <!-- Right box: Your Storage -->
-            <rect x="764" y="24" width="248" height="148" stroke="currentColor" stroke-opacity="0.28" fill="none"/>
-            <text x="784" y="52" fill="var(--ink-dim)" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.1">LAYER 03 &middot; USER-OWNED</text>
-            <text x="784" y="79" fill="var(--ink-strong)" font-family="Inter, sans-serif" font-size="16" font-weight="600">Your Storage</text>
-            <text x="784" y="108" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Git &middot; Local folders</text>
-            <text x="784" y="129" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Google Drive &middot; Notion</text>
-            <text x="784" y="150" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="11.5">Dropbox &middot; Nextcloud &middot; S3</text>
-          </svg>
+          <div class="arch-node">
+            <div class="arch-kicker">Layer 03 &middot; User-owned</div>
+            <h3 class="arch-title">Your Storage</h3>
+            <ul class="arch-items">
+              <li>Git &middot; Local folders</li>
+              <li>Google Drive &middot; Notion</li>
+              <li>Dropbox &middot; Nextcloud &middot; S3</li>
+            </ul>
+          </div>
         </div>
 
         <div class="pillars-grid">
@@ -422,7 +617,7 @@
 
         <div class="docs-cards" data-reveal>
           <a class="doc-card" href="docs.html#start-with-ai">
-            <span class="k">Guide &middot; 30 seconds</span>
+            <span class="k">Guide &middot; No terminal</span>
             <h3>Start with any AI (no CLI)</h3>
             <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and create your Drive, Notion, or folder workspace.</p>
             <span class="go">Read guide &rarr;</span>
@@ -497,10 +692,7 @@
 
         <p class="manifesto-quote">
           Models rise, change hands, and fade.<br>
-          Keep your judgment, your rules, and your memory in your own ground.
-        </p>
-        <p class="manifesto-sub">
-          Switch Claude, Codex, Gemini, or a local 27B+ model tomorrow without starting from zero.
+          Your knowledge stays yours.
         </p>
       </div>
     </section>
@@ -528,21 +720,22 @@
     </div>
   </footer>
 
-  <!-- GLOBAL SEARCH MODAL (Ctrl+K) -->
-  <div class="search-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search Aucten documentation">
+  <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
+  <dialog class="search-dialog" id="searchModal" aria-label="Search Aucten documentation">
     <div class="search-modal">
       <div class="search-input-row">
-        <span>&gt;_</span>
-        <input type="text" id="searchInput" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
-        <kbd>ESC</kbd>
+        <span aria-hidden="true">&gt;_</span>
+        <input type="text" id="searchInput" aria-label="Search documentation" role="combobox" aria-expanded="true" aria-controls="searchResults" aria-autocomplete="list" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
+        <button type="button" class="search-close" id="closeSearch" aria-label="Close search">ESC</button>
       </div>
-      <ul class="search-results" id="searchResults"></ul>
+      <div class="sr-only" id="searchStatus" aria-live="polite"></div>
+      <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
       <div class="search-foot">
         <span>Up/Down navigate &middot; Enter open</span>
         <span>Aucten docs index</span>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/docs-data.js"></script>
   <script src="js/app.js"></script>

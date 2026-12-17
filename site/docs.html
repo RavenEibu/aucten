@@ -25,7 +25,7 @@
   <!-- GLOBAL STICKY BAR -->
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Toggle sidebar">MENU</button>
+      <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-controls="docsSidebar" aria-expanded="false" aria-label="Toggle sidebar">MENU</button>
       <a class="brand-link" href="index.html">
         <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten emblem">
         <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
@@ -42,7 +42,11 @@
     </div>
     <div class="topbar-right">
       <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
-        <span>Search docs</span>
+        <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8"/>
+          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2"/>
+        </svg>
+        <span class="search-label">Search docs</span>
         <kbd>Ctrl K</kbd>
       </button>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
@@ -56,7 +60,16 @@
     <aside class="sidebar" id="docsSidebar" aria-label="Documentation navigation"></aside>
 
     <main class="doc-main" id="docContent">
-      <!-- Rendered dynamically by js/app.js from js/docs-data.js -->
+      <noscript>
+        <h1>Aucten Documentation</h1>
+        <p class="doc-lead">JavaScript is disabled in this browser. Read the full Markdown manual directly in the repository:</p>
+        <ul>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/START_WITH_AI.md">START_WITH_AI.md (Start with any AI)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/docs/README.md">docs/README.md (Documentation hub)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/docs/cli.md">docs/cli.md (CLI reference)</a></li>
+          <li><a class="inline-link" href="https://github.com/RavenEibu/aucten/blob/main/core/STORAGE_CONNECTORS.md">core/STORAGE_CONNECTORS.md (BYO-Storage connectors)</a></li>
+        </ul>
+      </noscript>
     </main>
 
     <aside class="toc" aria-label="On this page">
@@ -65,21 +78,22 @@
     </aside>
   </div>
 
-  <!-- GLOBAL SEARCH MODAL (Ctrl+K) -->
-  <div class="search-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search Aucten documentation">
+  <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
+  <dialog class="search-dialog" id="searchModal" aria-label="Search Aucten documentation">
     <div class="search-modal">
       <div class="search-input-row">
-        <span>&gt;_</span>
-        <input type="text" id="searchInput" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
-        <kbd>ESC</kbd>
+        <span aria-hidden="true">&gt;_</span>
+        <input type="text" id="searchInput" aria-label="Search documentation" role="combobox" aria-expanded="true" aria-controls="searchResults" aria-autocomplete="list" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
+        <button type="button" class="search-close" id="closeSearch" aria-label="Close search">ESC</button>
       </div>
-      <ul class="search-results" id="searchResults"></ul>
+      <div class="sr-only" id="searchStatus" aria-live="polite"></div>
+      <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
       <div class="search-foot">
-        <span>UP/DOWN NAVIGATE &middot; ENTER OPEN</span>
-        <span>AUCTEN DOCS INDEX</span>
+        <span>Up/Down navigate &middot; Enter open</span>
+        <span>Aucten docs index</span>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/docs-data.js"></script>
   <script src="js/app.js"></script>
