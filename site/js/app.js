@@ -55,9 +55,9 @@
   /* 2. CLIPBOARD HELPER (double-click safe + fallback on rejection) */
   function copyText(text, btn) {
     if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
-    const done = () => {
+    const done = (label = "COPIED") => {
       if (btn._copyTimer) clearTimeout(btn._copyTimer);
-      btn.textContent = "COPIED";
+      btn.textContent = label;
       btn._copyTimer = setTimeout(() => {
         btn.textContent = btn.dataset.origLabel;
         btn._copyTimer = null;
@@ -71,10 +71,11 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        if (document.execCommand("copy")) done();
-      } catch {}
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch {}
+      done(copied ? "COPIED" : "COPY FAILED");
       ta.remove();
+      btn.focus({ preventScroll: true });
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -83,15 +84,41 @@
     }
   }
 
+  // Copy source text so visual line wrapping never changes a URL or command.
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("button[data-copy]");
+    const code = btn?.closest(".code-block")?.querySelector("pre");
+    if (code) copyText(code.textContent.trim(), btn);
+  });
+
+  function bindTabs(tabs, select) {
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", e => {
+        const indices = {
+          ArrowRight: (idx + 1) % tabs.length,
+          ArrowLeft: (idx + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        };
+        if (!Object.hasOwn(indices, e.key)) return;
+        e.preventDefault();
+        const next = tabs[indices[e.key]];
+        select(next);
+        next.focus();
+      });
+    });
+  }
+
   /* 3. HOME PAGE INTERACTIVE SHOWCASE + MARQUEE PAUSE TOGGLE */
   if (pageType === "home" && window.WAYSLATE_HERO_DEMOS) {
     const termEl = document.getElementById("heroTerminal");
     const metaEl = document.getElementById("heroTermMeta");
     const copyBtn = document.getElementById("copyHeroCmd");
     const tabs = Array.from(document.querySelectorAll(".term-tab"));
-    let activeDemo = "nextday";
+    let activeDemo = "chat";
 
-    function renderDemo(key, focusTab) {
+    function renderDemo(key) {
       const d = Object.hasOwn(window.WAYSLATE_HERO_DEMOS, key) ? window.WAYSLATE_HERO_DEMOS[key] : null;
       if (!d || !termEl) return;
       activeDemo = key;
@@ -100,40 +127,19 @@
       if (copyBtn) {
         const lbl = d.copyLabel || "COPY CMD";
         copyBtn.dataset.origLabel = lbl;
-        if (!copyBtn._copyTimer) copyBtn.textContent = lbl;
+        clearTimeout(copyBtn._copyTimer);
+        copyBtn.textContent = lbl;
       }
       tabs.forEach(t => {
         const active = t.dataset.demo === key;
         t.classList.toggle("active", active);
         t.setAttribute("aria-selected", String(active));
         t.setAttribute("tabindex", active ? "0" : "-1");
-        if (active) {
-          termEl.setAttribute("aria-labelledby", t.id);
-          if (focusTab) t.focus();
-        }
+        if (active) termEl.setAttribute("aria-labelledby", t.id);
       });
     }
 
-    tabs.forEach((t, idx) => {
-      t.addEventListener("click", () => renderDemo(t.dataset.demo, false));
-      t.addEventListener("keydown", e => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          const next = tabs[(idx + 1) % tabs.length];
-          renderDemo(next.dataset.demo, true);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-          renderDemo(prev.dataset.demo, true);
-        } else if (e.key === "Home") {
-          e.preventDefault();
-          renderDemo(tabs[0].dataset.demo, true);
-        } else if (e.key === "End") {
-          e.preventDefault();
-          renderDemo(tabs[tabs.length - 1].dataset.demo, true);
-        }
-      });
-    });
+    bindTabs(tabs, tab => renderDemo(tab.dataset.demo));
 
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
@@ -141,7 +147,21 @@
         if (d) copyText(d.cmd, copyBtn);
       });
     }
-    renderDemo("nextday", false);
+    renderDemo("chat");
+
+    const installers = document.querySelectorAll("[data-install]");
+    const installCommand = document.getElementById("installCommand");
+    installers.forEach(button => {
+      button.addEventListener("click", () => {
+        installers.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        installCommand.textContent = button.dataset.install;
+        const copy = button.closest(".code-block").querySelector("[data-copy]");
+        if (copy._copyTimer) {
+          clearTimeout(copy._copyTimer);
+          copy.textContent = copy.dataset.origLabel;
+        }
+      });
+    });
 
     const marqueeToggle = document.getElementById("marqueeToggle");
     const marqueeStack = document.getElementById("marqueeStack");
@@ -164,14 +184,15 @@
       let userPaused = reducedMotion;
       const syncVideoBtn = () => {
         const paused = demoVideo.paused;
-        demoToggle.setAttribute("aria-pressed", String(paused));
         demoToggle.textContent = paused ? "Play" : "Pause";
       };
-      const selectDemoTab = (tab, autoPlay) => {
-        if (!tab) return;
+      bindTabs(demoTabs, tab => {
+        if (tab.getAttribute("aria-selected") === "true") return;
+        document.getElementById("demoPanel").setAttribute("aria-labelledby", tab.id);
         demoTabs.forEach(t => {
           const active = t === tab;
           t.classList.toggle("is-active", active);
+          t.tabIndex = active ? 0 : -1;
           t.setAttribute("aria-selected", String(active));
         });
         const nextSrc = tab.getAttribute("data-src");
@@ -189,25 +210,8 @@
           demoVideo.setAttribute("src", nextSrc);
           demoVideo.load();
         }
-        demoVideo.currentTime = 0;
-        if (autoPlay && !reducedMotion) {
-          userPaused = false;
-          demoVideo.play().catch(() => {});
-        }
+        if (!userPaused && !reducedMotion) demoVideo.play().catch(() => {});
         syncVideoBtn();
-      };
-
-      demoTabs.forEach((tab, idx) => {
-        tab.addEventListener("click", () => selectDemoTab(tab, true));
-        tab.addEventListener("keydown", e => {
-          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            e.preventDefault();
-            const delta = e.key === "ArrowRight" ? 1 : -1;
-            const next = demoTabs[(idx + delta + demoTabs.length) % demoTabs.length];
-            next.focus();
-            selectDemoTab(next, true);
-          }
-        });
       });
 
       if (demoRestart) {
@@ -331,7 +335,7 @@
       }
     });
 
-    let spyObserver = null;
+    let currentTocId = null;
     let activeHeadings = [];
 
     function slugify(str) {
@@ -339,8 +343,13 @@
     }
 
     function setActiveToc(hid) {
+      if (currentTocId === hid) return;
+      currentTocId = hid;
       tocList.querySelectorAll("a").forEach(a => {
-        a.classList.toggle("active", a.dataset.toc === hid);
+        const active = a.dataset.toc === hid;
+        a.classList.toggle("active", active);
+        if (active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
       });
     }
 
@@ -390,13 +399,7 @@
       });
       closeSidebar(false);
 
-      content.querySelectorAll("button[data-copy]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const code = btn.closest(".code-block")?.querySelector("pre")?.innerText || "";
-          copyText(code.trim(), btn);
-        });
-      });
-
+      currentTocId = null;
       const headings = Array.from(content.querySelectorAll("h2, h3"));
       activeHeadings = headings;
       const usedIds = new Set();
@@ -426,28 +429,19 @@
         });
       });
 
-      if (spyObserver) spyObserver.disconnect();
-      if (headings.length > 0 && "IntersectionObserver" in window) {
-        spyObserver = new IntersectionObserver(entries => {
-          entries.forEach(e => {
-            if (e.isIntersecting) setActiveToc(e.target.id);
-          });
-        }, { rootMargin: "-15% 0px -70% 0px" });
-        headings.forEach(h => spyObserver.observe(h));
-        setActiveToc(headings[0].id);
-      }
+      if (headings.length) setActiveToc(headings[0].id);
 
       if (sectionSlug) {
         const targetId = sectionSlug.startsWith("sec-") ? sectionSlug : "sec-" + sectionSlug;
         const targetEl = document.getElementById(targetId);
         if (targetEl) {
-          targetEl.scrollIntoView({ behavior: "auto" });
+          targetEl.scrollIntoView({ behavior: "instant" });
           setActiveToc(targetId);
           return;
         }
       }
 
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       const pb = document.getElementById("scrollProgress");
       if (pb) pb.style.width = "0%";
       if (moveFocus) {
@@ -458,9 +452,10 @@
 
     window.addEventListener("scroll", () => {
       if (!activeHeadings.length) return;
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        setActiveToc(activeHeadings[activeHeadings.length - 1].id);
-      }
+      const atEnd = window.innerHeight + window.scrollY >= root.scrollHeight - 4;
+      const heading = atEnd ? activeHeadings.at(-1) :
+        activeHeadings.findLast(h => h.getBoundingClientRect().top <= 100);
+      setActiveToc((heading || activeHeadings[0]).id);
     }, { passive: true });
 
     function handleHash(isUserNav) {
@@ -486,7 +481,14 @@
           setActiveToc(raw);
           return;
         }
-        renderDoc("start-with-ai", null, isUserNav);
+        // A bare #sec-* bookmark has no page id on a fresh load.
+        const owner = flatItems.find(item => {
+          const template = document.createElement("template");
+          template.innerHTML = window.WAYSLATE_DOCS_PAGES[item.id].html;
+          return Array.from(template.content.querySelectorAll("h2, h3"))
+            .some(h => "sec-" + slugify(h.textContent) === raw);
+        });
+        renderDoc(owner?.id || "start-with-ai", raw, isUserNav);
         return;
       }
       renderDoc(raw, null, isUserNav);
