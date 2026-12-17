@@ -70,6 +70,11 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 - **Teams & modules:** [`modules/team/README.md`](modules/team/README.md) · [`docs/features-matrix.md`](docs/features-matrix.md)
 - **Static docs site:** [`site/`](site/index.html) (GitHub Pages landing and searchable docs)
 
+## Support & Enterprise
+
+- **Support independent development:** [Ko-fi (USD / International)](https://ko-fi.com/raveneibu) · [Cafecito (ARS / Argentina)](https://cafecito.app/raveneibu)
+- **Enterprise & team use:** For commercial licensing, team deployments, custom storage connectors, or curated domain skill packs, contact [arcemartinez.agustin@gmail.com](mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry).
+
 ## Status & License
 
 **Pre-release (`0.11.0` candidate, All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, and automated CI.
