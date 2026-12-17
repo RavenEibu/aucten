@@ -25,7 +25,11 @@
 
   function applyTheme(theme, persist) {
     root.dataset.theme = theme;
-    if (themeBtn) themeBtn.textContent = theme === "dark" ? "DARK" : "LIGHT";
+    if (themeBtn) {
+      const next = theme === "dark" ? "light" : "dark";
+      themeBtn.textContent = theme.toUpperCase();
+      themeBtn.setAttribute("aria-label", `${theme} theme. Switch to ${next} theme`);
+    }
     if (persist) {
       try { localStorage.setItem("aucten_theme", theme); } catch {}
     }
@@ -200,8 +204,10 @@
     syncSidebarInert();
     if (mobileDrawerMedia && typeof mobileDrawerMedia.addEventListener === "function") {
       mobileDrawerMedia.addEventListener("change", () => {
-        if (!mobileDrawerMedia.matches) sidebar.classList.remove("open");
-        syncSidebarInert();
+        if (mobileDrawerMedia.matches && sidebar.contains(document.activeElement)) {
+          menuBtn.focus();
+        }
+        closeSidebar(false);
       });
     }
 
@@ -219,6 +225,10 @@
       });
     }
 
+    document.addEventListener("focusin", e => {
+      if (sidebar.classList.contains("open") && !sidebar.contains(e.target) &&
+          e.target !== menuBtn && !isModalOpen()) closeSidebar(false);
+    });
     sidebar.addEventListener("click", e => {
       if (e.target.closest("a[data-doc]")) closeSidebar(false);
     });
@@ -418,7 +428,7 @@
       lead: p ? p.lead : "",
       leadLower: (p ? p.lead : "").toLowerCase(),
       codeTokens,
-      haystack: `${item.group} ${item.title} ${p ? p.lead : ""} ${text}`.toLowerCase()
+      haystack: `${item.id} ${item.group} ${item.title} ${p ? p.lead : ""} ${text}`.toLowerCase()
     };
   });
 
@@ -449,6 +459,7 @@
     selectedIdx = 0;
 
     searchResults.textContent = "";
+    searchResults.scrollTop = 0;
     if (currentMatches.length === 0) {
       const li = document.createElement("li");
       li.style.cssText = "padding:16px;font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-dim)";
@@ -491,7 +502,7 @@
     else modal.classList.add("open");
     searchInput.value = "";
     renderSearch("");
-    setTimeout(() => searchInput.focus(), 20);
+    searchInput.focus();
   }
 
   function closeSearch(restoreFocus = true) {
@@ -544,7 +555,7 @@
       a.classList.toggle("selected", sel);
       a.setAttribute("aria-selected", String(sel));
       if (sel) {
-        a.scrollIntoView({ block: "nearest" });
+        a.scrollIntoView({ block: "nearest", behavior: "instant" });
         if (searchInput) searchInput.setAttribute("aria-activedescendant", a.id);
       }
     });
