@@ -29,18 +29,18 @@ window.WAYSLATE_HERO_DEMOS = {
     cmd: "Read these Wayslate files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md",
     copyLabel: "COPY 4-URL PROMPT",
     meta: "LEVEL 1 · ANY WEB AI · GOOGLE DRIVE / NOTION · AUTO LANGUAGE",
-    html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
-<span class="t-cmd">"Read these Wayslate files and set up my household budget in Google Drive:</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md"</span>
+    html: `<span class="t-amber">YOU · GOOGLE DRIVE CONNECTED</span>
+<span class="t-cmd">"Read these Wayslate files and set up my household budget workspace in Google Drive:</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md"</span>
 
-<span class="t-dim">[ai]</span> Read all 4 raw files on Turn 1 (no secondary-link block)
+<span class="t-dim">[ai]</span> Read the four Wayslate files.
 <span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
 <span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
 
-<span class="t-ok">CREATED IN YOUR GOOGLE DRIVE FOLDER (populated, no empty stubs):</span>
+<span class="t-ok">CREATED IN GOOGLE DRIVE</span>
   <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules + raw upstream links)</span>
   <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: domain standing rules, owner-approved)</span>
   <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: living state + active tracks)</span>
@@ -146,32 +146,30 @@ window.WAYSLATE_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
     title: "Start with Any AI (No CLI)",
-    lead: "Paste the 4 raw Wayslate URLs into any AI client with read/write access to your folder or drive and set up a working workspace in about 30 seconds.",
+    lead: "Give your AI a folder for project rules, decisions and next steps. You can pick up the work in a different chat without copying the conversation.",
     html: `
-      <div class="callout invariant">
-        <div class="callout-title">SAME BEHAVIOR AT EVERY LEVEL</div>
-        <p>Starting in chat uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>) and the same core rules as the full CLI and team setup. You can add <code>wayslate start</code> later without migrating or relearning anything.</p>
-      </div>
-
       <h2>Step 1: Paste the 4-URL starter prompt in your language</h2>
-      <p>Open <strong>any AI client or model</strong> (Gemini web, ChatGPT, Claude web, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Many web chats cannot open <code>github.com</code> HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection; pasting these 4 <code>raw.githubusercontent.com</code> URLs directly lets any cloud AI read the complete framework on Turn 1:</p>
-      <div class="code-block">
-        <div class="code-head"><span>1-CLICK STARTER PROMPT // REPLACE TOPIC &amp; STORAGE</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Read these Wayslate files and set up my &lt;topic&gt; workspace in Google Drive:
+      <p>Open ChatGPT, Gemini or Claude with access to read and write in your chosen folder. Replace <strong>household budget</strong> and <strong>Google Drive</strong> with your project and storage. Keep all four links so your AI can open each file directly.</p>
+      <div class="code-block prompt-block">
+        <div class="code-head"><span>English / Google Drive</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <pre><code>Read these Wayslate files and set up my household budget workspace in Google Drive:
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
-      <div class="code-block">
-        <div class="code-head"><span>ESPAÑOL EXAMPLE // COMPLETE 4-URL PROMPT</span><button class="copy-mini" data-copy>COPY</button></div>
+      <div class="code-block prompt-block">
+        <div class="code-head"><span>Español / Google Drive</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
         <pre><code>Leé estos 4 archivos de Wayslate y armame mi espacio de estudio en Google Drive:
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
-      <p>Works in any language (English, Español, 中文, 日本語, Deutsch, Français...): just write the first line in your language and keep the 4 raw URLs below it.</p>
+      <div class="callout tip">
+        <div class="callout-title">Using another language?</div>
+        <p>Write the first line in your own language. Wayslate follows the language you use in chat.</p>
+      </div>
 
       <h2>Step 2: Full framework read, minimal questions</h2>
       <p>The AI fetches the canonical raw core files (<code>CORE_RULES.md</code>, <code>PROACTIVE_LOOP.md</code>, <code>STORAGE_CONNECTORS.md</code>), detects your language automatically, and asks only what you did not already specify. If you already named your topic and storage, it creates the workspace right away.</p>
