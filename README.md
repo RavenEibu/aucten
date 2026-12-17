@@ -23,13 +23,15 @@ Start with zero setup in any AI chat, or install the CLI when you want local ind
 
 ### Option A: Start in 30 seconds (no terminal, no Git)
 
-Give [`START_WITH_AI.md`](START_WITH_AI.md) (or this repository URL) to **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder, and ask in **your own language**:
+Paste this prompt (in **your own language**) into **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder:
 
-> *"Use Aucten to organize my household budget in Google Drive."*
-> *"Usá Aucten para organizar los gastos de mi casa en Google Drive."*
-> *"用 Aucten 在 Google Drive 里整理我的项目资料。"*
+```text
+Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its raw links to set up my <topic> workspace in Google Drive.
+```
 
-The AI detects your language automatically, asks up to 2 short questions, and creates `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS`, and `PROPOSALS`. Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
+> Use the `raw.githubusercontent.com` URL: web chats (Gemini, ChatGPT, Claude) often cannot open `github.com` HTML pages, but they read `raw.githubusercontent.com` Markdown directly and follow every raw link inside [`START_WITH_AI.md`](START_WITH_AI.md).
+
+The AI detects your language automatically, reads the canonical raw framework files, and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
 
 ### Option B: Install the CLI (Python 3.11+, zero runtime dependencies)
 
