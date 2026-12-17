@@ -383,4 +383,41 @@
       openSearch();
     }
   });
+
+  /* 6. PROGRESSIVE SCROLL REVEAL & SUBTLE READING PROGRESS BAR (fail-open) */
+  const progressBar = document.getElementById("scrollProgress");
+  if (progressBar) {
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      progressBar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
+  if (!reducedMotion && "IntersectionObserver" in window && revealNodes.length) {
+    document.documentElement.classList.add("reveal-ready");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
+
+    revealNodes.forEach(node => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        node.classList.add("is-visible");
+      } else {
+        observer.observe(node);
+      }
+    });
+  } else {
+    revealNodes.forEach(node => node.classList.add("is-visible"));
+  }
 })();

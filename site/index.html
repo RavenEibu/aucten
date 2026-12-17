@@ -35,12 +35,16 @@
       <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- HERO SECTION -->
+  <!-- HERO SECTION WITH ATMOSPHERIC ARCHITECTURAL BACKDROP -->
   <main>
     <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
+      <div class="hero-backdrop" aria-hidden="true">
+        <img src="assets/hero-stage.jpg" alt="">
+      </div>
+      <div class="wrap">
+        <div class="hero-stage">
           <div class="hero-eyebrow">Tua scientia &middot; Tuae leges &middot; Quavis mente</div>
           <div class="hero-wordmark">
             <img class="logo-dark" src="assets/brand/aucten-wordmark-white-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
@@ -48,9 +52,8 @@
           </div>
           <h1 class="hero-headline">The sovereign context layer for any AI.</h1>
           <p class="hero-lead">
-            Not another agent daemon or locked-in chat memory. <strong>Aucten</strong> keeps your context,
-            standing rules, and open-standard skills (<code>SKILL.md</code>) in storage you own, with
-            deterministic checks and human-approved learning across every AI client.
+            Not another agent daemon or locked-in chat memory. <strong>Aucten</strong> sits underneath the tools you
+            already use: human decisions first, evolving context across every session, stored where you own it.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="docs.html#start-with-ai">Start with any AI &rarr;</a>
@@ -65,8 +68,8 @@
           </div>
         </div>
 
-        <!-- INTERACTIVE TERMINAL SHOWCASE -->
-        <div class="terminal-frame" aria-label="Interactive Aucten session demo">
+        <!-- FLOATING INTERACTIVE TERMINAL SHOWCASE -->
+        <div class="terminal-frame" data-reveal aria-label="Interactive Aucten session demo">
           <div class="terminal-chrome">
             <span class="term-title">aucten // interactive examples</span>
             <button type="button" class="copy-mini" id="copyHeroCmd">COPY PROMPT</button>
@@ -87,7 +90,7 @@
     </section>
 
     <!-- COMPATIBILITY MARQUEE: ADD-ON LAYER, NOT A REPLACEMENT -->
-    <section class="compat-bar" aria-label="Compatible AI clients, storage backends, and open standards">
+    <section class="compat-bar" data-reveal aria-label="Compatible AI clients, storage backends, and open standards">
       <div class="wrap">
         <div class="compat-head">
           <span class="compat-label">Works alongside your stack &middot; Not a replacement</span>
@@ -193,7 +196,7 @@
     <!-- 01: PROGRESSIVE ADOPTION -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <div class="sec-code">01 &middot; Progressive adoption</div>
             <h2 class="sec-title">Start in a chat. Scale to deterministic gates.</h2>
@@ -202,7 +205,7 @@
         </div>
 
         <div class="storage-grid">
-          <article class="storage-card featured">
+          <article class="storage-card featured" data-reveal>
             <div class="storage-top">
               <span class="badge accent">Level 1 &middot; No terminal</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">30 sec</span>
@@ -212,7 +215,7 @@
             <div class="storage-meta">Requires: any AI client + your storage</div>
           </article>
 
-          <article class="storage-card">
+          <article class="storage-card" data-reveal data-delay="1">
             <div class="storage-top">
               <span class="badge">Level 2 &middot; Optional CLI</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">1 min</span>
@@ -222,7 +225,7 @@
             <div class="storage-meta">Requires: Python 3.11+ (zero runtime deps)</div>
           </article>
 
-          <article class="storage-card">
+          <article class="storage-card" data-reveal data-delay="2">
             <div class="storage-top">
               <span class="badge">Level 3 &middot; Power &amp; teams</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">Full spec</span>
@@ -238,7 +241,7 @@
     <!-- 02: ARCHITECTURE -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <div class="sec-code">02 &middot; Architecture</div>
             <h2 class="sec-title">Models are replaceable. Your context stays yours.</h2>
@@ -247,7 +250,7 @@
         </div>
 
         <div class="pillars-grid">
-          <article class="pillar">
+          <article class="pillar" data-reveal>
             <div class="pillar-id"><span>01</span><span>Adapters</span></div>
             <h3>Any model, one entry</h3>
             <ul class="stage-list">
@@ -259,7 +262,7 @@
             <p>Thin shims point cloud providers and local models to one <code>AI_BOOTSTRAP.md</code> with automatic language detection.</p>
           </article>
 
-          <article class="pillar">
+          <article class="pillar" data-reveal data-delay="1">
             <div class="pillar-id"><span>02</span><span>Storage</span></div>
             <h3>Pluggable backends</h3>
             <ul class="stage-list">
@@ -271,7 +274,7 @@
             <p><code>storage-connector/v1</code> verifies revision tokens (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>) and stages changes before touching live files.</p>
           </article>
 
-          <article class="pillar">
+          <article class="pillar" data-reveal data-delay="2">
             <div class="pillar-id"><span>03</span><span>Gates</span></div>
             <h3>Deterministic checks</h3>
             <ul class="stage-list">
@@ -283,7 +286,7 @@
             <p>Loads exact literal slices without silent truncation, blocks stale revisions, and enforces <code>CLAIM &lt;= EVIDENCE</code>.</p>
           </article>
 
-          <article class="pillar">
+          <article class="pillar" data-reveal data-delay="3">
             <div class="pillar-id"><span>04</span><span>Evolution</span></div>
             <h3>Proactive learning</h3>
             <ul class="stage-list">
@@ -301,7 +304,7 @@
     <!-- 03: STORAGE BACKENDS -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <div class="sec-code">03 &middot; BYO-Storage</div>
             <h2 class="sec-title">Keep your context where your work already lives.</h2>
@@ -310,7 +313,7 @@
         </div>
 
         <div class="storage-grid">
-          <article class="storage-card">
+          <article class="storage-card" data-reveal>
             <div class="storage-top">
               <span class="badge">Reference</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">git</span>
@@ -320,7 +323,7 @@
             <div class="storage-meta">Freshness: git_commit_sha &middot; Approval: git_pr</div>
           </article>
 
-          <article class="storage-card featured">
+          <article class="storage-card featured" data-reveal data-delay="1">
             <div class="storage-top">
               <span class="badge accent">Non-Git MCP</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">google_drive</span>
@@ -330,7 +333,7 @@
             <div class="storage-meta">Example: examples/personal-gdrive/</div>
           </article>
 
-          <article class="storage-card">
+          <article class="storage-card" data-reveal data-delay="2">
             <div class="storage-top">
               <span class="badge">Pluggable</span>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">mcp / local / s3</span>
@@ -346,7 +349,7 @@
     <!-- 04: DOCUMENTATION INDEX -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
             <div class="sec-code">04 &middot; Documentation</div>
             <h2 class="sec-title">Technical manual</h2>
@@ -354,7 +357,7 @@
           <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search guides, schemas, and all 26 CLI commands.</p>
         </div>
 
-        <div class="docs-cards">
+        <div class="docs-cards" data-reveal>
           <a class="doc-card" href="docs.html#start-with-ai">
             <span class="k">Guide &middot; 30 seconds</span>
             <h3>Start with any AI (no CLI)</h3>
