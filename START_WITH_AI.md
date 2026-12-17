@@ -1,12 +1,16 @@
 # Start Aucten with Any AI (No Terminal Required)
 
-Hand this raw file URL to **any AI assistant or model** (web chat, OpenCode, GitHub Copilot, OpenRouter client, IDE agent, or a local model) and ask in **whatever language you write**:
+Paste this 4-URL starter prompt into **any AI assistant or model** (Gemini web, ChatGPT, Claude web, OpenCode, GitHub Copilot, OpenRouter client, IDE agent, or a local model) and ask in **whatever language you write**:
 
 ```text
-Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its instructions and raw links to set up my <topic> workspace in <Google Drive / Notion / Dropbox / local folder>.
+Read these Aucten files and set up my <topic> workspace in <Google Drive / Notion / Dropbox / local folder>:
+https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md
 ```
 
-> Why the `raw.githubusercontent.com` URL? Many web chats (including Gemini, ChatGPT, and Claude web) cannot read `github.com` HTML repository pages directly, but they read `raw.githubusercontent.com` Markdown files cleanly and can follow every raw link inside this document.
+> Why 4 explicit `raw.githubusercontent.com` URLs? Many web chats (including Gemini, ChatGPT, and Claude web) cannot read `github.com` HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection. Listing the 4 raw URLs directly in your message lets any cloud chat read the full framework on Turn 1. If only `START_WITH_AI.md` is pasted, the self-contained fallback below still runs cleanly.
 
 Examples in any language:
 

@@ -26,10 +26,14 @@ Start with zero setup in any AI chat, or install the CLI when you want local ind
 Paste this prompt (in **your own language**) into **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder:
 
 ```text
-Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its raw links to set up my <topic> workspace in Google Drive.
+Read these Aucten files and set up my <topic> workspace in Google Drive:
+https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md
 ```
 
-> Use the `raw.githubusercontent.com` URL: web chats (Gemini, ChatGPT, Claude) often cannot open `github.com` HTML pages, but they read `raw.githubusercontent.com` Markdown directly and follow every raw link inside [`START_WITH_AI.md`](START_WITH_AI.md).
+> Why 4 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 4 raw URLs directly lets any cloud AI read the complete framework on Turn 1 (verified live on Gemini web + Google Drive).
 
 The AI detects your language automatically, reads the canonical raw framework files, and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
 
@@ -83,6 +87,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 ## Status & License
 
-**Pre-release (`0.11.0` candidate, All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, and automated CI.
+**Release `0.11.0` (live on [PyPI](https://pypi.org/project/aucten/), All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
 
 Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).

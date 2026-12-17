@@ -1,6 +1,6 @@
 /* ============================================================================
    AUCTEN DOCUMENTATION CORPUS
-   Grounded in Aucten Final Gen (0.11.0-pre) + BYO-Storage Connectors.
+   Grounded in Aucten 0.11.0 (live on PyPI) + BYO-Storage Connectors.
    ============================================================================ */
 
 window.AUCTEN_HERO_DEMOS = {
@@ -26,14 +26,17 @@ window.AUCTEN_HERO_DEMOS = {
 <span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
   },
   chat: {
-    cmd: "Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its raw links to set up my household budget workspace in Google Drive.",
+    cmd: "Read these Aucten files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md",
     copyLabel: "COPY PROMPT",
     meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
     html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
-<span class="t-cmd">"Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md</span>
-<span class="t-cmd"> and follow its raw links to set up my household budget in Google Drive."</span>
+<span class="t-cmd">"Read these Aucten files and set up my household budget in Google Drive:</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md"</span>
 
-<span class="t-dim">[ai]</span> Fetched raw docs: START_WITH_AI.md + CORE_RULES.md + PROACTIVE_LOOP.md + STORAGE_CONNECTORS.md
+<span class="t-dim">[ai]</span> Read all 4 raw files on Turn 1 (no secondary-link block)
 <span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
 <span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
 
@@ -149,11 +152,15 @@ window.AUCTEN_DOCS_PAGES = {
         <p>Starting in chat uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>) and the same core rules as the full CLI and team setup. You can add <code>aucten start</code> later without migrating or relearning anything.</p>
       </div>
 
-      <h2>Step 1: Paste the raw starter prompt in your language</h2>
-      <p>Open <strong>any AI client or model</strong> (Gemini, ChatGPT, Claude web, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Use the <code>raw.githubusercontent.com</code> URL: many web chats cannot read <code>github.com</code> HTML pages directly, whereas raw Markdown links work immediately and let the AI follow the rest of the core docs:</p>
+      <h2>Step 1: Paste the 4-URL starter prompt in your language</h2>
+      <p>Open <strong>any AI client or model</strong> (Gemini web, ChatGPT, Claude web, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Many web chats cannot open <code>github.com</code> HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection; pasting these 4 <code>raw.githubusercontent.com</code> URLs directly lets any cloud AI read the complete framework on Turn 1:</p>
       <div class="code-block">
         <div class="code-head"><span>1-CLICK STARTER PROMPT // REPLACE TOPIC &amp; STORAGE</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its instructions and raw links to set up my &lt;topic&gt; workspace in Google Drive.</code></pre>
+        <pre><code>Read these Aucten files and set up my &lt;topic&gt; workspace in Google Drive:
+https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>MULTILINGUAL EXAMPLES // AUTO LANGUAGE DETECTION</span><button class="copy-mini" data-copy>COPY</button></div>
@@ -229,7 +236,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Aucten is at <strong>Final Gen (<code>0.11.0</code> pre-release candidate)</strong> as a source-available pre-release with all rights reserved (<code>NOTICE.md</code>). At public release, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+      <p>Aucten is at <strong><code>0.11.0</code> (live on PyPI)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>
