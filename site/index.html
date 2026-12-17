@@ -1,11 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AUCTEN: For any AI, any storage, and anyone</title>
-  <meta name="description" content="Your knowledge, rules, and learning system for any AI, any storage, and anyone. Automatic language detection, zero-CLI chat start, Git, Google Drive, Dropbox, Notion, local folders, and S3.">
+  <title>Aucten: Your knowledge, rules, and learning system for any AI</title>
+  <meta name="description" content="Your knowledge, rules, and learning system for any AI, any storage, and anyone. Automatic language detection, zero-CLI start, Git, Google Drive, Dropbox, Notion, local folders, and S3.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("aucten_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          return;
+        }
+      } catch {}
+      const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
@@ -17,7 +30,7 @@
         <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
         <span>AUCTEN</span>
       </a>
-      <span class="ver-tag">v0.11.0-pre</span>
+      <span class="ver-tag">0.11.0-pre</span>
       <nav class="topbar-nav" aria-label="Primary">
         <a class="nav-link" href="docs.html#start-with-ai">Docs</a>
         <a class="nav-link" href="docs.html#execution-modes">Modes</a>
@@ -28,321 +41,570 @@
     </div>
     <div class="topbar-right">
       <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
-        <span>SEARCH DOCS</span>
+        <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8"/>
+          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2"/>
+        </svg>
+        <span class="search-label">Search docs</span>
         <kbd>Ctrl K</kbd>
       </button>
       <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
-      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GITHUB</a>
+      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- TELEMETRY STRIP -->
-  <div class="telemetry-bar">
-    <span class="live"><i class="led"></i> SYS-00 // TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</span>
-    <span>PYTHON 3.11+ STDLIB-ONLY &middot; 26 CLI COMMANDS &middot; BYO-AI &middot; BYO-STORAGE</span>
-  </div>
-
-  <!-- HERO SECTION -->
+  <!-- HERO SECTION WITH ATMOSPHERIC ARCHITECTURAL BACKDROP -->
   <main>
     <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <div class="hero-eyebrow"><i class="led"></i> FRAMEWORK SPECIFICATION // FINAL GEN</div>
+      <div class="wrap">
+        <div class="hero-stage">
+          <svg class="hero-horizon" aria-hidden="true" viewBox="0 0 1600 650" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="earth" x2="0" y2="1">
+                <stop stop-color="var(--hero-ridge-near)"/>
+                <stop offset="1" stop-color="var(--bg)"/>
+              </linearGradient>
+              <linearGradient id="root" gradientUnits="userSpaceOnUse" x1="0" y1="425" x2="0" y2="640">
+                <stop stop-color="var(--accent)" stop-opacity=".85"/>
+                <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="300" x2="1300">
+                <stop stop-color="var(--accent)" stop-opacity="0"/>
+                <stop offset=".5" stop-color="var(--accent)" stop-opacity=".65"/>
+                <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+
+              <!-- A spray of narrow leaves, with the stalk at the origin. -->
+              <path id="leaf" d="M0 0 Q6 -7 23 -5 Q11 2 0 0Z"/>
+              <g id="sprig">
+                <path d="M0 0 Q27 -15 58 -17" stroke="var(--hero-ink)"/>
+                <use href="#leaf" transform="translate(3 -2) rotate(-42)"/>
+                <use href="#leaf" transform="translate(12 -6) rotate(26) scale(1.3)"/>
+                <use href="#leaf" transform="translate(21 -9) rotate(-23) scale(1.2)"/>
+                <use href="#leaf" transform="translate(35 -13) rotate(18)"/>
+                <use href="#leaf" transform="translate(48 -16) scale(1.25 .8)"/>
+              </g>
+              <g id="roots" stroke="url(#root)" stroke-linecap="round">
+                <path d="M105 430 Q91 451 63 460 T-12 511 M101 438 Q102 465 84 482 T61 530 Q58 552 14 584 M108 432 Q114 464 148 487 T202 553 L258 613 M115 435 Q145 458 184 462 T254 488 Q287 512 374 515" stroke-width="1.8"/>
+                <path d="M63 460 L36 482 L29 518 L5 549 M84 482 L98 510 L91 536 L106 599 M61 530 L42 543 L6 549 M148 487 L152 513 L138 557 L154 635 M184 462 L215 481 L231 514 L279 550 M254 488 Q304 480 359 499 T511 514 M202 553 L237 568 L271 593 L352 608 M98 510 L120 537 L125 561"/>
+              </g>
+            </defs>
+
+            <!-- Successive ridgelines recede to a thin band of light. -->
+            <path d="M0 372 Q84 356 193 391 T403 421 Q459 412 550 441 T826 464 Q923 456 1007 444 T1140 424 Q1271 386 1336 396 T1600 359 V650 H0Z" fill="var(--hero-ridge-far)"/>
+            <path d="M0 372 Q84 356 193 391 T403 421 Q459 412 550 441 T826 464 Q923 456 1007 444 T1140 424 Q1271 386 1336 396 T1600 359" stroke="currentColor" opacity=".12"/>
+            <path d="M300 455 H1300" stroke="url(#horizon)"/>
+            <path d="M0 399 C183 388 261 479 591 465 S1090 470 1245 443 S1451 386 1600 410 V650 H0Z" fill="var(--hero-ridge-near)" opacity=".6"/>
+            <path d="M0 422 C164 404 285 503 604 481 S975 486 1138 481 S1456 409 1600 424 V650 H0Z" fill="url(#earth)"/>
+            <g stroke="currentColor" opacity=".2">
+              <path d="M0 422 C164 404 285 503 604 481 S975 486 1138 481 S1456 409 1600 424"/>
+              <path d="M0 429 Q83 422 178 445 M1420 445 Q1538 421 1600 431" opacity=".55"/>
+            </g>
+            <use href="#roots"/>
+            <use href="#roots" transform="translate(1600 0) scale(-1 1)"/>
+
+            <!-- The trunks follow different curves. Gold seams continue below ground. -->
+            <g fill="var(--hero-bark)" stroke="var(--hero-ink)" stroke-linejoin="round">
+              <path d="M63 424 C119 415 69 360 96 301 Q111 264 141 243 Q171 225 176 189 Q179 216 159 237 Q203 215 258 218 C157 227 108 281 108 338 C108 384 119 427 149 438 Q103 427 63 424Z"/>
+              <path d="M91 347 C74 294 39 311 -8 266 Q14 283 49 290 Q27 265 30 236 Q34 278 72 296 L96 318Z"/>
+              <path d="M1452 438 C1498 421 1501 385 1485 348 C1467 308 1421 300 1372 273 Q1420 294 1449 296 C1409 262 1443 218 1375 184 C1436 207 1415 250 1459 294 Q1488 313 1501 349 Q1515 302 1560 270 C1505 323 1519 372 1509 402 Q1502 418 1541 426Z"/>
+            </g>
+            <g stroke="var(--hero-ink)" stroke-width="1.5">
+              <path d="M99 317 Q86 248 129 190 T153 103 M112 215 Q108 192 78 163 M127 194 Q161 157 211 152 M141 243 Q132 212 154 193 M201 228 Q222 191 262 184 M129 272 Q155 255 192 256 T260 244 M18 282 Q37 304 62 321 M33 254 Q46 231 42 200"/>
+              <path d="M1425 249 Q1447 209 1420 157 T1424 78 M1432 189 Q1455 155 1481 141 M1399 198 Q1388 176 1344 164 M1404 288 Q1343 291 1310 267 M1459 294 Q1476 256 1467 217 M1494 336 Q1469 317 1424 321 M1523 320 Q1546 298 1605 305 M1533 297 Q1538 269 1531 246"/>
+            </g>
+            <g stroke="var(--accent)" opacity=".75">
+              <path d="M105 430 C110 394 81 353 112 285 Q122 264 151 241 L174 231 M97 330 Q80 307 53 296 M1495 430 Q1513 358 1475 319 L1445 291 L1427 259 M1502 370 L1515 325"/>
+            </g>
+            <g fill="var(--hero-leaf)">
+              <use href="#sprig" transform="translate(150 160) rotate(-48)"/>
+              <use href="#sprig" transform="translate(157 108) rotate(-91) scale(.72)"/>
+              <use href="#sprig" transform="translate(173 163) rotate(6)"/>
+              <use href="#sprig" transform="translate(109 207) rotate(-112)"/>
+              <use href="#sprig" transform="translate(134 227) rotate(-33) scale(.75)"/>
+              <use href="#sprig" transform="translate(175 206) rotate(-39) scale(.8)"/>
+              <use href="#sprig" transform="translate(194 256) rotate(9) scale(1.25)"/>
+              <use href="#sprig" transform="translate(231 220) rotate(15) scale(.8)"/>
+              <use href="#sprig" transform="translate(42 219) rotate(-66)"/>
+              <use href="#sprig" transform="translate(51 292) rotate(-144)"/>
+              <use href="#sprig" transform="translate(61 321) rotate(-155) scale(.8)"/>
+              <use href="#sprig" transform="translate(1420 157) rotate(-65)"/>
+              <use href="#sprig" transform="translate(1429 179) rotate(-143) scale(1.15)"/>
+              <use href="#sprig" transform="translate(1439 181) rotate(-18)"/>
+              <use href="#sprig" transform="translate(1395 192) rotate(-132)"/>
+              <use href="#sprig" transform="translate(1424 240) rotate(-130) scale(.78)"/>
+              <use href="#sprig" transform="translate(1468 238) rotate(-50) scale(.85)"/>
+              <use href="#sprig" transform="translate(1398 288) rotate(-165) scale(1.23)"/>
+              <use href="#sprig" transform="translate(1446 321) rotate(177)"/>
+              <use href="#sprig" transform="translate(1535 275) rotate(-79)"/>
+              <use href="#sprig" transform="translate(1555 306) rotate(-9)"/>
+              <use href="#sprig" transform="translate(1557 273) rotate(-26)"/>
+            </g>
+            <g fill="var(--accent)">
+              <use href="#sprig" transform="translate(219 205) rotate(-8)"/>
+              <use href="#leaf" transform="translate(174 161) rotate(-18)"/>
+              <use href="#leaf" transform="translate(212 255) rotate(-13)"/>
+              <use href="#leaf" transform="translate(40 229) rotate(-37)"/>
+              <use href="#sprig" transform="translate(1383 181) rotate(-147) scale(.82)"/>
+              <use href="#leaf" transform="translate(1378 275) rotate(-128)"/>
+              <use href="#leaf" transform="translate(1432 187) rotate(-56)"/>
+              <use href="#leaf" transform="translate(1532 252) rotate(-53)"/>
+              <g class="hero-drift-a">
+                <use href="#leaf" transform="translate(297 147) rotate(-21) scale(.88)"/>
+                <use href="#leaf" transform="translate(278 86) rotate(7) scale(.65)"/>
+                <use href="#leaf" transform="translate(210 325) rotate(31) scale(.72)"/>
+                <circle cx="329" cy="164" r="1.8"/><circle cx="251" cy="121" r="1.4"/>
+              </g>
+              <g class="hero-drift-b">
+                <use href="#leaf" transform="translate(1298 214) rotate(-154) scale(.85)"/>
+                <use href="#leaf" transform="translate(1315 127) rotate(-174) scale(.6)"/>
+                <circle cx="1300" cy="147" r="1.5"/><circle cx="1336" cy="232" r="2"/>
+              </g>
+            </g>
+          </svg>
           <div class="hero-wordmark">
             <img class="logo-dark" src="assets/brand/aucten-wordmark-white-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
             <img class="logo-light" src="assets/brand/aucten-wordmark-black-transparent.png" alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente">
           </div>
-          <h1 class="hero-headline">Your knowledge, rules, and learning system. Any AI. Any storage. Anyone.</h1>
+          <h1 class="hero-headline">Switch AI. <span>Keep your context.</span></h1>
           <p class="hero-lead">
-            <strong>Aucten</strong> (from Latin <em>auctus / augere</em>, &ldquo;to make grow&rdquo;) updates your context
-            on every material turn so you can continue tomorrow in the same AI or a different one. Hand it to <strong>any AI</strong>
-            (web chat, OpenCode, Copilot, OpenRouter, or a local model) in your own language: it detects your language automatically,
-            learns proactively, and forges reusable skills by default. Advanced promotion and team gates stay opt-in.
+            <strong>Aucten</strong> stores your rules, decisions, and reusable skills in plain files you control.
+            Start with Claude, continue in Codex, or work locally. Your knowledge stays yours.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="docs.html#start-with-ai">START WITH ANY AI &rarr;</a>
-            <a class="btn btn-secondary" href="docs.html#proactive-loop">HOW THE LOOP WORKS</a>
-            <a class="btn btn-secondary" href="docs.html#quickstart">CLI QUICKSTART</a>
+            <a class="btn btn-primary" href="docs.html#start-with-ai">Start with any AI &rarr;</a>
+            <a class="btn btn-secondary" href="docs.html#quickstart">CLI quickstart</a>
           </div>
           <div class="hero-specs">
-            <span><strong>PER-TURN</strong> CONTEXT CONTINUITY</span>
-            <span><strong>PROACTIVE</strong> LEARNING &amp; AUTO-SKILLS</span>
-            <span><strong>AUTO</strong> LANGUAGE DETECTION</span>
-            <span><strong>ANY</strong> AI &middot; <strong>ANY</strong> STORAGE</span>
+            <span><strong>Python 3.11+</strong> stdlib-only</span>
+            <span><strong>Auto</strong> language detection</span>
+            <span><strong>Git, Drive, Notion,</strong> local, S3</span>
+            <span><strong>Local 27B+</strong> to frontier models</span>
           </div>
         </div>
 
-        <!-- INTERACTIVE TERMINAL SHOWCASE -->
-        <div class="terminal-frame" aria-label="Interactive Aucten session demo">
+        <!-- FLOATING INTERACTIVE TERMINAL SHOWCASE -->
+        <div class="terminal-frame" role="region" aria-label="Interactive Aucten session demo">
           <div class="terminal-chrome">
-            <span class="term-title"><i class="led ok"></i> AUCTEN // LIVE FLOWS (DAY 1 TO TEAM)</span>
+            <span class="term-title">aucten // examples</span>
             <button type="button" class="copy-mini" id="copyHeroCmd">COPY PROMPT</button>
           </div>
-          <div class="term-tabs" role="tablist">
-            <button type="button" class="term-tab active" role="tab" data-demo="chat">01 &middot; day 1 (chat)</button>
-            <button type="button" class="term-tab" role="tab" data-demo="nextday">02 &middot; day 2 + auto-skill</button>
-            <button type="button" class="term-tab" role="tab" data-demo="ask">03 &middot; cli ask</button>
-            <button type="button" class="term-tab" role="tab" data-demo="team">04 &middot; team &amp; promote</button>
+          <div class="term-tabs" role="tablist" aria-label="Aucten workflow examples">
+            <button type="button" class="term-tab active" role="tab" id="tab-nextday" aria-selected="true" aria-controls="heroTerminal" tabindex="0" data-demo="nextday">01 &middot; Switch AI (Day 2)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-chat" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="chat">02 &middot; Day 1 (chat)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-ask" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="ask">03 &middot; CLI ask</button>
+            <button type="button" class="term-tab" role="tab" id="tab-team" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="team">04 &middot; Team gate</button>
           </div>
-          <div class="term-body" id="heroTerminal"></div>
+          <div class="term-body" id="heroTerminal" role="tabpanel" aria-labelledby="tab-nextday" tabindex="0"></div>
           <div class="term-foot">
-            <span id="heroTermMeta">LEVEL 1 &middot; ANY AI &middot; ANY STORAGE &middot; AUTO LANGUAGE</span>
-            <span>ALWAYS LEARNING &middot; ALWAYS PROACTIVE</span>
+            <span id="heroTermMeta">Level 1 &middot; Any AI &middot; Any storage &middot; Auto language</span>
+            <span>Proactive continuity</span>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="hazard-strip" aria-hidden="true"></div>
-
-    <!-- PROGRESSIVE 3-LEVEL LADDER -->
-    <section class="section">
+    <!-- COMPATIBILITY MARQUEE: ADD-ON LAYER, NOT A REPLACEMENT -->
+    <section class="compat-bar" data-reveal aria-label="Compatible AI clients, storage backends, and open standards">
       <div class="wrap">
-        <div class="section-head">
-          <div>
-            <div class="sec-code">SEC-01 // PROGRESSIVE DEPTH</div>
-            <h2 class="sec-title">Simple to start. Deep when you need it. Same behavior.</h2>
+        <div class="compat-head">
+          <div class="compat-copy">
+            <span class="compat-label">Works alongside your stack &middot; Not a replacement</span>
+            <p class="compat-sub">Keep your preferred chat, IDE, CLI, or local runner. Aucten keeps human decisions, active context, and reusable skills portable across every switch.</p>
           </div>
-          <p class="sec-note">Every level runs on the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime with zero migration.</p>
+          <button type="button" class="marquee-toggle" id="marqueeToggle" aria-pressed="false">Pause motion</button>
+        </div>
+      </div>
+
+      <div class="marquee-stack" id="marqueeStack">
+        <!-- Row 1: AI agents, IDEs, chats, routers, and local runners -->
+        <div class="marquee-row">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span class="compat-chip">Claude Code <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Codex <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Antigravity <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenCode <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Pi <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cursor <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Windsurf <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">GitHub Copilot <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Zed <span class="chip-cat">ACP</span></span>
+              <span class="compat-chip">Kiro <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">T3 Code <span class="chip-cat">Hub</span></span>
+              <span class="compat-chip">Hermes Agent <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenClaw <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">Aider <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cline / Roo <span class="chip-cat">BYOK</span></span>
+              <span class="compat-chip">ChatGPT <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Claude <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Gemini <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">OpenRouter <span class="chip-cat">Router</span></span>
+              <span class="compat-chip">Ollama / LM Studio <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Open WebUI <span class="chip-cat">Self-host</span></span>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+              <span class="compat-chip">Claude Code <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Codex <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Antigravity <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenCode <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Pi <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cursor <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Windsurf <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">GitHub Copilot <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Zed <span class="chip-cat">ACP</span></span>
+              <span class="compat-chip">Kiro <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">T3 Code <span class="chip-cat">Hub</span></span>
+              <span class="compat-chip">Hermes Agent <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenClaw <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">Aider <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cline / Roo <span class="chip-cat">BYOK</span></span>
+              <span class="compat-chip">ChatGPT <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Claude <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Gemini <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">OpenRouter <span class="chip-cat">Router</span></span>
+              <span class="compat-chip">Ollama / LM Studio <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Open WebUI <span class="chip-cat">Self-host</span></span>
+            </div>
+          </div>
         </div>
 
-        <div class="storage-grid">
-          <article class="storage-card featured">
-            <div class="storage-top">
-              <span class="badge red">LEVEL 1 // ZERO TERMINAL</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">30 SEC</span>
+        <!-- Row 2: Storage backends and open standards (reverse slow drift) -->
+        <div class="marquee-row reverse">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span class="compat-chip">Git <span class="chip-cat">Reference</span></span>
+              <span class="compat-chip">Google Drive <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Notion <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Dropbox <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">OneDrive / SharePoint <span class="chip-cat">Cloud</span></span>
+              <span class="compat-chip">Obsidian Vaults <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Nextcloud / WebDAV <span class="chip-cat">Self-host</span></span>
+              <span class="compat-chip">S3-compatible <span class="chip-cat">Object</span></span>
+              <span class="compat-chip">Plain local folders <span class="chip-cat">Offline</span></span>
+              <span class="compat-chip">AGENTS.md <span class="chip-cat">Standard</span></span>
+              <span class="compat-chip">CLAUDE.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">GEMINI.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">SKILL.md (agentskills.io) <span class="chip-cat">Open</span></span>
+              <span class="compat-chip">MCP &amp; ACP <span class="chip-cat">Protocol</span></span>
+              <span class="compat-chip">Local 27B+ LLMs <span class="chip-cat">llama.cpp</span></span>
             </div>
-            <h3>Just give Aucten to your AI</h3>
-            <p>Paste <code>START_WITH_AI.md</code> (or the repo link) into any AI chat or agent (web chat, OpenCode, Copilot, OpenRouter, or local). It creates <code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, and <code>PROPOSALS</code> directly in your storage.</p>
-            <div class="storage-meta">NEEDS: ONLY AN AI CHAT + YOUR STORAGE</div>
+            <div class="marquee-group" aria-hidden="true">
+              <span class="compat-chip">Git <span class="chip-cat">Reference</span></span>
+              <span class="compat-chip">Google Drive <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Notion <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Dropbox <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">OneDrive / SharePoint <span class="chip-cat">Cloud</span></span>
+              <span class="compat-chip">Obsidian Vaults <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Nextcloud / WebDAV <span class="chip-cat">Self-host</span></span>
+              <span class="compat-chip">S3-compatible <span class="chip-cat">Object</span></span>
+              <span class="compat-chip">Plain local folders <span class="chip-cat">Offline</span></span>
+              <span class="compat-chip">AGENTS.md <span class="chip-cat">Standard</span></span>
+              <span class="compat-chip">CLAUDE.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">GEMINI.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">SKILL.md (agentskills.io) <span class="chip-cat">Open</span></span>
+              <span class="compat-chip">MCP &amp; ACP <span class="chip-cat">Protocol</span></span>
+              <span class="compat-chip">Local 27B+ LLMs <span class="chip-cat">llama.cpp</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01: PROGRESSIVE ADOPTION -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="sec-code">01 &middot; Progressive adoption</div>
+            <h2 class="sec-title">Start in a chat. Add checks as your work grows.</h2>
+          </div>
+          <p class="sec-note">Every level uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime without migrating files.</p>
+        </div>
+
+        <div class="adoption">
+          <article class="adoption-step" data-reveal>
+            <div class="step-label">Level 1 &middot; No terminal <span>~1 min</span></div>
+            <h3>Hand Aucten to any AI</h3>
+            <p>Give <code>START_WITH_AI.md</code> (or this repo URL) to any AI client connected to Google Drive, Notion, Dropbox, or a local folder. It detects your language, asks up to 2 questions, and sets up your workspace.</p>
+            <div class="step-meta">Requires: any AI client + your storage</div>
           </article>
 
-          <article class="storage-card">
-            <div class="storage-top">
-              <span class="badge amber">LEVEL 2 // OPTIONAL CLI</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">1 MIN</span>
-            </div>
-            <h3>Add local checks &amp; search</h3>
-            <p>Run <code>aucten start</code> to add offline SQLite FTS5 cited search (<code>aucten ask</code>), secret-checked lessons (<code>aucten learn</code>), 30 active skills + 99 catalog skills, and <code>aucten check</code>.</p>
-            <div class="storage-meta">NEEDS: PYTHON 3.11+ STDLIB ONLY</div>
+          <article class="adoption-step" data-reveal data-delay="1">
+            <div class="step-label">Level 2 &middot; Optional CLI <span>1 min</span></div>
+            <h3>Add local search, doctor &amp; slicing</h3>
+            <p>Install via <code>pipx install .</code> or <code>uv tool install .</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
+            <div class="step-meta">Requires: Python 3.11+ (zero runtime deps)</div>
           </article>
 
-          <article class="storage-card">
-            <div class="storage-top">
-              <span class="badge ok">LEVEL 3 // POWER &amp; TEAMS</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">FULL SPEC</span>
-            </div>
+          <article class="adoption-step" data-reveal data-delay="2">
+            <div class="step-label">Level 3 &middot; Power &amp; teams <span>Full spec</span></div>
             <h3>Deterministic governance</h3>
-            <p>Turn on <code>CONTEXT.toml</code> routing, cooperative per-user Git branches, pre-push guards, Gen11 context compilation, privacy projection, and 8 adversarial replay invariants.</p>
-            <div class="storage-meta">SAME RULES &middot; ENFORCED IN CODE</div>
+            <p>Enable <code>CONTEXT.toml</code> routing, cooperative per-user Git branches (<code>user/&lt;login&gt;</code>), self-contained <code>tasks/&lt;id&gt;/</code> folders, privacy projection, and 8 behavioral replay invariants.</p>
+            <div class="step-meta">Same files &middot; Enforced in code</div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- CORE PILLARS -->
+    <!-- 02: ARCHITECTURE -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
-            <div class="sec-code">SEC-02 // CORE INVARIANTS</div>
+            <div class="sec-code">02 &middot; Architecture</div>
             <h2 class="sec-title">Models are replaceable. Your context stays yours.</h2>
           </div>
-          <p class="sec-note">Verifiable checks run as Python code and JSON schemas. Prompts stay small and gates fail closed.</p>
+          <p class="sec-note">Routing, freshness, slicing, and privacy checks run as deterministic Python and JSON schemas, not brittle prompt instructions.</p>
+        </div>
+
+        <div class="arch-flow" data-reveal aria-label="Aucten three-layer architecture">
+          <div class="arch-node">
+            <div class="arch-kicker">Layer 01 &middot; Replaceable</div>
+            <h3 class="arch-title">Any AI Client</h3>
+            <ul class="arch-items">
+              <li>Claude &middot; Codex &middot; Antigravity</li>
+              <li>Cursor &middot; OpenCode &middot; Hermes</li>
+              <li>Web chats &middot; Local 27B+</li>
+            </ul>
+          </div>
+
+          <div class="arch-link" aria-hidden="true">
+            <span class="arch-proto">AGENTS.md</span>
+            <svg class="arch-arrow" viewBox="0 0 64 16" width="64" height="16" fill="none">
+              <line x1="0" y1="8" x2="58" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+              <polyline points="51,2 59,8 51,14" stroke="var(--accent)" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <div class="arch-node core">
+            <div class="arch-kicker accent">Aucten &middot; Sovereign Layer</div>
+            <h3 class="arch-title">Deterministic Context Core</h3>
+            <div class="arch-cells">
+              <span>route &amp; slice</span>
+              <span>doctor &amp; replay</span>
+              <span>SKILL.md / learn</span>
+              <span>human approval</span>
+            </div>
+          </div>
+
+          <div class="arch-link" aria-hidden="true">
+            <span class="arch-proto">connector/v1</span>
+            <svg class="arch-arrow" viewBox="0 0 64 16" width="64" height="16" fill="none">
+              <line x1="0" y1="8" x2="58" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+              <polyline points="51,2 59,8 51,14" stroke="var(--accent)" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <div class="arch-node">
+            <div class="arch-kicker">Layer 03 &middot; User-owned</div>
+            <h3 class="arch-title">Your Storage</h3>
+            <ul class="arch-items">
+              <li>Git &middot; Local folders</li>
+              <li>Google Drive &middot; Notion</li>
+              <li>Dropbox &middot; Nextcloud &middot; S3</li>
+            </ul>
+          </div>
         </div>
 
         <div class="pillars-grid">
-          <article class="pillar">
-            <div class="pillar-id"><span>01 // BYO-AI</span><span>L0</span></div>
-            <h3>Any model, one contract</h3>
-            <p>Thin adapters (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>) point cloud models and local 27B+ LLMs to one <code>AI_BOOTSTRAP.md</code>.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>02 // BYO-STORAGE</span><span>IO</span></div>
-            <h3>Git, Drive, NAS, or Local</h3>
-            <p>Git is the reference backend. Google Drive, Dropbox, Notion, local folders, Nextcloud, and S3 connect through <code>storage-connector/v1</code>.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>03 // DETERMINISTIC</span><span>GATE</span></div>
-            <h3>Code checks before claims</h3>
-            <p>Routing, revision freshness, evidence gates, privacy projection, and 8 replay invariants execute locally before writes happen.</p>
-          </article>
-          <article class="pillar">
-            <div class="pillar-id"><span>04 // PROACTIVE LOOP</span><span>EVOL</span></div>
-            <h3>Per-turn continuity &amp; auto-skills</h3>
-            <p>Updates <code>CONTEXT</code> on every material turn, proposes lessons and reusable skills in plain conversation, and lets advanced users turn on promotion gates.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4-STAGE PIPELINE -->
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <div class="sec-code">SEC-03 // EXECUTION PIPELINE</div>
-            <h2 class="sec-title">Four layers from prompt to verified state</h2>
-          </div>
-          <p class="sec-note"><code>DISCOVER &rarr; MAP &rarr; RESUME &rarr; WORK &rarr; RECONCILE</code></p>
-        </div>
-
-        <div class="pipeline">
-          <div class="stage-card">
-            <div class="stage-tag">STAGE 01 // ADAPTERS</div>
-            <h3>Provider Entry</h3>
+          <article class="pillar" data-reveal>
+            <div class="pillar-id"><span>01</span><span>Adapters</span></div>
+            <h3>Any model, one entry</h3>
             <ul class="stage-list">
               <li>AGENTS.md</li>
               <li>CLAUDE.md</li>
               <li>GEMINI.md</li>
               <li>Local 27B+</li>
             </ul>
-            <p>Each AI tool loads the same core rules, personal rules, and automatic human language (<code>auto</code> default) with no duplicated policy.</p>
-          </div>
-          <div class="stage-card is-amber">
-            <div class="stage-tag">STAGE 02 // STORAGE</div>
-            <h3>Storage Connector</h3>
+            <p>Thin shims point cloud providers and local models to one <code>AI_BOOTSTRAP.md</code> with automatic language detection.</p>
+          </article>
+
+          <article class="pillar" data-reveal data-delay="1">
+            <div class="pillar-id"><span>02</span><span>Storage</span></div>
+            <h3>Pluggable backends</h3>
             <ul class="stage-list">
               <li>git</li>
               <li>google_drive</li>
-              <li>notion / dropbox</li>
+              <li>notion</li>
               <li>local / s3</li>
             </ul>
-            <p>Resolves locators, checks revision tokens (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>), and stages proposals before touching live files.</p>
-          </div>
-          <div class="stage-card is-red">
-            <div class="stage-tag">STAGE 03 // GATES</div>
-            <h3>Router &amp; Gates</h3>
+            <p><code>storage-connector/v1</code> verifies revision tokens (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>) and stages changes before touching live files.</p>
+          </article>
+
+          <article class="pillar" data-reveal data-delay="2">
+            <div class="pillar-id"><span>03</span><span>Gates</span></div>
+            <h3>Deterministic checks</h3>
             <ul class="stage-list">
-              <li>CONTEXT.toml</li>
-              <li>Gen11 Compiler</li>
-              <li>Freshness</li>
-              <li>Privacy</li>
+              <li>aucten route</li>
+              <li>aucten slice</li>
+              <li>aucten doctor</li>
+              <li>aucten replay</li>
             </ul>
-            <p>Loads the smallest cited context pack, blocks stale revisions, and enforces <code>CLAIM &lt;= EVIDENCE</code>.</p>
-          </div>
-          <div class="stage-card is-ok">
-            <div class="stage-tag">STAGE 04 // LEARNING</div>
-            <h3>Governed Evolution</h3>
+            <p>Loads exact literal slices without silent truncation, blocks stale revisions, and enforces <code>CLAIM &lt;= EVIDENCE</code>.</p>
+          </article>
+
+          <article class="pillar" data-reveal data-delay="3">
+            <div class="pillar-id"><span>04</span><span>Evolution</span></div>
+            <h3>Proactive learning</h3>
             <ul class="stage-list">
+              <li>CONTEXT</li>
               <li>aucten learn</li>
               <li>proposals/</li>
-              <li>aucten apply</li>
               <li>skill-forge</li>
             </ul>
-            <p>Distills verified lessons into <code>rules/user.md</code> and retires unused skills to keep context compact.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BYO-STORAGE SHOWCASE -->
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <div class="sec-code">SEC-04 // BYO-STORAGE CONNECTORS</div>
-            <h2 class="sec-title">Use the storage your workflow already lives in</h2>
-          </div>
-          <p class="sec-note">Run the same Aucten core on Git for code, Google Drive for personal finance, or Notion for team handbooks.</p>
-        </div>
-
-        <div class="storage-grid">
-          <article class="storage-card">
-            <div class="storage-top">
-              <span class="badge ok">REFERENCE BACKEND</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">git</span>
-            </div>
-            <h3>Git Repositories</h3>
-            <p>Commit SHAs, per-user cooperative branches (<code>user/&lt;login&gt;</code>), pre-push guards, and human-approved pull requests.</p>
-            <div class="storage-meta">FRESHNESS: git_commit_sha &middot; APPROVAL: git_pr</div>
-          </article>
-
-          <article class="storage-card featured">
-            <div class="storage-top">
-              <span class="badge red">MCP CONNECTOR</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">google_drive</span>
-            </div>
-            <h3>Google Drive (Finance &amp; Docs)</h3>
-            <p>Connect personal finance spreadsheets, bank CSVs, tax PDFs, and Markdown ledgers through Drive MCP, with <code>revisionId</code> checks and a <code>proposals/</code> folder.</p>
-            <div class="storage-meta">FRESHNESS: drive_revision_id &middot; APPROVAL: proposal_folder</div>
-          </article>
-
-          <article class="storage-card">
-            <div class="storage-top">
-              <span class="badge amber">PLUGGABLE</span>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-dim)">mcp / local / s3</span>
-            </div>
-            <h3>Dropbox, Notion, Local &amp; S3</h3>
-            <p>Attach Dropbox, SharePoint, Notion, Confluence, Airtable, Obsidian vaults, Nextcloud, or versioned S3 buckets through MCP or local tools.</p>
-            <div class="storage-meta">FRESHNESS: sha256 / etag / version_id &middot; APPROVAL: human review</div>
+            <p>Updates <code>CONTEXT</code> after material turns, proposes lessons and reusable skills, and promotes rules only with human approval.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- FEATURED DOCS INDEX -->
+    <!-- 03: STORAGE BACKENDS -->
     <section class="section">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div>
-            <div class="sec-code">SEC-05 // DOCUMENTATION INDEX</div>
+            <div class="sec-code">03 &middot; BYO-Storage</div>
+            <h2 class="sec-title">Keep your context where your work already lives.</h2>
+          </div>
+          <p class="sec-note">Use Git for software teams, Google Drive for personal finance, or Notion and local folders for operations and CAD.</p>
+        </div>
+
+        <div class="storage-list" data-reveal>
+          <article class="storage-row">
+            <div>
+              <div class="storage-label">Reference</div>
+              <h3>Git repositories</h3>
+            </div>
+            <p>Work on per-user branches (<code>user/&lt;login&gt;</code>) with pre-push checks. A reviewer approves the latest commit on each pull request.</p>
+            <div class="storage-meta">Freshness: git_commit_sha<br>Approval: git_pr</div>
+          </article>
+
+          <article class="storage-row">
+            <div>
+              <div class="storage-label">Non-Git MCP</div>
+              <h3>Google Drive &amp; cloud drives</h3>
+            </div>
+            <p>Attach budgets, CSV exports, PDFs, and Markdown notes through Drive MCP with <code>revisionId</code> freshness checks and a <code>proposals/</code> staging folder.</p>
+            <div class="storage-meta">Example: examples/personal-gdrive/</div>
+          </article>
+
+          <article class="storage-row">
+            <div>
+              <div class="storage-label">Pluggable</div>
+              <h3>Notion, Dropbox, local &amp; S3</h3>
+            </div>
+            <p>Connect wikis, Obsidian vaults, Nextcloud/WebDAV, or versioned S3 buckets through the same validated connector schema with zero inline secrets.</p>
+            <div class="storage-meta">Freshness: sha256 / etag / version_id</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: DOCUMENTATION INDEX -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="sec-code">04 &middot; Documentation</div>
             <h2 class="sec-title">Technical manual</h2>
           </div>
-          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search topics and all 26 CLI commands.</p>
+          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search guides, schemas, and all 26 CLI commands.</p>
         </div>
 
-        <div class="docs-cards">
+        <div class="docs-cards" data-reveal>
           <a class="doc-card" href="docs.html#start-with-ai">
-            <span class="k">DOC-01 // 30 SECONDS</span>
-            <h3>Start with Any AI (No CLI)</h3>
-            <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and let it create your Google Drive, Notion, or folder workspace.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Guide &middot; No terminal</span>
+            <h3>Start with any AI (no CLI)</h3>
+            <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and create your Drive, Notion, or folder workspace.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#proactive-loop">
-            <span class="k">DOC-02 // ALWAYS LEARNING</span>
-            <h3>Per-Turn Loop &amp; Auto-Skills</h3>
-            <p>Continue tomorrow in the same AI or a different one, with proactive self-learning and auto-skills on by default.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Core &middot; Continuity</span>
+            <h3>Per-turn loop &amp; auto-skills</h3>
+            <p>Continue tomorrow in the same AI or a different one, with proactive learning and skill forging on by default.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#storage-overview">
-            <span class="k">DOC-03 // BYO-STORAGE</span>
-            <h3>Storage Connectors</h3>
-            <p>How standard MCP connectors and local tools map Aucten onto Git, Google Drive, Dropbox, Notion, local folders, and S3 for any AI client.</p>
-            <span class="go">OPEN SPEC &rarr;</span>
+            <span class="k">Spec &middot; BYO-Storage</span>
+            <h3>Storage connectors</h3>
+            <p>Map Aucten onto Git, Google Drive, Dropbox, Notion, local folders, and S3 through MCP or local tools.</p>
+            <span class="go">Read spec &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#execution-modes">
-            <span class="k">DOC-04 // TOPOLOGY &amp; PRIVACY</span>
-            <h3>Execution Modes &amp; Privacy</h3>
-            <p>Single or multi-provider setups, chat-only, OpenRouter, local executors, local 27B+ LLMs, and <code>PRIVACY_FIRST</code>.</p>
-            <span class="go">OPEN SPEC &rarr;</span>
+            <span class="k">Spec &middot; Topology</span>
+            <h3>Execution modes &amp; privacy</h3>
+            <p>Single or multi-provider setups, chat-only, OpenRouter, local 27B+ LLMs, and privacy presets.</p>
+            <span class="go">Read spec &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#cli-reference">
-            <span class="k">DOC-05 // 26 COMMANDS</span>
-            <h3>CLI Command Reference</h3>
-            <p>The 4 daily commands plus onboarding, preflight, routing, doctor, privacy, replay, threads, and skills.</p>
-            <span class="go">OPEN REFERENCE &rarr;</span>
+            <span class="k">Reference &middot; 26 commands</span>
+            <h3>CLI command reference</h3>
+            <p>Everyday commands plus <code>aucten slice</code>, <code>aucten doctor --home</code>, onboarding, privacy, replay, and skills.</p>
+            <span class="go">Open reference &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#team-mode">
-            <span class="k">DOC-06 // ADVANCED &amp; TEAMS</span>
-            <h3>Team Mode &amp; Promotion</h3>
-            <p>Cooperative user branches, steward review, cross-workspace promotion, and optional isolated private state.</p>
-            <span class="go">OPEN GUIDE &rarr;</span>
+            <span class="k">Guide &middot; Multi-user</span>
+            <h3>Team cooperative mode</h3>
+            <p>Per-user branches, self-contained <code>tasks/&lt;id&gt;/</code> folders, steward review, and isolated private state.</p>
+            <span class="go">Read guide &rarr;</span>
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- SOVEREIGNTY MANIFESTO & SEAL -->
+    <section class="manifesto" aria-label="Sovereignty manifesto">
+      <svg class="manifesto-geometry" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="720" cy="240" r="190" stroke="currentColor" stroke-opacity="0.07"/>
+        <circle cx="720" cy="240" r="310" stroke="currentColor" stroke-opacity="0.05"/>
+        <circle cx="720" cy="240" r="440" stroke="currentColor" stroke-opacity="0.035"/>
+        <circle cx="560" cy="240" r="260" stroke="currentColor" stroke-opacity="0.035"/>
+        <circle cx="880" cy="240" r="260" stroke="currentColor" stroke-opacity="0.035"/>
+        <line x1="0" y1="240" x2="1440" y2="240" stroke="currentColor" stroke-opacity="0.04"/>
+        <line x1="720" y1="0" x2="720" y2="560" stroke="currentColor" stroke-opacity="0.04"/>
+      </svg>
+      <div class="wrap manifesto-inner" data-reveal>
+        <div class="sovereignty-seal" role="img" aria-label="Aucten seal: Borrow every mind, belong to none">
+          <svg class="seal-ring" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <path id="sealTopArc" d="M 27,160 A 133,133 0 1,1 293,160"/>
+              <path id="sealBottomArc" d="M 18,160 A 142,142 0 1,0 302,160"/>
+            </defs>
+            <circle cx="160" cy="160" r="156" stroke="var(--accent)" stroke-width="0.8" stroke-opacity="0.45"/>
+            <circle cx="160" cy="160" r="152" stroke="var(--ink-strong)" stroke-width="1.5" stroke-opacity="0.88"/>
+            <circle cx="160" cy="160" r="122" stroke="var(--ink-strong)" stroke-width="1" stroke-opacity="0.42"/>
+            <polygon points="23,155.5 27.5,160 23,164.5 18.5,160" fill="var(--accent)"/>
+            <polygon points="297,155.5 301.5,160 297,164.5 292.5,160" fill="var(--accent)"/>
+            <text fill="var(--ink-strong)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" letter-spacing="4.2">
+              <textPath href="#sealTopArc" startOffset="50%" text-anchor="middle">BORROW EVERY MIND</textPath>
+            </text>
+            <text fill="var(--ink-strong)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" letter-spacing="4.6">
+              <textPath href="#sealBottomArc" startOffset="50%" text-anchor="middle">BELONG TO NONE</textPath>
+            </text>
+          </svg>
+          <img class="seal-emblem logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="">
+          <img class="seal-emblem logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="">
+        </div>
+
+        <p class="manifesto-quote">
+          Models rise, change hands, and fade.<br>
+          Your knowledge stays yours.
+        </p>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER WITH INSTITUTIONAL SEAL -->
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="wrap footer-grid">
       <div class="footer-brand">
-        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten institutional emblem">
-        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten institutional emblem">
+        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten emblem">
+        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
         <div>
           <div class="footer-motto">TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</div>
-          <div class="footer-sub">AUCTEN &middot; PRE-RELEASE &middot; ALL RIGHTS RESERVED &middot; OPEN-CORE APACHE-2.0 AT RELEASE</div>
+          <div class="footer-sub">Aucten 0.11.0-pre &middot; All rights reserved &middot; Open-core Apache-2.0 planned at release</div>
         </div>
       </div>
       <div class="footer-links">
@@ -350,27 +612,28 @@
         <a href="docs.html#storage-overview">Storage</a>
         <a href="docs.html#cli-reference">CLI</a>
         <a href="docs.html#schemas">Schemas</a>
-        <a href="docs.html#brand">Brand</a>
+        <a href="docs.html#brand">Identity</a>
         <a href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
 
-  <!-- GLOBAL SEARCH MODAL (Ctrl+K) -->
-  <div class="search-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search Aucten documentation">
+  <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
+  <dialog class="search-dialog" id="searchModal" aria-label="Search Aucten documentation">
     <div class="search-modal">
       <div class="search-input-row">
-        <span>&gt;_</span>
-        <input type="text" id="searchInput" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
-        <kbd>ESC</kbd>
+        <span aria-hidden="true">&gt;_</span>
+        <input type="text" id="searchInput" aria-label="Search documentation" role="combobox" aria-expanded="true" aria-controls="searchResults" aria-autocomplete="list" placeholder="Search docs" autocomplete="off">
+        <button type="button" class="search-close" id="closeSearch" aria-label="Close search">ESC</button>
       </div>
-      <ul class="search-results" id="searchResults"></ul>
+      <div class="sr-only" id="searchStatus" aria-live="polite"></div>
+      <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
       <div class="search-foot">
-        <span>UP/DOWN NAVIGATE &middot; ENTER OPEN</span>
-        <span>AUCTEN DOCS INDEX</span>
+        <span>Up/Down navigate &middot; Enter open</span>
+        <span>Aucten docs index</span>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/docs-data.js"></script>
   <script src="js/app.js"></script>

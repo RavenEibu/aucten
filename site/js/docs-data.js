@@ -4,33 +4,11 @@
    ============================================================================ */
 
 window.AUCTEN_HERO_DEMOS = {
-  chat: {
-    cmd: "Use Aucten (START_WITH_AI.md) to organize my workspace in Google Drive.",
-    copyLabel: "COPY PROMPT",
-    meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
-    html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
-<span class="t-cmd">"Use Aucten (START_WITH_AI.md) to set up my household budget</span>
-<span class="t-cmd"> workspace in Google Drive."</span>
-
-<span class="t-dim">[ai]</span> Loaded global rules: START_WITH_AI.md + core/CORE_RULES.md
-<span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
-<span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
-
-<span class="t-ok">CREATED IN YOUR GOOGLE DRIVE FOLDER:</span>
-  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules for any future AI)</span>
-  <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: personal rules, owner-approved)</span>
-  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: updated on every material turn)</span>
-  <span class="t-box">├── Skills/</span>       <span class="t-dim">(Folder: reusable workflows forged proactively)</span>
-  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(Folder: drafts &amp; edits awaiting your OK)</span>
-
-<span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
-<span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
-  },
   nextday: {
     cmd: "Continue from AI_BOOTSTRAP in my workspace folder.",
     copyLabel: "COPY PROMPT",
-    meta: "DAY 2 · DIFFERENT AI PROVIDER · PER-TURN CONTEXT + PROACTIVE AUTO-SKILL",
-    html: `<span class="t-amber">USER (next day, new chat in a different AI provider):</span>
+    meta: "DAY 2 · SWITCHED FROM CLAUDE TO CODEX · PER-TURN CONTEXT + AUTO-SKILL",
+    html: `<span class="t-amber">USER (next day, new session in Codex after working in Claude):</span>
 <span class="t-cmd">"Continue from AI_BOOTSTRAP in my workspace folder."</span>
 
 <span class="t-dim">[entry]</span> Read AI_BOOTSTRAP + RULES + CONTEXT <span class="t-ok">(yesterday's last turn loaded)</span>
@@ -45,13 +23,35 @@ window.AUCTEN_HERO_DEMOS = {
   2. This monthly reconciliation ran twice. Forge a reusable
      <span class="t-cmd">monthly-reconcile</span> skill in <span class="t-cmd">SKILLS/</span>?
 
-<span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for every future AI.</span>`
+<span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
+  },
+  chat: {
+    cmd: "Use Aucten (START_WITH_AI.md) to set up my household budget workspace in Google Drive.",
+    copyLabel: "COPY PROMPT",
+    meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
+    html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
+<span class="t-cmd">"Use Aucten (START_WITH_AI.md) to set up my household budget</span>
+<span class="t-cmd"> workspace in Google Drive."</span>
+
+<span class="t-dim">[ai]</span> Loaded global rules: START_WITH_AI.md + core/CORE_RULES.md
+<span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
+<span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
+
+<span class="t-ok">CREATED IN YOUR GOOGLE DRIVE FOLDER:</span>
+  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules for future AI sessions)</span>
+  <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: personal rules, owner-approved)</span>
+  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: updated on every material turn)</span>
+  <span class="t-box">├── Skills/</span>       <span class="t-dim">(Folder: reusable workflows forged proactively)</span>
+  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(Folder: drafts &amp; edits awaiting your OK)</span>
+
+<span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
+<span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
   },
   ask: {
-    cmd: "aucten ask \"What are our current deployment invariants?\"",
+    cmd: "aucten index build && aucten ask \"What are our deployment invariants?\"",
     copyLabel: "COPY CMD",
-    meta: "LEVEL 2 · OPTIONAL CLI · CITED RETRIEVAL & EVIDENCE CHECK (F-038)",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">aucten index build && aucten ask "What are our deployment invariants?"</span>
+    meta: "LEVEL 2 · OPTIONAL CLI · CITED RETRIEVAL & COVERAGE CHECK (F-038)",
+    html: `<span class="t-prompt">$</span> <span class="t-cmd">aucten index build &amp;&amp; aucten ask "What are our deployment invariants?"</span>
 <span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (disposable cache in .aucten-state/)
 <span class="t-dim">[scope]</span> visibility=shared · private_state=excluded · budget=4096B
 
@@ -64,7 +64,7 @@ window.AUCTEN_HERO_DEMOS = {
        Zero inline credentials; symbolic auth references only.
 
 <span class="t-prompt">$</span> <span class="t-cmd">aucten ask --check draft-answer.md</span>
-<span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(all claims backed by CURRENT citations)</span>`
+<span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(citation coverage verified against CURRENT sources)</span>`
   },
   team: {
     cmd: "aucten check . && aucten replay",
@@ -142,7 +142,7 @@ window.AUCTEN_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
     title: "Start with Any AI (No CLI)",
-    lead: "Give START_WITH_AI.md (or the Aucten repo) to any AI client or model and get a working workspace in 30 seconds with zero terminal setup.",
+    lead: "Give START_WITH_AI.md (or the Aucten repo) to any AI client with read/write access to your folder or drive and set up a working workspace in about a minute.",
     html: `
       <div class="callout invariant">
         <div class="callout-title">SAME BEHAVIOR AT EVERY LEVEL</div>
@@ -241,13 +241,18 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>1. Install the CLI</h2>
+      <p>Clone or enter your local Aucten checkout, then install with one of the following options:</p>
       <div class="code-block">
-        <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>pipx install .
-# Or with uv:
-uv tool install .
-# Or editable for local development / directly from a checkout:
-pip install -e .
+        <div class="code-head"><span>PIPX (RECOMMENDED)</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>pipx install .</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>UV TOOL</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>uv tool install .</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>EDITABLE / DIRECT FROM CHECKOUT</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>pip install -e .
 ./tools/bin/aucten --help</code></pre>
       </div>
 
@@ -407,7 +412,8 @@ aucten doctor . --home</code></pre>
         <li><code>CLOUD_FIRST</code>: Offloads inference completely when local compute is unavailable.</li>
       </ul>
 
-      <h2>Five execution layers (LOWEST_SUFFICIENT_LAYER_WINS)</h2>
+      <h2>Five execution layers</h2>
+      <p>Aucten applies <code>LOWEST_SUFFICIENT_LAYER_WINS</code> so deterministic checks run before invoking larger models:</p>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Layer</th><th>Executor</th><th>Examples</th></tr></thead>
@@ -583,7 +589,7 @@ aucten skills retire unused-skill</code></pre>
       </div>
 
       <h2>MCP convergence and storage analogues</h2>
-      <p>Modern AI clients (OpenCode, GitHub Copilot, OpenRouter agents, web/desktop chats, IDE assistants, and local MCP hosts) all support the <strong>Model Context Protocol (MCP)</strong> over <code>stdio</code> and Streamable HTTP + OAuth alongside local filesystem tools. Aucten uses those existing connectors instead of bundling custom cloud SDKs. Any storage works as long as it maps these six analogues:</p>
+      <p>Many modern AI clients (OpenCode, GitHub Copilot, OpenRouter agents, web/desktop chats, IDE assistants, and local MCP hosts) support the <strong>Model Context Protocol (MCP)</strong> alongside local filesystem tools (exact transport and authentication depend on the client and connector). Aucten uses those existing connectors instead of bundling custom cloud SDKs. Any storage works as long as it maps these six analogues:</p>
 
       <div class="doc-table-wrap">
         <table>
@@ -998,7 +1004,7 @@ skills_dir = "~/.config/opencode/skills"</code></pre>
   brand: {
     group: "REFERENCE",
     title: "Brand & Visual Identity",
-    lead: "Pure 1-bit monochrome marks combining NERV institutional typography with brutalist neo-Tokyo line work.",
+    lead: "Pure monochrome marks pairing classical serif typography with sharp editorial geometry.",
     html: `
       <h2>Name, etymology, and motto</h2>
       <ul>
