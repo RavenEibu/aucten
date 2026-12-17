@@ -334,7 +334,7 @@
           <article class="adoption-step" data-reveal data-delay="1">
             <div class="step-label">Level 2 &middot; Optional CLI <span>1 min</span></div>
             <h3>Add local search, doctor &amp; slicing</h3>
-            <p>Install via <code>pipx install .</code> or <code>uv tool install .</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
+            <p>Install via <code>pipx install aucten</code> or <code>uv tool install aucten</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
             <div class="step-meta">Requires: Python 3.11+ (zero runtime deps)</div>
           </article>
 
@@ -345,6 +345,18 @@
             <div class="step-meta">Same files &middot; Enforced in code</div>
           </article>
         </div>
+
+        <figure class="demo-reel" data-reveal>
+          <div class="demo-reel-head">
+            <span class="demo-reel-title">Real 15s handoff &middot; Claude Code 2.1 to Codex CLI 0.178</span>
+            <button type="button" class="copy-mini" id="demoVideoToggle" aria-pressed="false">Pause</button>
+          </div>
+          <video class="demo-reel-video" id="demoVideo" src="assets/demo-claude-to-codex.mp4" poster="assets/demo-claude-to-codex-poster.png" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="15-second recording showing a decision persisted by Claude Code and executed by Codex CLI with zero shared chat history"></video>
+          <figcaption class="demo-reel-foot">
+            <span>Zero shared chat history &middot; Verified on disk with <code>aucten doctor .</code> (0 findings)</span>
+            <span><code>pipx install aucten</code></span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -554,6 +566,41 @@
       </div>
     </section>
 
+    <!-- 05: SUPPORT & ENTERPRISE -->
+    <section class="section" id="support-enterprise">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="sec-code">05 &middot; Support &amp; Enterprise</div>
+            <h2 class="sec-title">Independent core. Built for real teams.</h2>
+          </div>
+          <p class="sec-note">Aucten is built independently with no vendor lock-in. Support ongoing development or reach out for commercial and enterprise use.</p>
+        </div>
+
+        <div class="support-grid" data-reveal>
+          <article class="support-panel">
+            <div class="support-kicker">Community &middot; Donations</div>
+            <h3>Support independent development</h3>
+            <p>If Aucten saves you time across AI tools and sessions, you can directly fund core maintenance, docs, and new storage connectors.</p>
+            <div class="support-actions">
+              <a class="btn btn-secondary" href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi (USD) &rarr;</a>
+              <a class="btn btn-secondary" href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito (ARS) &rarr;</a>
+            </div>
+          </article>
+
+          <article class="support-panel enterprise">
+            <div class="support-kicker accent">Commercial &middot; Organizations</div>
+            <h3>Enterprise &amp; team adoption</h3>
+            <p>Evaluating Aucten for an engineering organization, custom storage connectors, commercial licensing, or curated domain skill packs?</p>
+            <div class="support-actions">
+              <a class="btn btn-primary" href="mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry">Contact for enterprise &rarr;</a>
+              <span class="support-email">arcemartinez.agustin@gmail.com</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- SOVEREIGNTY MANIFESTO & SEAL -->
     <section class="manifesto" aria-label="Sovereignty manifesto">
       <svg class="manifesto-geometry" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -611,8 +658,10 @@
         <a href="docs.html#about">Docs</a>
         <a href="docs.html#storage-overview">Storage</a>
         <a href="docs.html#cli-reference">CLI</a>
-        <a href="docs.html#schemas">Schemas</a>
         <a href="docs.html#brand">Identity</a>
+        <a href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito</a>
+        <a href="mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry">Enterprise</a>
         <a href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>

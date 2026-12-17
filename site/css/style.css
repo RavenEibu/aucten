@@ -1217,6 +1217,57 @@ code, pre, kbd, .mono {
   .storage-meta { grid-column: auto; }
 }
 
+/* Real 15s Claude -> Codex Handoff Video Reel */
+.demo-reel {
+  margin: 48px 0 0;
+  border: 1px solid var(--line-strong);
+  background: #000000;
+}
+
+.demo-reel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0B0B0E;
+  border-bottom: 1px solid #1E1E24;
+}
+
+.demo-reel-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: #C8C8C2;
+}
+
+.demo-reel-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+.demo-reel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  background: #09090C;
+  border-top: 1px solid #1E1E24;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #9A9A94;
+}
+
+.demo-reel-foot code {
+  color: #E8E8E4;
+}
+
 /* Featured Docs Index */
 .docs-cards {
   display: grid;
@@ -1276,6 +1327,79 @@ code, pre, kbd, .mono {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--accent);
+}
+
+/* Support & Enterprise Band */
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.support-panel {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  cursor: default;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.support-panel:hover {
+  border-color: var(--line-strong);
+  background: var(--hover-bg);
+}
+
+.support-panel.enterprise {
+  border-color: var(--line-strong);
+  border-top: 2px solid var(--accent);
+}
+
+.support-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.support-kicker.accent {
+  color: var(--accent);
+}
+
+.support-panel h3 {
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+  margin: 0;
+}
+
+.support-panel p {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+
+.support-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.support-email {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
 }
 
 /* Sovereignty Manifesto & Circular Seal */
@@ -1999,6 +2123,7 @@ code, pre, kbd, .mono {
   .footer { padding: 44px 0; }
   .pillars-grid,
   .docs-cards,
+  .support-grid,
   .brand-grid,
   .pager { grid-template-columns: 1fr; }
 }

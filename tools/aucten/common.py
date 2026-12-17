@@ -2,6 +2,7 @@
 import getpass
 import os
 import re
+import site
 import subprocess
 import sys
 import tomllib
@@ -22,6 +23,11 @@ def kit_root():
     installed = Path(sys.prefix) / "share" / "aucten"
     if (installed / "core" / "CORE_RULES.md").is_file():
         return installed
+    user_base = getattr(site, "USER_BASE", None)
+    if user_base:
+        user_installed = Path(user_base) / "share" / "aucten"
+        if (user_installed / "core" / "CORE_RULES.md").is_file():
+            return user_installed
     return checkout
 
 

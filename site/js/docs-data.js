@@ -226,6 +226,12 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
 
       <h2>Status and licensing</h2>
       <p>Aucten is at <strong>Final Gen (<code>0.11.0</code> pre-release candidate)</strong> as a source-available pre-release with all rights reserved (<code>NOTICE.md</code>). At public release, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+
+      <h2>Support and enterprise contact</h2>
+      <ul>
+        <li><strong>Support development:</strong> <a class="inline-link" href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi (USD / International)</a> and <a class="inline-link" href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito (ARS / Argentina)</a>.</li>
+        <li><strong>Enterprise and team licensing:</strong> For commercial licensing, custom storage connectors, team rollout, or domain skill packs, email <a class="inline-link" href="mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry">arcemartinez.agustin@gmail.com</a>.</li>
+      </ul>
     `
   },
 
@@ -241,14 +247,14 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>1. Install the CLI</h2>
-      <p>Clone or enter your local Aucten checkout, then install with one of the following options:</p>
+      <p>Install directly from PyPI with zero runtime dependencies (no cloning required):</p>
       <div class="code-block">
         <div class="code-head"><span>PIPX (RECOMMENDED)</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>pipx install .</code></pre>
+        <pre><code>pipx install aucten</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>UV TOOL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>uv tool install .</code></pre>
+        <pre><code>uv tool install aucten</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>EDITABLE / DIRECT FROM CHECKOUT</span><button class="copy-mini" data-copy>COPY</button></div>

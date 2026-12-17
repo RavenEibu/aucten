@@ -152,6 +152,42 @@
         marqueeToggle.textContent = paused ? "Resume motion" : "Pause motion";
       });
     }
+
+    const demoVideo = document.getElementById("demoVideo");
+    const demoToggle = document.getElementById("demoVideoToggle");
+    if (demoVideo && demoToggle) {
+      let userPaused = reducedMotion;
+      const syncVideoBtn = () => {
+        const paused = demoVideo.paused;
+        demoToggle.setAttribute("aria-pressed", String(paused));
+        demoToggle.textContent = paused ? "Play" : "Pause";
+      };
+      demoToggle.addEventListener("click", () => {
+        if (demoVideo.paused) {
+          userPaused = false;
+          demoVideo.play().catch(() => {});
+        } else {
+          userPaused = true;
+          demoVideo.pause();
+        }
+        syncVideoBtn();
+      });
+      demoVideo.addEventListener("play", syncVideoBtn);
+      demoVideo.addEventListener("pause", syncVideoBtn);
+      if (!reducedMotion && "IntersectionObserver" in window) {
+        const vidObs = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !userPaused) {
+              demoVideo.play().catch(() => {});
+            } else if (!entry.isIntersecting && !demoVideo.paused) {
+              demoVideo.pause();
+            }
+          });
+        }, { threshold: 0.25 });
+        vidObs.observe(demoVideo);
+      }
+      syncVideoBtn();
+    }
   }
 
   /* 4. GHOSTTY-STYLE DOCUMENTATION ENGINE (docs.html) */

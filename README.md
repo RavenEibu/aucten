@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/aucten-wordmark-white-transparent.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/brand/aucten-wordmark-black-transparent.png">
-    <img alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente" src="docs/brand/aucten-wordmark-light.png" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-white-transparent.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-black-transparent.png">
+    <img alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente" src="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/brand/aucten-wordmark-light.png" width="520">
   </picture>
 </p>
 
@@ -12,6 +12,10 @@
 *Tua scientia · Tuae leges · Quavis mente.*
 
 Aucten keeps what an AI needs to work with you (context, standing rules, decisions, and reusable skills) in **storage you own**: Git, a local folder, Google Drive, Dropbox, Notion, Nextcloud, or S3. Switch models, providers, or machines anytime; your context stays with you.
+
+<p align="center">
+  <img alt="15-second real handoff from Claude Code to Codex CLI using Aucten" src="https://raw.githubusercontent.com/RavenEibu/aucten/main/docs/demo-claude-to-codex.gif" width="840">
+</p>
 
 ## Quick Start
 
@@ -30,14 +34,14 @@ The AI detects your language automatically, asks up to 2 short questions, and cr
 ### Option B: Install the CLI (Python 3.11+, zero runtime dependencies)
 
 ```sh
-# Install globally in one command (pick one, or run ./tools/bin/aucten directly)
-pipx install .          # or: uv tool install .
-# Editable install when developing on Aucten itself:
-pip install -e .
+# Install globally without cloning (pick one)
+pipx install aucten          # or: uv tool install aucten
 
 # Guided one-command setup (4 short questions: name, language, project, solo/team)
 aucten start ~/my-project
 ```
+
+*(Developing on Aucten itself? Run `pip install -e .` or `./tools/bin/aucten --help` inside a local checkout.)*
 
 Everyday commands are four: `aucten start`, `aucten ask`, `aucten learn`, and `aucten check`. For diagnostics and bounded reading on 27B/local models, use `aucten doctor --home` and `aucten slice`.
 
@@ -69,6 +73,11 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 - **Retrieval & language:** [`docs/knowledge.md`](docs/knowledge.md) (SQLite FTS5 / BM25 cited packs) · [`docs/i18n.md`](docs/i18n.md)
 - **Teams & modules:** [`modules/team/README.md`](modules/team/README.md) · [`docs/features-matrix.md`](docs/features-matrix.md)
 - **Static docs site:** [`site/`](site/index.html) (GitHub Pages landing and searchable docs)
+
+## Support & Enterprise
+
+- **Support independent development:** [Ko-fi (USD / International)](https://ko-fi.com/raveneibu) · [Cafecito (ARS / Argentina)](https://cafecito.app/raveneibu)
+- **Enterprise & team use:** For commercial licensing, team deployments, custom storage connectors, or curated domain skill packs, contact [arcemartinez.agustin@gmail.com](mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry).
 
 ## Status & License
 
