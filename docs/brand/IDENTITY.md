@@ -1,13 +1,13 @@
-# Aucten Visual Identity
+# Wayslate Visual Identity
 
 ## Meaning and Symbolism
 
-- **Name:** **AUCTEN**, derived from Latin *auctus* / *augere* ("to make grow").
+- **Name:** **WAYSLATE**, derived from Latin *auctus* / *augere* ("to make grow").
 - **Motto:** **`TUA SCIENTIA · TUAE LEGES · QUAVIS MENTE`** (*Your knowledge · Your laws · With any mind*).
 - **Design lineage:** Stark 1-bit monochrome identity combining the institutional authority, botanical symbolism, and motto framing of NERV (*Neon Genesis Evangelion*) with the clean, developer-first presence of modern CLI agents.
 - **Two-mark system:**
-  1. **Primary Wordmark (`aucten-wordmark-*`):** Heavy condensed uppercase `AUCTEN` sliced diagonally by a geometric nerve/branching sprout motif in negative space, underscored by a hairline rule and `TUA SCIENTIA · TUAE LEGES · QUAVIS MENTE`. Used for repository headers, documentation, landing pages, and horizontal banners.
-  2. **Institutional Emblem (`aucten-emblem-*`):** Bold authoritative serif `AUCTEN` cutting across an asymmetric half-laurel silhouette (*augere*), framed by a crosshair-tipped arc and the Latin motto `TUA SCIENTIA · TUAE LEGES · QUAVIS MENTE`. Used for square avatars, badges, covers, and institutional seals.
+  1. **Primary Wordmark (`wayslate-wordmark-*`):** Heavy condensed uppercase `WAYSLATE` sliced diagonally by a geometric nerve/branching sprout motif in negative space, underscored by a hairline rule and `TUA SCIENTIA · TUAE LEGES · QUAVIS MENTE`. Used for repository headers, documentation, landing pages, and horizontal banners.
+  2. **Institutional Emblem (`wayslate-emblem-*`):** Bold authoritative serif `WAYSLATE` cutting across an asymmetric half-laurel silhouette (*augere*), framed by a crosshair-tipped arc and the Latin motto `TUA SCIENTIA · TUAE LEGES · QUAVIS MENTE`. Used for square avatars, badges, covers, and institutional seals.
 
 ## Monochrome Palette
 
@@ -22,18 +22,18 @@ Strict monochrome. Never add gradients, drop shadows, or decorative accent color
 
 | File | Variant | Use |
 |---|---|---|
-| [`aucten-wordmark-dark.png`](aucten-wordmark-dark.png) | White on black | Dark banners, social cards, presentations |
-| [`aucten-wordmark-light.png`](aucten-wordmark-light.png) | Black on white | Light headers, print |
-| [`aucten-wordmark-white-transparent.png`](aucten-wordmark-white-transparent.png) | White on transparent | Dark-mode README / UI overlays |
-| [`aucten-wordmark-black-transparent.png`](aucten-wordmark-black-transparent.png) | Black on transparent | Light-mode README / UI overlays |
-| [`aucten-emblem-dark.png`](aucten-emblem-dark.png) | White on black | Avatars, dark covers, institutional seal |
-| [`aucten-emblem-light.png`](aucten-emblem-light.png) | Black on white | Light avatars, documentation covers |
-| [`aucten-emblem-white-transparent.png`](aucten-emblem-white-transparent.png) | White on transparent | Dark stickers, dark UI badges |
-| [`aucten-emblem-black-transparent.png`](aucten-emblem-black-transparent.png) | Black on transparent | Light badges, print |
+| [`wayslate-wordmark-dark.png`](wayslate-wordmark-dark.png) | White on black | Dark banners, social cards, presentations |
+| [`wayslate-wordmark-light.png`](wayslate-wordmark-light.png) | Black on white | Light headers, print |
+| [`wayslate-wordmark-white-transparent.png`](wayslate-wordmark-white-transparent.png) | White on transparent | Dark-mode README / UI overlays |
+| [`wayslate-wordmark-black-transparent.png`](wayslate-wordmark-black-transparent.png) | Black on transparent | Light-mode README / UI overlays |
+| [`wayslate-emblem-dark.png`](wayslate-emblem-dark.png) | White on black | Avatars, dark covers, institutional seal |
+| [`wayslate-emblem-light.png`](wayslate-emblem-light.png) | Black on white | Light avatars, documentation covers |
+| [`wayslate-emblem-white-transparent.png`](wayslate-emblem-white-transparent.png) | White on transparent | Dark stickers, dark UI badges |
+| [`wayslate-emblem-black-transparent.png`](wayslate-emblem-black-transparent.png) | Black on transparent | Light badges, print |
 
 ## Terminal Banner
 
-Used by `aucten start` for a crisp monochrome CLI presence:
+Used by `wayslate start` for a crisp monochrome CLI presence:
 
 ```text
   ┌────────────────────────────────────────────────────────┐

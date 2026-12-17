@@ -1,6 +1,6 @@
 # Creative example: Harbor Lights EP
 
-Synthetic creative project showing Aucten outside software engineering, with English generic framework rules and a project language set to `es-AR`.
+Synthetic creative project showing Wayslate outside software engineering, with English generic framework rules and a project language set to `es-AR`.
 
 ## Layout
 

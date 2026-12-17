@@ -1,6 +1,6 @@
 # core
 
-Provider-neutral core policies and templates for an Aucten repository.
+Provider-neutral core policies and templates for an Wayslate repository.
 
 ## Files
 

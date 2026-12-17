@@ -24,7 +24,7 @@ You improve the agent's **environment**, not the project's code. Rules are the l
    - Mentions of retired tools or environments.
    - Rules with SHAs, dates or numbers that age with nobody updating them.
    - Large rules files loaded every turn that could be a pointer.
-   - Generic rules not written in English (they must be; the human's language is set per user with `aucten lang`).
+   - Generic rules not written in English (they must be; the human's language is set per user with `wayslate lang`).
 4. **Verify that every tool, path and command** a rule cites exists before keeping it.
 5. **Present** the candidates by severity: what to change, in which file, what enforces it and what is lost if removed. Do not apply without the user's agreement; back up before editing.
 

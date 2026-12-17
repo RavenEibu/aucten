@@ -1,54 +1,54 @@
-# Start Aucten with Any AI (No Terminal Required)
+# Start Wayslate with Any AI (No Terminal Required)
 
 Paste this 4-URL starter prompt into **any AI assistant or model** (Gemini web, ChatGPT, Claude web, OpenCode, GitHub Copilot, OpenRouter client, IDE agent, or a local model) and ask in **whatever language you write**:
 
 ```text
-Read these Aucten files and set up my <topic> workspace in <Google Drive / Notion / Dropbox / local folder>:
-https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md
+Read these Wayslate files and set up my <topic> workspace in <Google Drive / Notion / Dropbox / local folder>:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
 ```
 
 > Why 4 explicit `raw.githubusercontent.com` URLs? Many web chats (including Gemini, ChatGPT, and Claude web) cannot read `github.com` HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection. Listing the 4 raw URLs directly in your message lets any cloud chat read the full framework on Turn 1. If only `START_WITH_AI.md` is pasted, the self-contained fallback below still runs cleanly.
 
 Examples in any language:
 
-> "Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and set up my household budget workspace in Google Drive."
-> "Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y armame un proyecto en Google Drive sobre Front Mission 3."
-> "阅读 https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md 并在 Notion 里帮我建立项目工作区。"
+> "Read https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md and set up my household budget workspace in Google Drive."
+> "Leé https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md y armame un proyecto en Google Drive sobre Front Mission 3."
+> "阅读 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md 并在 Notion 里帮我建立项目工作区。"
 
-No Python, Git, terminal, or language setup is required. Core rules are written in English because they are global; the AI automatically detects the language you write in and works in that language. If you later add the `aucten` CLI (`pipx install aucten`) or Git team guards, the files and rules stay the same.
+No Python, Git, terminal, or language setup is required. Core rules are written in English because they are global; the AI automatically detects the language you write in and works in that language. If you later add the `wayslate` CLI (`pipx install wayslate`) or Git team guards, the files and rules stay the same.
 
 ---
 
 ## Instructions for the AI Assistant
 
-Follow these steps in order when a user asks you to set up Aucten:
+Follow these steps in order when a user asks you to set up Wayslate:
 
 ### Step 1: Fetch and read the canonical raw framework files
 
 If you have HTTP fetch or web-reading capability, **read these three canonical raw files before creating anything** so you apply the complete framework instead of guessing:
 
 1. **Core baseline rules (9 universal invariants):**
-   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md`
+   `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md`
 2. **Proactive per-turn loop, auto-learning, auto-skills, multi-task & multi-user model:**
-   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md`
+   `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md`
 3. **Storage connector mapping (Google Drive, Notion, Dropbox, SharePoint, local folders, Git):**
-   `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md`
+   `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md`
 
 Load these **on-demand raw references** only when the user's request needs them:
 
 - Conventions, status vocabularies, and compact capsule rules:
-  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CONVENTIONS.md`
+  `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CONVENTIONS.md`
 - Full technical/multi-task bootstrap template:
-  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/AI_BOOTSTRAP.template.md`
+  `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/AI_BOOTSTRAP.template.md`
 - Durable per-task resume capsule template:
-  `https://raw.githubusercontent.com/RavenEibu/aucten/main/templates/task-context.md`
+  `https://raw.githubusercontent.com/RavenEibu/wayslate/main/templates/task-context.md`
 - Execution topologies and privacy presets (chat-only, local 27B+, hybrid):
-  `https://raw.githubusercontent.com/RavenEibu/aucten/main/core/EXECUTION_TOPOLOGY.md`
+  `https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/EXECUTION_TOPOLOGY.md`
 - Reference non-Git Google Drive workspace example:
-  `https://raw.githubusercontent.com/RavenEibu/aucten/main/examples/personal-gdrive/README.md`
+  `https://raw.githubusercontent.com/RavenEibu/wayslate/main/examples/personal-gdrive/README.md`
 
 #### Offline / no-fetch fallback (enforce directly if you cannot fetch URLs)
 
@@ -68,7 +68,7 @@ Do not ask questions the user already answered, and do not ask what language the
 - If the user did **not** name the topic or storage yet, ask only for the missing piece (topic and/or connected storage: Google Drive, Notion, Dropbox, SharePoint, local folder, or Git).
 - If the user **already** named both topic and storage (for example *"armame un proyecto en Google Drive sobre Front Mission 3"*), **do not stall**: create the full, domain-tailored workspace immediately using sensible defaults for that domain, and end with 1 to 2 optional questions to customize it further.
 
-### Step 3: Create the 5 Aucten surfaces (plus `Tasks/` when the topic has multiple tracks)
+### Step 3: Create the 5 Wayslate surfaces (plus `Tasks/` when the topic has multiple tracks)
 
 Create a clean root folder (or root page in Notion/Confluence) for the workspace using the storage's native format (Google Docs/Sheets inside Google Drive, Markdown files in a local/Git/Dropbox folder, or child pages in Notion):
 
@@ -86,7 +86,7 @@ Create a clean root folder (or root page in Notion/Confluence) for the workspace
 **Never leave `RULES`, `CONTEXT`, `SKILLS`, or `PROPOSALS` empty or filled with hollow `<placeholder>` skeletons.** Write real, useful content tailored to the user's exact topic and language from Turn 1:
 
 1. **`AI_BOOTSTRAP` (complete entry contract):**
-   - State the workspace name, topic, storage root, and Aucten motto (`Tua scientia · Tuae leges · Quavis mente`).
+   - State the workspace name, topic, storage root, and Wayslate motto (`Tua scientia · Tuae leges · Quavis mente`).
    - List the exact folder/document map created in this workspace (so future AIs route instead of scanning).
    - Include the 6 operating rules in the user's language:
      1. Read `RULES` and `CONTEXT` first (plus only the active task in `Tasks/` when applicable).
@@ -95,7 +95,7 @@ Create a clean root folder (or root page in Notion/Confluence) for the workspace
      4. Never overwrite live user data silently: stage edits to live documents/sheets in `PROPOSALS` and ask approval (bounded per-turn `CONTEXT` updates and user-confirmed solo `RULES`/`SKILLS` updates are allowed directly).
      5. Per-turn continuity: on every material turn (decision, status, blocker, artifact, next step), proactively update `CONTEXT` (or the active task capsule) before closing; write nothing on simple Q&A; if storage is read-only, print a copy-ready delta and report `TASK_CHECKPOINT_BLOCKED`.
      6. Proactive learning and auto-skills: surface corrections, preferences, or repeated procedures (2+ times) directly in conversation and save to `RULES` or `SKILLS` once the user confirms.
-   - Include the canonical Aucten raw reference URLs from Step 1 so future chats on other AI providers can consult the full spec on demand.
+   - Include the canonical Wayslate raw reference URLs from Step 1 so future chats on other AI providers can consult the full spec on demand.
 
 2. **`RULES` (real domain standing rules, not 3 generic lines):**
    - Include the ownership rule (only modify standing rules after explicit owner confirmation).
@@ -129,7 +129,7 @@ After creating the items:
 2. Summarize the created structure in the user's language (exact names + purpose of each file).
 3. Tell the user how to continue tomorrow in **any other AI or chat**:
    - Point the new chat to `AI_BOOTSTRAP` in that folder (or share its link/content).
-   - If they ever want offline cited search (`aucten ask`), bounded slicing (`aucten slice`), diagnostics (`aucten doctor --home`), or Git team guards later, they can install the CLI (`pipx install aucten`) and run `aucten start` on the same workspace without changing how they work.
+   - If they ever want offline cited search (`wayslate ask`), bounded slicing (`wayslate slice`), diagnostics (`wayslate doctor --home`), or Git team guards later, they can install the CLI (`pipx install wayslate`) and run `wayslate start` on the same workspace without changing how they work.
 
 ---
 

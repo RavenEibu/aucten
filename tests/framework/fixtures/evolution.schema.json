@@ -7,7 +7,7 @@
   "required": ["version", "channel_id", "generation", "status", "published_at", "source", "compatibility", "features", "surfaces", "consumer_contract"],
   "properties": {
     "version": {"const": 1},
-    "channel_id": {"const": "aucten-framework-evolution"},
+    "channel_id": {"const": "wayslate-framework-evolution"},
     "generation": {"type": "integer", "minimum": 1},
     "status": {"enum": ["EVOLVING_ACCEPTED", "PUBLISHED", "FROZEN", "SUPERSEDED"]},
     "published": {"type": "boolean"},

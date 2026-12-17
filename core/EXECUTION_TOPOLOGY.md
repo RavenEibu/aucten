@@ -1,6 +1,6 @@
 # Execution Topology, Modes, and Privacy Presets
 
-Aucten adapts to each user's setup, technical comfort, hardware, budget, and privacy boundary without changing its core rules or file contracts.
+Wayslate adapts to each user's setup, technical comfort, hardware, budget, and privacy boundary without changing its core rules or file contracts.
 
 ## 1. Epistemic Thesis
 
@@ -59,7 +59,7 @@ Every task resolves to the lowest layer that can verify and complete it safely (
 
 ## 5. Domain-Agnostic Authority
 
-Aucten separates truth by domain question instead of applying one rigid rule to every field:
+Wayslate separates truth by domain question instead of applying one rigid rule to every field:
 
 - **Software & operations:** live code, verified tests, and runtime readback outrank summaries (`CLAIM_STRENGTH <= EVIDENCE_STRENGTH`).
 - **Analysis & business workflows:** source datasets and approved business definitions outrank ad-hoc chat assumptions (`INTERESTING != LEARNING`).

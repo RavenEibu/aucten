@@ -47,7 +47,7 @@ def verify_receipt(raw, config, login):
 
 def update(root, config, login, *, init=False, tasks=None, blockers=None, next_action=None):
     relative = receipt_path(config, login)
-    with state_lock(git_dir(root) / "aucten-team-receipt.lock"):
+    with state_lock(git_dir(root) / "wayslate-team-receipt.lock"):
         path = local_path(root, relative)
         if path.exists():
             if init:

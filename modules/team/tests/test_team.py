@@ -38,7 +38,7 @@ class RepoCase(unittest.TestCase):
         self.git("config", "core.hooksPath", ".git/test-hooks")
         self.git("commit", "--allow-empty", "-qm", "Base")
         self.base = self.git("rev-parse", "HEAD")
-        self.config_file = self.root / ".git" / "aucten-team.toml"
+        self.config_file = self.root / ".git" / "wayslate-team.toml"
         shutil.copyfile(MODULE / "config.example.toml", self.config_file)
         self.config = load_config(self.root)
         self.git("remote", "add", self.config.remote, self.config.fetch_url)
@@ -361,7 +361,7 @@ class GoalTests(RepoCase):
         self.assertNotIn("unrelated diagnostic", result.stdout)
         (self.root / "result.txt").write_text("ready\nunrelated diagnostic\n")
         self.assertEqual(self.cli("goal_check.py", "check").returncode, 0)
-        state = self.root / ".git" / "aucten-team-goal.json"
+        state = self.root / ".git" / "wayslate-team-goal.json"
         self.assertNotIn("unrelated diagnostic", state.read_text())
         self.assertEqual(self.cli("goal_check.py", "clear").returncode, 0)
         self.assertFalse(state.exists())
@@ -370,7 +370,7 @@ class GoalTests(RepoCase):
         for command in ("ssh", "curl", "rm", "python3", "git", "sh"):
             result = self.cli("goal_check.py", "set", "--condition", "Check", command, "result.txt")
             self.assertEqual(result.returncode, 2)
-        self.assertFalse((self.root / ".git" / "aucten-team-goal.json").exists())
+        self.assertFalse((self.root / ".git" / "wayslate-team-goal.json").exists())
 
     def test_budget_and_symlink_path(self):
         result = self.cli("goal_check.py", "set", "--condition", "Check", "--max-attempts", "1",
@@ -409,7 +409,7 @@ class HookTests(RepoCase):
         self.assertFalse((self.hooks / "pre-push").exists())
         self.assertEqual(self.install()["decision"], "INSTALLED")
         self.assertEqual(self.install()["decision"], "INSTALLED")
-        snapshot = next(self.hooks.glob("aucten-team-*"))
+        snapshot = next(self.hooks.glob("wayslate-team-*"))
         self.assertEqual((snapshot / script.name).read_bytes(), committed)
 
     def test_installed_hook_runs_from_git_after_working_tools_removed(self):

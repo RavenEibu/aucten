@@ -1,9 +1,9 @@
 /* ============================================================================
-   AUCTEN DOCUMENTATION CORPUS
-   Grounded in Aucten 0.11.0 (live on PyPI) + BYO-Storage Connectors.
+   WAYSLATE DOCUMENTATION CORPUS
+   Grounded in Wayslate 0.11.0 (live on PyPI) + BYO-Storage Connectors.
    ============================================================================ */
 
-window.AUCTEN_HERO_DEMOS = {
+window.WAYSLATE_HERO_DEMOS = {
   nextday: {
     cmd: "Continue from AI_BOOTSTRAP in my workspace folder.",
     copyLabel: "COPY PROMPT",
@@ -26,15 +26,15 @@ window.AUCTEN_HERO_DEMOS = {
 <span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
   },
   chat: {
-    cmd: "Read these Aucten files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md",
+    cmd: "Read these Wayslate files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md",
     copyLabel: "COPY PROMPT",
     meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
     html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
-<span class="t-cmd">"Read these Aucten files and set up my household budget in Google Drive:</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md</span>
-<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md"</span>
+<span class="t-cmd">"Read these Wayslate files and set up my household budget in Google Drive:</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
+<span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md"</span>
 
 <span class="t-dim">[ai]</span> Read all 4 raw files on Turn 1 (no secondary-link block)
 <span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
@@ -51,11 +51,11 @@ window.AUCTEN_HERO_DEMOS = {
 <span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
   },
   ask: {
-    cmd: "aucten index build && aucten ask \"What are our deployment invariants?\"",
+    cmd: "wayslate index build && wayslate ask \"What are our deployment invariants?\"",
     copyLabel: "COPY CMD",
     meta: "LEVEL 2 · OPTIONAL CLI · CITED RETRIEVAL & COVERAGE CHECK (F-038)",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">aucten index build &amp;&amp; aucten ask "What are our deployment invariants?"</span>
-<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (disposable cache in .aucten-state/)
+    html: `<span class="t-prompt">$</span> <span class="t-cmd">wayslate index build &amp;&amp; wayslate ask "What are our deployment invariants?"</span>
+<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (disposable cache in .wayslate-state/)
 <span class="t-dim">[scope]</span> visibility=shared · private_state=excluded · budget=4096B
 
 <span class="t-cyan">PACK STATUS:</span> <span class="t-ok">CURRENT</span> (3 verified citations)
@@ -66,15 +66,15 @@ window.AUCTEN_HERO_DEMOS = {
   <span class="t-amber">[C3]</span> core/STORAGE_CONNECTORS.md#L48  (sha256:4a90d81c)
        Zero inline credentials; symbolic auth references only.
 
-<span class="t-prompt">$</span> <span class="t-cmd">aucten ask --check draft-answer.md</span>
+<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask --check draft-answer.md</span>
 <span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(citation coverage verified against CURRENT sources)</span>`
   },
   team: {
-    cmd: "aucten check . && aucten replay",
+    cmd: "wayslate check . && wayslate replay",
     copyLabel: "COPY CMD",
     meta: "LEVEL 3 · TEAMS & PROMOTION · DETERMINISTIC GATES & REPLAY",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">aucten check . && aucten replay</span>
-<span class="t-ok">AUCTEN_CHECK=PASS</span> (4 checks)
+    html: `<span class="t-prompt">$</span> <span class="t-cmd">wayslate check . && wayslate replay</span>
+<span class="t-ok">WAYSLATE_CHECK=PASS</span> (4 checks)
   - manifest_check.py : <span class="t-ok">OK</span> (31 surfaces, 57 dispositions, 0 leaks)
   - route_context.py  : <span class="t-ok">OK</span> (CONTEXT.toml deterministic)
   - context_lint.py   : <span class="t-ok">OK</span> (headers, markers, UTF-8/LF clean)
@@ -90,7 +90,7 @@ window.AUCTEN_HERO_DEMOS = {
   }
 };
 
-window.AUCTEN_DOCS_NAV = [
+window.WAYSLATE_DOCS_NAV = [
   {
     group: "GETTING STARTED",
     items: [
@@ -123,7 +123,7 @@ window.AUCTEN_DOCS_NAV = [
   {
     group: "MODULES & ARCHITECTURE",
     items: [
-      { id: "knowledge", title: "Cited Retrieval (aucten ask)" },
+      { id: "knowledge", title: "Cited Retrieval (wayslate ask)" },
       { id: "gen11-compiler", title: "Gen11 Context Compiler" },
       { id: "team-mode", title: "Team Cooperative Mode" },
       { id: "privacy", title: "Private State & Privacy" },
@@ -141,32 +141,32 @@ window.AUCTEN_DOCS_NAV = [
   }
 ];
 
-window.AUCTEN_DOCS_PAGES = {
+window.WAYSLATE_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
     title: "Start with Any AI (No CLI)",
-    lead: "Give START_WITH_AI.md (or the Aucten repo) to any AI client with read/write access to your folder or drive and set up a working workspace in about a minute.",
+    lead: "Give START_WITH_AI.md (or the Wayslate repo) to any AI client with read/write access to your folder or drive and set up a working workspace in about a minute.",
     html: `
       <div class="callout invariant">
         <div class="callout-title">SAME BEHAVIOR AT EVERY LEVEL</div>
-        <p>Starting in chat uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>) and the same core rules as the full CLI and team setup. You can add <code>aucten start</code> later without migrating or relearning anything.</p>
+        <p>Starting in chat uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>) and the same core rules as the full CLI and team setup. You can add <code>wayslate start</code> later without migrating or relearning anything.</p>
       </div>
 
       <h2>Step 1: Paste the 4-URL starter prompt in your language</h2>
       <p>Open <strong>any AI client or model</strong> (Gemini web, ChatGPT, Claude web, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Many web chats cannot open <code>github.com</code> HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection; pasting these 4 <code>raw.githubusercontent.com</code> URLs directly lets any cloud AI read the complete framework on Turn 1:</p>
       <div class="code-block">
         <div class="code-head"><span>1-CLICK STARTER PROMPT // REPLACE TOPIC &amp; STORAGE</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Read these Aucten files and set up my &lt;topic&gt; workspace in Google Drive:
-https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/aucten/main/core/STORAGE_CONNECTORS.md</code></pre>
+        <pre><code>Read these Wayslate files and set up my &lt;topic&gt; workspace in Google Drive:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>MULTILINGUAL EXAMPLES // AUTO LANGUAGE DETECTION</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and set up my household budget in Google Drive.
-Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y armame mi espacio de estudio en Google Drive.
-阅读 https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md 并在 Notion 里整理我的项目和笔记。</code></pre>
+        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md and set up my household budget in Google Drive.
+Leé https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md y armame mi espacio de estudio en Google Drive.
+阅读 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md 并在 Notion 里整理我的项目和笔记。</code></pre>
       </div>
 
       <h2>Step 2: Full framework read, minimal questions</h2>
@@ -177,7 +177,7 @@ Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y 
         <table>
           <thead><tr><th>Item</th><th>Google Drive / Notion / Folder</th><th>Role</th></tr></thead>
           <tbody>
-            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Complete entry contract, folder routing map, and raw Aucten reference links.</td></tr>
+            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Complete entry contract, folder routing map, and raw Wayslate reference links.</td></tr>
             <tr><td><code>RULES</code></td><td>Google Doc / Notion page / <code>RULES.md</code></td><td>Domain-tailored standing rules, updated proactively when you confirm.</td></tr>
             <tr><td><code>CONTEXT</code></td><td>Google Doc / Notion page / <code>CONTEXT.md</code></td><td>Living snapshot with active tracks, sources, blockers, and next step updated per material turn.</td></tr>
             <tr><td><code>SKILLS</code></td><td>Subfolder <code>Skills/</code> + <code>INDEX</code> + 1 starter skill</td><td>Reusable workflows seeded with one concrete domain skill and improved as tasks repeat.</td></tr>
@@ -197,7 +197,7 @@ Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y 
 
       <h2>When you want more (optional)</h2>
       <ul>
-        <li><strong>Level 2 (CLI):</strong> Run <code>aucten start</code> to add local offline search (<code>aucten ask</code>), secret scanning on lessons (<code>aucten learn</code>), and 30 active skills + 99 catalog skills.</li>
+        <li><strong>Level 2 (CLI):</strong> Run <code>wayslate start</code> to add local offline search (<code>wayslate ask</code>), secret scanning on lessons (<code>wayslate learn</code>), and 30 active skills + 99 catalog skills.</li>
         <li><strong>Level 3 (Power &amp; Teams):</strong> Enable deterministic <code>CONTEXT.toml</code> routing, cooperative Git branches, privacy projection, and 8 replay invariants.</li>
       </ul>
     `
@@ -206,15 +206,15 @@ Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y 
   about: {
     group: "GETTING STARTED",
     title: "About & Origin",
-    lead: "Aucten is a provider-neutral, storage-agnostic context and learning framework built so value accumulates in your system instead of disappearing when a chat ends.",
+    lead: "Wayslate is a provider-neutral, storage-agnostic context and learning framework built so value accumulates in your system instead of disappearing when a chat ends.",
     html: `
       <div class="callout invariant">
         <div class="callout-title">MOTTO // TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</div>
         <p><strong>Your knowledge &middot; Your laws &middot; With any mind.</strong> The value accumulates in your durable system, never inside a single model session.</p>
       </div>
 
-      <h2>The original problem Aucten solved</h2>
-      <p>Aucten started from a concrete recurring failure in day-to-day AI work: using chat history as project memory breaks as soon as you switch threads, models, or devices. New chats forgot active state, reopened already-resolved decisions, scanned whole repositories blindly, and mixed unverified guesses with live facts.</p>
+      <h2>The original problem Wayslate solved</h2>
+      <p>Wayslate started from a concrete recurring failure in day-to-day AI work: using chat history as project memory breaks as soon as you switch threads, models, or devices. New chats forgot active state, reopened already-resolved decisions, scanned whole repositories blindly, and mixed unverified guesses with live facts.</p>
       <p>The first solution was simple context compression: one compact index and a handful of structured files per project with an explicit source priority (<code>LIVE_SOURCE &gt; NOTES &gt; SUMMARY &gt; CHAT_HISTORY</code>). Over real pressure-testing across engineering operations, non-developer analysis, creative projects, personal organization, and local 27B models, those simple files evolved into a full set of deterministic invariants:</p>
       <div class="code-block">
         <div class="code-head"><span>LINEAGE // CORE INVARIANTS</span><button class="copy-mini" data-copy>COPY</button></div>
@@ -236,12 +236,12 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Aucten is at <strong><code>0.11.0</code> (live on PyPI)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+      <p>Wayslate is at <strong><code>0.11.0</code> (live on PyPI)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>
         <li><strong>Support development:</strong> <a class="inline-link" href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi (USD / International)</a> and <a class="inline-link" href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito (ARS / Argentina)</a>.</li>
-        <li><strong>Enterprise and team licensing:</strong> For commercial licensing, custom storage connectors, team rollout, or domain skill packs, email <a class="inline-link" href="mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry">arcemartinez.agustin@gmail.com</a>.</li>
+        <li><strong>Enterprise and team licensing:</strong> For commercial licensing, custom storage connectors, team rollout, or domain skill packs, email <a class="inline-link" href="mailto:arcemartinez.agustin@gmail.com?subject=Wayslate%20Enterprise%20Inquiry">arcemartinez.agustin@gmail.com</a>.</li>
       </ul>
     `
   },
@@ -261,35 +261,35 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       <p>Install directly from PyPI with zero runtime dependencies (no cloning required):</p>
       <div class="code-block">
         <div class="code-head"><span>PIPX (RECOMMENDED)</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>pipx install aucten</code></pre>
+        <pre><code>pipx install wayslate</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>UV TOOL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>uv tool install aucten</code></pre>
+        <pre><code>uv tool install wayslate</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>EDITABLE / DIRECT FROM CHECKOUT</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>pip install -e .
-./tools/bin/aucten --help</code></pre>
+./tools/bin/wayslate --help</code></pre>
       </div>
 
       <h2>2. Run the guided wizard</h2>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten start ~/my-project</code></pre>
+        <pre><code>wayslate start ~/my-project</code></pre>
       </div>
       <p>The wizard asks four questions: your name, your preferred language (<code>auto</code> replies in the language you write), your project name, and solo or team mode. In one pass it performs four steps:</p>
       <ol>
-        <li>Creates <code>~/.aucten</code> with universal <code>rules/core.md</code>, your personal <code>rules/user.md</code>, 30 active skills, and a 99-skill MIT catalog.</li>
+        <li>Creates <code>~/.wayslate</code> with universal <code>rules/core.md</code>, your personal <code>rules/user.md</code>, 30 active skills, and a 99-skill MIT catalog.</li>
         <li>Symlinks active skills into your configured AI clients (customizable in <code>config/providers.toml</code>).</li>
         <li>Writes <code>AI_BOOTSTRAP.md</code>, provider adapters (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>), <code>CONTEXT.toml</code>, <code>context.md</code>, and <code>deployment.json</code> into your project.</li>
-        <li>Builds the local SQLite FTS5 knowledge index and verifies the layout with <code>aucten check</code>.</li>
+        <li>Builds the local SQLite FTS5 knowledge index and verifies the layout with <code>wayslate check</code>.</li>
       </ol>
 
       <h2>Non-interactive setup</h2>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten start ~/my-project --yes --owner "Sam" --name "My Project" --language auto --mode solo</code></pre>
+        <pre><code>wayslate start ~/my-project --yes --owner "Sam" --name "My Project" --language auto --mode solo</code></pre>
       </div>
 
       <h2>The four daily commands</h2>
@@ -298,10 +298,10 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
         <table>
           <thead><tr><th>Command</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td><code>aucten start [DIR]</code></td><td>Initialize your personal home and attach Aucten to a project or folder.</td></tr>
-            <tr><td><code>aucten ask "question"</code></td><td>Build a cited, freshness-checked context pack from your storage.</td></tr>
-            <tr><td><code>aucten learn slug &lt; note.md</code></td><td>Save a verified lesson into <code>learning/inbox/</code> without auto-applying it.</td></tr>
-            <tr><td><code>aucten check [DIR]</code></td><td>Run read-only manifest, routing, lint, and semantic doctor checks.</td></tr>
+            <tr><td><code>wayslate start [DIR]</code></td><td>Initialize your personal home and attach Wayslate to a project or folder.</td></tr>
+            <tr><td><code>wayslate ask "question"</code></td><td>Build a cited, freshness-checked context pack from your storage.</td></tr>
+            <tr><td><code>wayslate learn slug &lt; note.md</code></td><td>Save a verified lesson into <code>learning/inbox/</code> without auto-applying it.</td></tr>
+            <tr><td><code>wayslate check [DIR]</code></td><td>Run read-only manifest, routing, lint, and semantic doctor checks.</td></tr>
           </tbody>
         </table>
       </div>
@@ -311,22 +311,22 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
   installation: {
     group: "GETTING STARTED",
     title: "Installation & Home Layout",
-    lead: "Where Aucten stores rules, active skills, the inactive catalog, lessons, and rebuildable caches.",
+    lead: "Where Wayslate stores rules, active skills, the inactive catalog, lessons, and rebuildable caches.",
     html: `
-      <h2>Setting AUCTEN_HOME</h2>
-      <p>Install the stdlib-only wheel with <code>pipx install .</code> or <code>uv tool install .</code> (bundles core rules, contracts, templates, skills, and replay fixtures), or run <code>pip install -e .</code> for local development. Your personal hub defaults to <code>~/.aucten</code>; point <code>AUCTEN_HOME</code> to any directory (Git repo, NAS mount, or cloud-synced folder).</p>
+      <h2>Setting WAYSLATE_HOME</h2>
+      <p>Install the stdlib-only wheel with <code>pipx install .</code> or <code>uv tool install .</code> (bundles core rules, contracts, templates, skills, and replay fixtures), or run <code>pip install -e .</code> for local development. Your personal hub defaults to <code>~/.wayslate</code>; point <code>WAYSLATE_HOME</code> to any directory (Git repo, NAS mount, or cloud-synced folder).</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>export AUCTEN_HOME="$HOME/.aucten"
-aucten init-home
-aucten sync --dry-run
-aucten doctor . --home</code></pre>
+        <pre><code>export WAYSLATE_HOME="$HOME/.wayslate"
+wayslate init-home
+wayslate sync --dry-run
+wayslate doctor . --home</code></pre>
       </div>
 
       <h2>Home directory structure</h2>
       <div class="code-block">
         <div class="code-head"><span>LAYOUT</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>~/.aucten/
+        <pre><code>~/.wayslate/
 ├── config/
 │   ├── humans.toml          # Optional language override (default: auto)
 │   ├── providers.toml       # Skill directories and session log paths
@@ -338,16 +338,16 @@ aucten doctor . --home</code></pre>
 ├── skills/                  # 30 active skills linked into AI providers
 ├── catalog/                 # 99 inactive MIT skills (activate on demand)
 ├── learning/
-│   ├── inbox/               # Unreviewed lessons from aucten learn
+│   ├── inbox/               # Unreviewed lessons from wayslate learn
 │   ├── proposals/           # Patches waiting for human approval
 │   ├── applied/             # Approved and applied history
 │   └── routing.jsonl        # Model routing audit log
-└── .aucten-state/           # Disposable caches &amp; SQLite FTS5 index (gitignored)</code></pre>
+└── .wayslate-state/           # Disposable caches &amp; SQLite FTS5 index (gitignored)</code></pre>
       </div>
 
       <div class="callout tip">
         <div class="callout-title">IDEMPOTENT RE-RUNS</div>
-        <p>Re-running <code>aucten init-home</code> preserves your customized <code>rules/user.md</code> and custom skills. It creates only missing files.</p>
+        <p>Re-running <code>wayslate init-home</code> preserves your customized <code>rules/user.md</code> and custom skills. It creates only missing files.</p>
       </div>
     `
   },
@@ -359,7 +359,7 @@ aucten doctor . --home</code></pre>
     html: `
       <div class="callout invariant">
         <div class="callout-title">DEFAULT BEHAVIOR // ALWAYS PROACTIVE, ZERO FRICTION</div>
-        <p>With Aucten, you never have to remember special commands or copy summaries between chats. The agent updates <code>CONTEXT</code> on every material turn and proactively offers to save lessons and forge reusable skills whenever patterns repeat.</p>
+        <p>With Wayslate, you never have to remember special commands or copy summaries between chats. The agent updates <code>CONTEXT</code> on every material turn and proactively offers to save lessons and forge reusable skills whenever patterns repeat.</p>
       </div>
 
       <h2>How every turn works</h2>
@@ -378,13 +378,13 @@ aucten doctor . --home</code></pre>
       <h2>Real user cases</h2>
       <div class="doc-table-wrap">
         <table>
-          <thead><tr><th>Case</th><th>Setup</th><th>How Aucten behaves</th></tr></thead>
+          <thead><tr><th>Case</th><th>Setup</th><th>How Wayslate behaves</th></tr></thead>
           <tbody>
             <tr><td><strong>Single provider</strong></td><td>One web chat, one IDE assistant, or one local Ollama model</td><td>When a thread hits its limit or you return tomorrow, a new chat reads yesterday&rsquo;s last turn delta from <code>CONTEXT</code> and continues immediately.</td></tr>
             <tr><td><strong>Multiple providers</strong></td><td>Web chat + OpenCode + Copilot + OpenRouter + local 27B model</td><td>Switch providers between morning and afternoon or switch models per task. Every AI loads the exact same <code>AI_BOOTSTRAP</code>, <code>CONTEXT</code>, <code>RULES</code>, and <code>SKILLS</code>.</td></tr>
             <tr><td><strong>Any language</strong></td><td>English, Spanish, Chinese, Japanese, French, or multilingual teams</td><td>Global core rules stay in English. Write in Spanish and the agent works in Spanish; write in Chinese and it works in Chinese, with zero manual setup.</td></tr>
             <tr><td><strong>Easy solo default</strong></td><td>Everyday personal or solo work</td><td>Self-learning and auto-skills run proactively in plain conversation. Saying &ldquo;yes&rdquo; saves the rule or skill immediately.</td></tr>
-            <tr><td><strong>Advanced &amp; teams</strong></td><td>Power users, shared repos, or regulated teams</td><td>Turn on promotion gates: candidates enter <code>learning/inbox/</code>, pass steward review or PR (<code>aucten review</code> / <code>aucten apply</code>), and can promote into shared or upstream repositories.</td></tr>
+            <tr><td><strong>Advanced &amp; teams</strong></td><td>Power users, shared repos, or regulated teams</td><td>Turn on promotion gates: candidates enter <code>learning/inbox/</code>, pass steward review or PR (<code>wayslate review</code> / <code>wayslate apply</code>), and can promote into shared or upstream repositories.</td></tr>
           </tbody>
         </table>
       </div>
@@ -401,10 +401,10 @@ aucten doctor . --home</code></pre>
   "execution-modes": {
     group: "CORE CONCEPTS",
     title: "Execution Modes & Privacy Presets",
-    lead: "Aucten adapts to chat-only users, cloud API routers, local executors, and air-gapped local LLMs under one consistent model.",
+    lead: "Wayslate adapts to chat-only users, cloud API routers, local executors, and air-gapped local LLMs under one consistent model.",
     html: `
       <h2>Supported execution modes</h2>
-      <p>Every person has a different hardware setup, technical background, and privacy boundary. Aucten separates durable context from execution backends (<code>core/EXECUTION_TOPOLOGY.md</code>) so the same rules run across all six modes:</p>
+      <p>Every person has a different hardware setup, technical background, and privacy boundary. Wayslate separates durable context from execution backends (<code>core/EXECUTION_TOPOLOGY.md</code>) so the same rules run across all six modes:</p>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Mode</th><th>How it runs</th><th>Best fit</th></tr></thead>
@@ -430,7 +430,7 @@ aucten doctor . --home</code></pre>
       </ul>
 
       <h2>Five execution layers</h2>
-      <p>Aucten applies <code>LOWEST_SUFFICIENT_LAYER_WINS</code> so deterministic checks run before invoking larger models:</p>
+      <p>Wayslate applies <code>LOWEST_SUFFICIENT_LAYER_WINS</code> so deterministic checks run before invoking larger models:</p>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Layer</th><th>Executor</th><th>Examples</th></tr></thead>
@@ -456,8 +456,8 @@ aucten doctor . --home</code></pre>
         <table>
           <thead><tr><th>Layer</th><th>File</th><th>Owner</th><th>Scope</th></tr></thead>
           <tbody>
-            <tr><td><strong>1. Core Rules</strong></td><td><code>$AUCTEN_HOME/rules/core.md</code></td><td>Aucten baseline</td><td>Universal invariants for any person, domain, and model.</td></tr>
-            <tr><td><strong>2. User Rules</strong></td><td><code>$AUCTEN_HOME/rules/user.md</code></td><td>You</td><td>Standing habits distilled from verified lessons and approved by you.</td></tr>
+            <tr><td><strong>1. Core Rules</strong></td><td><code>$WAYSLATE_HOME/rules/core.md</code></td><td>Wayslate baseline</td><td>Universal invariants for any person, domain, and model.</td></tr>
+            <tr><td><strong>2. User Rules</strong></td><td><code>$WAYSLATE_HOME/rules/user.md</code></td><td>You</td><td>Standing habits distilled from verified lessons and approved by you.</td></tr>
             <tr><td><strong>3. Project Rules</strong></td><td><code>AI_BOOTSTRAP.md</code></td><td>Each workspace</td><td>Domain or team constraints. Stricter project rules override lower tiers.</td></tr>
           </tbody>
         </table>
@@ -470,10 +470,10 @@ aucten doctor . --home</code></pre>
         <li><strong>Evidence vs. authorization:</strong> Start technical tasks in <code>MODE = AUDIT</code>. Enter <code>MODE = IMPLEMENT</code> only with bounded human approval, and keep <code>CLAIM_STRENGTH &lt;= EVIDENCE_STRENGTH</code>.</li>
         <li><strong>Plan before state changes:</strong> Verify facts, classify risk, dry-run when possible, and ask for human approval before high-risk or irreversible mutations.</li>
         <li><strong>Proactive turn-by-turn continuity:</strong> On every material turn (decision, status, blocker, artifact, next step), update <code>CONTEXT</code> before closing so tomorrow&rsquo;s chat in any AI resumes cleanly. Write nothing on trivial Q&amp;A.</li>
-        <li><strong>Proactive self-learning and auto-skills:</strong> Surface lessons, preferences, and repeated workflows (2+ times) directly in conversation (<code>SHADOW != HIDDEN</code>). In easy solo default, confirm in plain language; in advanced or team mode, stage proposals and apply via <code>aucten apply</code> or PR.</li>
-        <li><strong>Privacy and secret hygiene:</strong> Keep credentials and personal identifiers out of shared or public storage. Run <code>aucten privacy-check</code> before exporting evidence.</li>
-        <li><strong>Independent verification:</strong> Run deterministic tools (<code>aucten check</code>, <code>aucten replay</code>, project tests) first, and cross-review changes with an independent model when risk justifies it.</li>
-        <li><strong>Model routing discipline:</strong> Pick the lowest sufficient layer and model (<code>aucten plan</code>). Ask before escalating to a more expensive tier.</li>
+        <li><strong>Proactive self-learning and auto-skills:</strong> Surface lessons, preferences, and repeated workflows (2+ times) directly in conversation (<code>SHADOW != HIDDEN</code>). In easy solo default, confirm in plain language; in advanced or team mode, stage proposals and apply via <code>wayslate apply</code> or PR.</li>
+        <li><strong>Privacy and secret hygiene:</strong> Keep credentials and personal identifiers out of shared or public storage. Run <code>wayslate privacy-check</code> before exporting evidence.</li>
+        <li><strong>Independent verification:</strong> Run deterministic tools (<code>wayslate check</code>, <code>wayslate replay</code>, project tests) first, and cross-review changes with an independent model when risk justifies it.</li>
+        <li><strong>Model routing discipline:</strong> Pick the lowest sufficient layer and model (<code>wayslate plan</code>). Ask before escalating to a more expensive tier.</li>
       </ol>
     `
   },
@@ -484,25 +484,25 @@ aucten doctor . --home</code></pre>
     lead: "Resolve projects, storage mounts, and task files offline before an AI starts searching.",
     html: `
       <h2>CONTEXT.toml as an offline router</h2>
-      <p>Aucten uses a declarative <code>CONTEXT.toml</code> registry validated by <code>tools/route_context.py</code> so agents load exact entry files instead of scanning entire trees.</p>
+      <p>Wayslate uses a declarative <code>CONTEXT.toml</code> registry validated by <code>tools/route_context.py</code> so agents load exact entry files instead of scanning entire trees.</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten route --root ~/my-project --check
-aucten route --root ~/my-project --project billing
-aucten route --root ~/my-project --query "quarterly tax rules"</code></pre>
+        <pre><code>wayslate route --root ~/my-project --check
+wayslate route --root ~/my-project --project billing
+wayslate route --root ~/my-project --query "quarterly tax rules"</code></pre>
       </div>
 
       <h2>Fail-closed exit codes</h2>
       <div class="callout invariant">
         <div class="callout-title">INVARIANT // NO GUESSING ON UNKNOWN OR AMBIGUOUS NAMES</div>
-        <p>When a project ID is unknown or a query matches multiple entries, <code>aucten route</code> exits with code <code>3</code> and lists the matching candidates.</p>
+        <p>When a project ID is unknown or a query matches multiple entries, <code>wayslate route</code> exits with code <code>3</code> and lists the matching candidates.</p>
       </div>
 
       <h2>Multiple tasks inside one project</h2>
-      <p>Each project can declare <code>task_glob</code> (for example <code>projects/ops/tasks/*.md</code> or self-contained <code>projects/ops/tasks/*/current.md</code>). <code>aucten route</code> matches both numeric tickets (<code>#11208</code>) and alphanumeric task slugs (<code>dns-migration</code>) from frontmatter and loads only that task&rsquo;s canonical capsule, never all tasks at once. For parallel, paused, forked, or merged tasks within one project, use <code>aucten thread</code> (<code>start</code>, <code>pause</code>, <code>resume</code>, <code>fork</code>, <code>join</code>, <code>block</code>, <code>supersede</code>, <code>list</code>).</p>
+      <p>Each project can declare <code>task_glob</code> (for example <code>projects/ops/tasks/*.md</code> or self-contained <code>projects/ops/tasks/*/current.md</code>). <code>wayslate route</code> matches both numeric tickets (<code>#11208</code>) and alphanumeric task slugs (<code>dns-migration</code>) from frontmatter and loads only that task&rsquo;s canonical capsule, never all tasks at once. For parallel, paused, forked, or merged tasks within one project, use <code>wayslate thread</code> (<code>start</code>, <code>pause</code>, <code>resume</code>, <code>fork</code>, <code>join</code>, <code>block</code>, <code>supersede</code>, <code>list</code>).</p>
 
       <h2>Bounded discovery</h2>
-      <p><code>aucten discover --root PATH --max-depth 3 --max-files 200</code> scans within explicit limits and emits enrollment candidates only. It never modifies <code>CONTEXT.toml</code> automatically.</p>
+      <p><code>wayslate discover --root PATH --max-depth 3 --max-files 200</code> scans within explicit limits and emits enrollment candidates only. It never modifies <code>CONTEXT.toml</code> automatically.</p>
     `
   },
 
@@ -522,16 +522,16 @@ PUBLISHED != ADOPTED != REPLAY_VERIFIED</code></pre>
       </div>
 
       <h2>Freshness gate</h2>
-      <p>Before applying a change or declaring current state, Aucten compares the expected revision token (<code>git_commit_sha</code>, <code>drive_revision_id</code>, <code>http_etag</code>, <code>s3_version_id</code>, or <code>content_sha256</code>) against live storage. Any mismatch returns <code>STALE_EXTERNAL_AUTHORITY</code> and blocks the write.</p>
+      <p>Before applying a change or declaring current state, Wayslate compares the expected revision token (<code>git_commit_sha</code>, <code>drive_revision_id</code>, <code>http_etag</code>, <code>s3_version_id</code>, or <code>content_sha256</code>) against live storage. Any mismatch returns <code>STALE_EXTERNAL_AUTHORITY</code> and blocks the write.</p>
 
       <h2>Evidence claim gate</h2>
-      <p>Aucten blocks promoting a weaker claim (such as an administrative deployment report) to a stronger claim (such as active runtime verification) until direct readback evidence exists. Missing evidence layers are listed explicitly.</p>
+      <p>Wayslate blocks promoting a weaker claim (such as an administrative deployment report) to a stronger claim (such as active runtime verification) until direct readback evidence exists. Missing evidence layers are listed explicitly.</p>
 
       <h2>Behavioral replay harness</h2>
-      <p><code>aucten replay</code> executes 8 canonical adversarial cases: authority separation, stale external freshness, evidence claim gate, privacy boundary compaction, terminal safety stop handoff, silent expensive fallback block, optimistic reconcile conflict, and cross-user ACL isolation.</p>
+      <p><code>wayslate replay</code> executes 8 canonical adversarial cases: authority separation, stale external freshness, evidence claim gate, privacy boundary compaction, terminal safety stop handoff, silent expensive fallback block, optimistic reconcile conflict, and cross-user ACL isolation.</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten replay --json</code></pre>
+        <pre><code>wayslate replay --json</code></pre>
       </div>
     `
   },
@@ -547,7 +547,7 @@ PUBLISHED != ADOPTED != REPLAY_VERIFIED</code></pre>
           <thead><tr><th>Mode</th><th>How learning applies</th><th>Who uses it</th></tr></thead>
           <tbody>
             <tr><td><strong>Default (Easy / Solo)</strong></td><td>Proactive in natural conversation (<code>SHADOW != HIDDEN</code>). The agent spots a lesson, preference, or repeated task and asks in plain language; saying &ldquo;yes&rdquo; saves it to <code>RULES</code> or <code>SKILLS</code>.</td><td>Everyday users, chat-only setups, solo workspaces.</td></tr>
-            <tr><td><strong>Advanced / Team (Promotion)</strong></td><td><code>aucten learn</code> writes to <code>learning/inbox/</code>, <code>aucten review</code> triages inbox lessons into <code>learning/decisions/</code>, distilled patches enter <code>learning/proposals/*.patch</code>, humans apply via <code>aucten apply</code> or PR merge, and steward review promotes reusable findings upward.</td><td>Power users, multi-user teams, shared repositories.</td></tr>
+            <tr><td><strong>Advanced / Team (Promotion)</strong></td><td><code>wayslate learn</code> writes to <code>learning/inbox/</code>, <code>wayslate review</code> triages inbox lessons into <code>learning/decisions/</code>, distilled patches enter <code>learning/proposals/*.patch</code>, humans apply via <code>wayslate apply</code> or PR merge, and steward review promotes reusable findings upward.</td><td>Power users, multi-user teams, shared repositories.</td></tr>
           </tbody>
         </table>
       </div>
@@ -555,42 +555,42 @@ PUBLISHED != ADOPTED != REPLAY_VERIFIED</code></pre>
       <h2>The CLI promotion lifecycle (Advanced)</h2>
       <div class="code-block">
         <div class="code-head"><span>FLOW</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Work &rarr; aucten learn &rarr; learning/inbox/
+        <pre><code>Work &rarr; wayslate learn &rarr; learning/inbox/
      &rarr; review / distill &rarr; learning/proposals/*.patch
-     &rarr; human approval &rarr; aucten apply &rarr; rules/user.md or skills/
+     &rarr; human approval &rarr; wayslate apply &rarr; rules/user.md or skills/
      &rarr; optional promotion &rarr; shared team repo or upstream framework
-     &rarr; aucten skills usage &rarr; retire unused skills to catalog/retired/</code></pre>
+     &rarr; wayslate skills usage &rarr; retire unused skills to catalog/retired/</code></pre>
       </div>
 
       <h2>Active skills vs. the 99-skill catalog</h2>
-      <p>Aucten keeps <strong>30 active skills</strong> linked into your AI clients and <strong>99 inactive MIT skills</strong> in <code>catalog/</code>. Measure usage and activate or retire skills through reviewed patches:</p>
+      <p>Wayslate keeps <strong>30 active skills</strong> linked into your AI clients and <strong>99 inactive MIT skills</strong> in <code>catalog/</code>. Measure usage and activate or retire skills through reviewed patches:</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten skills list
-aucten skills list --catalog
-aucten skills usage --days 30
-aucten skills activate mattpocock/engineering/code-review --name review-checklist
-aucten apply 20261217-activate-review-checklist.patch
-aucten skills retire unused-skill</code></pre>
+        <pre><code>wayslate skills list
+wayslate skills list --catalog
+wayslate skills usage --days 30
+wayslate skills activate mattpocock/engineering/code-review --name review-checklist
+wayslate apply 20261217-activate-review-checklist.patch
+wayslate skills retire unused-skill</code></pre>
       </div>
 
       <h2>Secret scanning on lesson capture</h2>
-      <p><code>aucten learn</code> scans stdin before writing to <code>learning/inbox/</code>. Suspected tokens, API keys, or private keys fail closed with exit code <code>3</code> and line numbers.</p>
+      <p><code>wayslate learn</code> scans stdin before writing to <code>learning/inbox/</code>. Suspected tokens, API keys, or private keys fail closed with exit code <code>3</code> and line numbers.</p>
     `
   },
 
   "storage-overview": {
     group: "STORAGE CONNECTORS",
     title: "BYO-Storage Overview",
-    lead: "Store Aucten context, documents, spreadsheets, and rules in any backend supported by a storage connector.",
+    lead: "Store Wayslate context, documents, spreadsheets, and rules in any backend supported by a storage connector.",
     html: `
       <div class="callout invariant">
         <div class="callout-title">ARCHITECTURAL PRINCIPLE // BYO-STORAGE</div>
-        <p>Git is Aucten&rsquo;s reference backend for code and pull requests. Personal finance on Google Drive, CAD folders on a local NAS, Obsidian vaults, Dropbox, SharePoint, Notion, Confluence, Airtable, and S3 buckets plug into the same Aucten core.</p>
+        <p>Git is Wayslate&rsquo;s reference backend for code and pull requests. Personal finance on Google Drive, CAD folders on a local NAS, Obsidian vaults, Dropbox, SharePoint, Notion, Confluence, Airtable, and S3 buckets plug into the same Wayslate core.</p>
       </div>
 
       <h2>Six connector primitives</h2>
-      <p>Every storage backend is declared with <code>contracts/storage-connector.schema.json</code> (<code>aucten-storage-connector/v1</code>) and maps six deterministic operations:</p>
+      <p>Every storage backend is declared with <code>contracts/storage-connector.schema.json</code> (<code>wayslate-storage-connector/v1</code>) and maps six deterministic operations:</p>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Primitive</th><th>Responsibility</th><th>Guarantee</th></tr></thead>
@@ -600,23 +600,23 @@ aucten skills retire unused-skill</code></pre>
             <tr><td><code>stat_revision(locator)</code></td><td>Return backend revision token (<code>SHA</code>, <code>revisionId</code>, <code>ETag</code>, <code>sha256</code>).</td><td>Freshness gate blocks stale writes.</td></tr>
             <tr><td><code>stage_proposal(proposal)</code></td><td>Write candidate edits or lessons into a staging surface.</td><td>Live files stay untouched until approved.</td></tr>
             <tr><td><code>commit_approved(id, rev)</code></td><td>Apply a human-approved change with expected revision check and readback.</td><td><code>CLAIM_STRENGTH &lt;= EVIDENCE_STRENGTH</code>.</td></tr>
-            <tr><td><code>sync_cache(dir)</code></td><td>Mirror read-only exports into <code>.aucten-state/</code> for local FTS5 search.</td><td>Derived index stays rebuildable.</td></tr>
+            <tr><td><code>sync_cache(dir)</code></td><td>Mirror read-only exports into <code>.wayslate-state/</code> for local FTS5 search.</td><td>Derived index stays rebuildable.</td></tr>
           </tbody>
         </table>
       </div>
 
       <h2>MCP convergence and storage analogues</h2>
-      <p>Many modern AI clients (OpenCode, GitHub Copilot, OpenRouter agents, web/desktop chats, IDE assistants, and local MCP hosts) support the <strong>Model Context Protocol (MCP)</strong> alongside local filesystem tools (exact transport and authentication depend on the client and connector). Aucten uses those existing connectors instead of bundling custom cloud SDKs. Any storage works as long as it maps these six analogues:</p>
+      <p>Many modern AI clients (OpenCode, GitHub Copilot, OpenRouter agents, web/desktop chats, IDE assistants, and local MCP hosts) support the <strong>Model Context Protocol (MCP)</strong> alongside local filesystem tools (exact transport and authentication depend on the client and connector). Wayslate uses those existing connectors instead of bundling custom cloud SDKs. Any storage works as long as it maps these six analogues:</p>
 
       <div class="doc-table-wrap">
         <table>
-          <thead><tr><th>Aucten Surface</th><th>Git (Reference)</th><th>Cloud Drives (Drive / Dropbox / SharePoint)</th><th>Wikis (Notion / Confluence)</th><th>Tables (Airtable)</th></tr></thead>
+          <thead><tr><th>Wayslate Surface</th><th>Git (Reference)</th><th>Cloud Drives (Drive / Dropbox / SharePoint)</th><th>Wikis (Notion / Confluence)</th><th>Tables (Airtable)</th></tr></thead>
           <tbody>
             <tr><td><strong>Entry</strong></td><td><code>AI_BOOTSTRAP.md</code></td><td><code>AI_BOOTSTRAP.md</code> / pinned Doc</td><td>Pinned root page</td><td><code>meta</code> table</td></tr>
             <tr><td><strong>Router</strong></td><td><code>CONTEXT.toml</code></td><td>Folder index / <code>CONTEXT.toml</code></td><td>Root database / page tree</td><td>Registry table</td></tr>
             <tr><td><strong>Freshness</strong></td><td><code>git_commit_sha</code></td><td><code>drive_revision_id</code> / <code>ETag</code></td><td><code>wiki_page_version</code></td><td><code>record_modified_time</code></td></tr>
             <tr><td><strong>Staging</strong></td><td>Branch + PR / <code>proposals/</code></td><td><code>proposals/</code> folder or draft copy</td><td>Draft page (<code>Candidate</code>)</td><td><code>proposals</code> table</td></tr>
-            <tr><td><strong>Human apply</strong></td><td>Merge PR / <code>aucten apply</code></td><td>Accept or move into live file</td><td>Flip <code>Candidate &rarr; Canonical</code></td><td>Approve row to live table</td></tr>
+            <tr><td><strong>Human apply</strong></td><td>Merge PR / <code>wayslate apply</code></td><td>Accept or move into live file</td><td>Flip <code>Candidate &rarr; Canonical</code></td><td>Approve row to live table</td></tr>
           </tbody>
         </table>
       </div>
@@ -644,7 +644,7 @@ aucten skills retire unused-skill</code></pre>
       <div class="code-block">
         <div class="code-head"><span>JSON // storage-connector.json</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>{
-  "schema_version": "aucten-storage-connector/v1",
+  "schema_version": "wayslate-storage-connector/v1",
   "connector_id": "core-git",
   "backend_type": "git",
   "domain": "software",
@@ -668,22 +668,22 @@ aucten skills retire unused-skill</code></pre>
   "storage-gdrive": {
     group: "STORAGE CONNECTORS",
     title: "Google Drive (Finance & Docs)",
-    lead: "Attach Aucten to Google Drive for personal finance, spreadsheets, receipts, and documents without Git.",
+    lead: "Attach Wayslate to Google Drive for personal finance, spreadsheets, receipts, and documents without Git.",
     html: `
       <h2>Personal finance on Google Drive</h2>
-      <p>Monthly budgets, expense sheets, bank CSV exports, tax PDFs, and spending rules usually live in Google Drive so you can edit them from phone or desktop. With the <code>google_drive</code> connector contract, any AI reads those files through Drive MCP under Aucten&rsquo;s rules, citations, and proposal checks.</p>
+      <p>Monthly budgets, expense sheets, bank CSV exports, tax PDFs, and spending rules usually live in Google Drive so you can edit them from phone or desktop. With the <code>google_drive</code> connector contract, any AI reads those files through Drive MCP under Wayslate&rsquo;s rules, citations, and proposal checks.</p>
 
       <h2>Example finance connector manifest</h2>
       <div class="code-block">
         <div class="code-head"><span>JSON // finance-gdrive.connector.json</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>{
-  "schema_version": "aucten-storage-connector/v1",
+  "schema_version": "wayslate-storage-connector/v1",
   "connector_id": "finance-gdrive",
   "backend_type": "google_drive",
   "display_name": "Personal Finance (Google Drive)",
   "domain": "finance",
   "root_locator": "gdrive://folder/personal-finance-root",
-  "local_cache_dir": "~/.aucten/.aucten-state/cache/finance-gdrive",
+  "local_cache_dir": "~/.wayslate/.wayslate-state/cache/finance-gdrive",
   "connector_driver": "mcp:google-drive",
   "provider_bindings": {
     "opencode": "mcp:google-drive",
@@ -703,7 +703,7 @@ aucten skills retire unused-skill</code></pre>
   },
   "auth": {
     "mode": "oauth_external_connector",
-    "credential_ref": "keyring:aucten/finance-gdrive"
+    "credential_ref": "keyring:wayslate/finance-gdrive"
   },
   "mounts": [
     { "surface": "bootstrap",      "path": "AI_BOOTSTRAP.md" },
@@ -715,18 +715,18 @@ aucten skills retire unused-skill</code></pre>
 
       <h2>Safety without Git branches</h2>
       <ul>
-        <li>OAuth tokens stay inside the external Drive MCP runtime or OS keyring (<code>oauth_external_connector</code>). Inline tokens fail schema validation and <code>aucten doctor</code>.</li>
+        <li>OAuth tokens stay inside the external Drive MCP runtime or OS keyring (<code>oauth_external_connector</code>). Inline tokens fail schema validation and <code>wayslate doctor</code>.</li>
         <li>Before citing or staging updates against a sheet or Markdown ledger, the connector verifies Google Drive&rsquo;s current <code>revisionId</code>.</li>
         <li>Agents write suggested budget changes, category rules, or lessons into <code>proposals/</code> (or <code>PROPOSALS.md</code>) instead of mutating live spreadsheets directly.</li>
-        <li>Read-only CSV and Markdown exports can mirror into <code>.aucten-state/cache/</code> so <code>aucten ask</code> answers finance queries offline with file and revision citations.</li>
+        <li>Read-only CSV and Markdown exports can mirror into <code>.wayslate-state/cache/</code> so <code>wayslate ask</code> answers finance queries offline with file and revision citations.</li>
       </ul>
 
       <h2>Runnable synthetic example</h2>
       <p>Inspect <code>examples/personal-gdrive/</code> for a complete non-Git workspace with the 5 starter files, a self-contained <code>Tasks/2026-q4-tax-prep/</code> folder, and a validated <code>storage-connector.json</code>:</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten doctor examples/personal-gdrive
-aucten slice examples/personal-gdrive/CONTEXT.md --outline</code></pre>
+        <pre><code>wayslate doctor examples/personal-gdrive
+wayslate slice examples/personal-gdrive/CONTEXT.md --outline</code></pre>
       </div>
     `
   },
@@ -734,14 +734,14 @@ aucten slice examples/personal-gdrive/CONTEXT.md --outline</code></pre>
   "storage-local": {
     group: "STORAGE CONNECTORS",
     title: "Local Folders, NAS & S3",
-    lead: "Run Aucten over plain local directories, Obsidian vaults, CAD studios, Nextcloud/WebDAV, or versioned S3 buckets.",
+    lead: "Run Wayslate over plain local directories, Obsidian vaults, CAD studios, Nextcloud/WebDAV, or versioned S3 buckets.",
     html: `
       <h2>Local folder or Obsidian vault</h2>
       <p>Single-user writing folders, CAD studio trees, and Obsidian vaults use <code>local_fs</code> or <code>obsidian_vault</code> with <code>auth.mode: "none"</code>, <code>freshness_token_kind: "mtime_and_sha256"</code>, and <code>approval_mode: "human_diff_review"</code>.</p>
       <div class="code-block">
         <div class="code-head"><span>JSON // studio-local.connector.json</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>{
-  "schema_version": "aucten-storage-connector/v1",
+  "schema_version": "wayslate-storage-connector/v1",
   "connector_id": "studio-local",
   "backend_type": "local_fs",
   "domain": "architecture",
@@ -766,25 +766,25 @@ aucten slice examples/personal-gdrive/CONTEXT.md --outline</code></pre>
 
   knowledge: {
     group: "MODULES & ARCHITECTURE",
-    title: "Cited Retrieval (aucten ask)",
+    title: "Cited Retrieval (wayslate ask)",
     lead: "Local SQLite FTS5 / BM25 index that builds visibility-filtered context packs with exact file citations.",
     html: `
       <h2>Disposable derived index (F-038)</h2>
-      <p><code>modules/knowledge/</code> builds a local SQLite FTS5 index (with a stdlib BM25 fallback) under <code>.aucten-state/</code>. Your storage remains the source of truth: delete the database at any time and rebuild it from disk.</p>
+      <p><code>modules/knowledge/</code> builds a local SQLite FTS5 index (with a stdlib BM25 fallback) under <code>.wayslate-state/</code>. Your storage remains the source of truth: delete the database at any time and rebuild it from disk.</p>
 
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten index build
-aucten index status
-aucten ask "How are lessons promoted into user rules?"
-aucten ask --check answer.md</code></pre>
+        <pre><code>wayslate index build
+wayslate index status
+wayslate ask "How are lessons promoted into user rules?"
+wayslate ask --check answer.md</code></pre>
       </div>
 
       <h2>Visibility and staleness checks</h2>
       <ul>
         <li>Private sources are excluded from shared context packs.</li>
         <li>Every returned chunk reports <code>CURRENT</code> or <code>STALE</code> against live file hashes.</li>
-        <li><code>aucten ask --check</code> checks whether a draft answer cites retrieved evidence instead of unverified assumptions.</li>
+        <li><code>wayslate ask --check</code> checks whether a draft answer cites retrieved evidence instead of unverified assumptions.</li>
       </ul>
     `
   },
@@ -845,12 +845,12 @@ GIT / STORAGE ACCESS != RUNTIME AUTHORIZATION</code></pre>
       </div>
 
       <h2>Steward review, diagnostics, and handoffs</h2>
-      <p><code>aucten doctor .</code> automatically detects <code>.git/aucten-team.toml</code> and verifies installed cooperative hooks, contributor branch prefix, and stray extra Git worktrees. <code>aucten review</code> triages nominated learning candidates with signed steward decisions, and <code>aucten handoff-check</code> verifies four-part blocker handoff manifests (<code>F-036</code>) before delegating work to another machine or contributor.</p>
+      <p><code>wayslate doctor .</code> automatically detects <code>.git/wayslate-team.toml</code> and verifies installed cooperative hooks, contributor branch prefix, and stray extra Git worktrees. <code>wayslate review</code> triages nominated learning candidates with signed steward decisions, and <code>wayslate handoff-check</code> verifies four-part blocker handoff manifests (<code>F-036</code>) before delegating work to another machine or contributor.</p>
       <p>Try the runnable multi-task example under <code>examples/team/</code> (<code>tasks/invoice-idempotency/</code> and <code>tasks/webhook-backoff/</code>):</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten route --root examples/team --query "invoice-idempotency"
-aucten doctor examples/team</code></pre>
+        <pre><code>wayslate route --root examples/team --query "invoice-idempotency"
+wayslate doctor examples/team</code></pre>
       </div>
     `
   },
@@ -864,10 +864,10 @@ aucten doctor examples/team</code></pre>
       <p><code>modules/private-state/</code> adds an optional adapter (<code>seat-context.schema.json</code>) with optimistic concurrency reconciliation (<code>F-021</code>) and cross-user ACL isolation (<code>F-022</code>). Shared work never reads another contributor&rsquo;s private state.</p>
 
       <h2>Provenance-preserving privacy projection (#18)</h2>
-      <p>When exporting evidence from private environments to shared repositories, <code>aucten privacy-check</code> preserves commit SHAs and content hashes while aliasing hostnames, paths, and credentials:</p>
+      <p>When exporting evidence from private environments to shared repositories, <code>wayslate privacy-check</code> preserves commit SHAs and content hashes while aliasing hostnames, paths, and credentials:</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>aucten privacy-check --input evidence.json --policy projection-policy.json</code></pre>
+        <pre><code>wayslate privacy-check --input evidence.json --policy projection-policy.json</code></pre>
       </div>
     `
   },
@@ -880,11 +880,11 @@ aucten doctor examples/team</code></pre>
       <h2>How language detection works</h2>
       <ul>
         <li><strong>Global core in English:</strong> Generic framework rules, schemas, skills, CLI help, and inter-agent briefs stay in English so every user worldwide shares one portable core.</li>
-        <li><strong>Automatic detection by default (<code>auto</code>):</strong> Write in Spanish and Aucten detects Spanish and works in Spanish. Write in Chinese (<code>中文</code>) and it detects Chinese and works in Chinese. No manual configuration is required.</li>
+        <li><strong>Automatic detection by default (<code>auto</code>):</strong> Write in Spanish and Wayslate detects Spanish and works in Spanish. Write in Chinese (<code>中文</code>) and it detects Chinese and works in Chinese. No manual configuration is required.</li>
         <li><strong>Optional explicit pin:</strong> If you prefer a fixed language regardless of input, set any BCP 47 tag (such as <code>es</code>, <code>zh-CN</code>, <code>ja</code>, <code>fr</code>, or <code>en</code>) in <code>config/humans.toml</code>.</li>
       </ul>
       <div class="code-block">
-        <div class="code-head"><span>TOML // ~/.aucten/config/humans.toml</span><button class="copy-mini" data-copy>COPY</button></div>
+        <div class="code-head"><span>TOML // ~/.wayslate/config/humans.toml</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>[default]
 language = "auto"
 
@@ -899,17 +899,17 @@ language = "auto"</code></pre>
   "cli-reference": {
     group: "REFERENCE",
     title: "CLI Command Reference",
-    lead: "All 26 stdlib-only subcommands exposed by aucten (tools/bin/aucten).",
+    lead: "All 26 stdlib-only subcommands exposed by wayslate (tools/bin/wayslate).",
     html: `
       <h2>Daily commands</h2>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
           <tbody>
-            <tr><td><code>aucten start [REPO]</code></td><td>Guided one-command setup for a new user and project or folder.</td></tr>
-            <tr><td><code>aucten ask QUERY</code></td><td>Assemble a cited context pack from indexed sources (or <code>--check FILE</code>).</td></tr>
-            <tr><td><code>aucten learn SLUG</code></td><td>Save a verified Markdown lesson from stdin (secret-checked).</td></tr>
-            <tr><td><code>aucten check [REPO]</code></td><td>Unified read-only check: manifest, routing, lint, and semantic doctor.</td></tr>
+            <tr><td><code>wayslate start [REPO]</code></td><td>Guided one-command setup for a new user and project or folder.</td></tr>
+            <tr><td><code>wayslate ask QUERY</code></td><td>Assemble a cited context pack from indexed sources (or <code>--check FILE</code>).</td></tr>
+            <tr><td><code>wayslate learn SLUG</code></td><td>Save a verified Markdown lesson from stdin (secret-checked).</td></tr>
+            <tr><td><code>wayslate check [REPO]</code></td><td>Unified read-only check: manifest, routing, lint, and semantic doctor.</td></tr>
           </tbody>
         </table>
       </div>
@@ -919,15 +919,15 @@ language = "auto"</code></pre>
         <table>
           <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
           <tbody>
-            <tr><td><code>aucten init-home</code></td><td>Create <code>$AUCTEN_HOME</code> layout and seed core rules, user rules, skills, and catalog.</td></tr>
-            <tr><td><code>aucten init REPO</code></td><td>Attach <code>AI_BOOTSTRAP.md</code>, provider adapters, and <code>CONTEXT.toml</code> to a project.</td></tr>
-            <tr><td><code>aucten sync</code></td><td>Symlink active skills into configured AI providers (supports <code>--dry-run</code>).</td></tr>
-            <tr><td><code>aucten apply PATCH</code></td><td>Verify and apply a human-approved proposal patch and refresh provider links.</td></tr>
-            <tr><td><code>aucten skills ...</code></td><td><code>list</code>, <code>usage</code>, <code>activate</code>, and <code>retire</code> active vs. catalog skills.</td></tr>
-            <tr><td><code>aucten lang</code></td><td>Resolve active human&rsquo;s language preference from <code>config/humans.toml</code>.</td></tr>
-            <tr><td><code>aucten goal ...</code></td><td><code>set</code>, <code>check</code>, <code>status</code>, <code>clear</code>, and <code>stop-hook</code> for verified task completion.</td></tr>
-            <tr><td><code>aucten route-log ...</code></td><td><code>log</code> and <code>summary</code> to audit model routing effectiveness over time.</td></tr>
-            <tr><td><code>aucten index ...</code></td><td><code>build</code> and <code>status</code> for the rebuildable local FTS5/BM25 knowledge index.</td></tr>
+            <tr><td><code>wayslate init-home</code></td><td>Create <code>$WAYSLATE_HOME</code> layout and seed core rules, user rules, skills, and catalog.</td></tr>
+            <tr><td><code>wayslate init REPO</code></td><td>Attach <code>AI_BOOTSTRAP.md</code>, provider adapters, and <code>CONTEXT.toml</code> to a project.</td></tr>
+            <tr><td><code>wayslate sync</code></td><td>Symlink active skills into configured AI providers (supports <code>--dry-run</code>).</td></tr>
+            <tr><td><code>wayslate apply PATCH</code></td><td>Verify and apply a human-approved proposal patch and refresh provider links.</td></tr>
+            <tr><td><code>wayslate skills ...</code></td><td><code>list</code>, <code>usage</code>, <code>activate</code>, and <code>retire</code> active vs. catalog skills.</td></tr>
+            <tr><td><code>wayslate lang</code></td><td>Resolve active human&rsquo;s language preference from <code>config/humans.toml</code>.</td></tr>
+            <tr><td><code>wayslate goal ...</code></td><td><code>set</code>, <code>check</code>, <code>status</code>, <code>clear</code>, and <code>stop-hook</code> for verified task completion.</td></tr>
+            <tr><td><code>wayslate route-log ...</code></td><td><code>log</code> and <code>summary</code> to audit model routing effectiveness over time.</td></tr>
+            <tr><td><code>wayslate index ...</code></td><td><code>build</code> and <code>status</code> for the rebuildable local FTS5/BM25 knowledge index.</td></tr>
           </tbody>
         </table>
       </div>
@@ -937,19 +937,19 @@ language = "auto"</code></pre>
         <table>
           <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
           <tbody>
-            <tr><td><code>aucten onboard</code></td><td>Resumable multi-stage onboarding emitting <code>deployment-v2</code> and L0&ndash;L4 blueprints.</td></tr>
-            <tr><td><code>aucten preflight</code></td><td>Topology-aware readiness check (<code>INDIVIDUAL_WORK</code> / <code>GIT_REVIEWED_TEAM</code>).</td></tr>
-            <tr><td><code>aucten route</code></td><td>Deterministic <code>CONTEXT.toml</code> project/task routing (exit 3 on unknown or ambiguous).</td></tr>
-            <tr><td><code>aucten slice</code></td><td>Deterministic Markdown outline and exact literal section/line extraction with fail-closed <code>--max-bytes</code>.</td></tr>
-            <tr><td><code>aucten doctor</code></td><td>Read-only semantic doctor (links, duplicates, storage connectors, team state, <code>--home</code> health, UTF-8/LF).</td></tr>
-            <tr><td><code>aucten discover</code></td><td>Bounded approved-root discovery emitting enrollment candidates only.</td></tr>
-            <tr><td><code>aucten privacy-check</code></td><td>Provenance-preserving privacy projection and redaction check.</td></tr>
-            <tr><td><code>aucten plan</code></td><td>Lowest-sufficient execution plan and worker provenance without mandatory SeatContext.</td></tr>
-            <tr><td><code>aucten handoff-check</code></td><td>Four-part active blocker handoff preflight verification.</td></tr>
-            <tr><td><code>aucten review ...</code></td><td>Steward review triage (<code>list</code>, <code>nominate</code>, <code>decide</code>, <code>history</code>).</td></tr>
-            <tr><td><code>aucten thread ...</code></td><td>Project-bound task thread lifecycle (<code>start</code>, <code>pause</code>, <code>resume</code>, <code>fork</code>, <code>join</code>, <code>block</code>).</td></tr>
-            <tr><td><code>aucten clean</code></td><td>Explicit exact-file ephemeral workspace cleanup (<code>--plan</code> / <code>--apply</code>).</td></tr>
-            <tr><td><code>aucten replay</code></td><td>Behavioral replay harness across all 8 canonical safety invariants.</td></tr>
+            <tr><td><code>wayslate onboard</code></td><td>Resumable multi-stage onboarding emitting <code>deployment-v2</code> and L0&ndash;L4 blueprints.</td></tr>
+            <tr><td><code>wayslate preflight</code></td><td>Topology-aware readiness check (<code>INDIVIDUAL_WORK</code> / <code>GIT_REVIEWED_TEAM</code>).</td></tr>
+            <tr><td><code>wayslate route</code></td><td>Deterministic <code>CONTEXT.toml</code> project/task routing (exit 3 on unknown or ambiguous).</td></tr>
+            <tr><td><code>wayslate slice</code></td><td>Deterministic Markdown outline and exact literal section/line extraction with fail-closed <code>--max-bytes</code>.</td></tr>
+            <tr><td><code>wayslate doctor</code></td><td>Read-only semantic doctor (links, duplicates, storage connectors, team state, <code>--home</code> health, UTF-8/LF).</td></tr>
+            <tr><td><code>wayslate discover</code></td><td>Bounded approved-root discovery emitting enrollment candidates only.</td></tr>
+            <tr><td><code>wayslate privacy-check</code></td><td>Provenance-preserving privacy projection and redaction check.</td></tr>
+            <tr><td><code>wayslate plan</code></td><td>Lowest-sufficient execution plan and worker provenance without mandatory SeatContext.</td></tr>
+            <tr><td><code>wayslate handoff-check</code></td><td>Four-part active blocker handoff preflight verification.</td></tr>
+            <tr><td><code>wayslate review ...</code></td><td>Steward review triage (<code>list</code>, <code>nominate</code>, <code>decide</code>, <code>history</code>).</td></tr>
+            <tr><td><code>wayslate thread ...</code></td><td>Project-bound task thread lifecycle (<code>start</code>, <code>pause</code>, <code>resume</code>, <code>fork</code>, <code>join</code>, <code>block</code>).</td></tr>
+            <tr><td><code>wayslate clean</code></td><td>Explicit exact-file ephemeral workspace cleanup (<code>--plan</code> / <code>--apply</code>).</td></tr>
+            <tr><td><code>wayslate replay</code></td><td>Behavioral replay harness across all 8 canonical safety invariants.</td></tr>
           </tbody>
         </table>
       </div>
@@ -974,7 +974,7 @@ keywords = ["core", "rules", "setup"]</code></pre>
 
       <h2>providers.toml (AI client skill mounts)</h2>
       <div class="code-block">
-        <div class="code-head"><span>TOML // ~/.aucten/config/providers.toml</span><button class="copy-mini" data-copy>COPY</button></div>
+        <div class="code-head"><span>TOML // ~/.wayslate/config/providers.toml</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code># Built-in defaults (override or disable any entry)
 [providers.claude]
 skills_dir = "~/.claude/skills"
@@ -1025,7 +1025,7 @@ skills_dir = "~/.config/opencode/skills"</code></pre>
     html: `
       <h2>Name, etymology, and motto</h2>
       <ul>
-        <li><strong>Name:</strong> <strong>AUCTEN</strong> (pronounced <em>AWK-ten</em>), from Latin <em>auctus / augere</em> (&ldquo;to make grow&rdquo;).</li>
+        <li><strong>Name:</strong> <strong>WAYSLATE</strong> (pronounced <em>AWK-ten</em>), from Latin <em>auctus / augere</em> (&ldquo;to make grow&rdquo;).</li>
         <li><strong>Motto:</strong> <code>TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</code> (<em>Your knowledge &middot; Your laws &middot; With any mind</em>).</li>
         <li><strong>Color rule:</strong> Core marks stay pure monochrome (<code>#FFFFFF</code> on <code>#000000</code>, or <code>#000000</code> on <code>#FFFFFF</code>) with no gradients, drop shadows, or accent fills inside the artwork.</li>
       </ul>
@@ -1033,19 +1033,19 @@ skills_dir = "~/.config/opencode/skills"</code></pre>
       <h2>Two-mark system</h2>
       <div class="brand-grid">
         <div class="brand-box on-dark">
-          <img src="assets/brand/aucten-wordmark-white-transparent.png" alt="Aucten Primary Wordmark (dark)">
+          <img src="assets/brand/wayslate-wordmark-white-transparent.png" alt="Wayslate Primary Wordmark (dark)">
           <span>PRIMARY WORDMARK // DARK</span>
         </div>
         <div class="brand-box on-light">
-          <img src="assets/brand/aucten-wordmark-black-transparent.png" alt="Aucten Primary Wordmark (light)">
+          <img src="assets/brand/wayslate-wordmark-black-transparent.png" alt="Wayslate Primary Wordmark (light)">
           <span>PRIMARY WORDMARK // LIGHT</span>
         </div>
         <div class="brand-box on-dark">
-          <img src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten Institutional Emblem (dark)">
+          <img src="assets/brand/wayslate-emblem-white-transparent.png" alt="Wayslate Institutional Emblem (dark)">
           <span>INSTITUTIONAL EMBLEM // DARK</span>
         </div>
         <div class="brand-box on-light">
-          <img src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten Institutional Emblem (light)">
+          <img src="assets/brand/wayslate-emblem-black-transparent.png" alt="Wayslate Institutional Emblem (light)">
           <span>INSTITUTIONAL EMBLEM // LIGHT</span>
         </div>
       </div>

@@ -4,8 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from aucten.common import home, human, locked
-from aucten.contracts import validate
+from wayslate.common import home, human, locked
+from wayslate.contracts import validate
 
 
 def exact(base, relative):
@@ -78,8 +78,8 @@ def cleanup(root, owner, manifest, apply=False):
 
 def clean(apply):
     root = home()
-    path = exact(root, ".aucten-state/ephemeral.json")
+    path = exact(root, ".wayslate-state/ephemeral.json")
     if not apply:
         return cleanup(root, human(), json.loads(path.read_bytes()))
-    with locked(root / ".aucten-state/cleanup.lock"):
+    with locked(root / ".wayslate-state/cleanup.lock"):
         return cleanup(root, human(), json.loads(path.read_bytes()), apply=True)

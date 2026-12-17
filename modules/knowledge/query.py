@@ -29,10 +29,10 @@ def projection(db, sources, requester):
     if not db.in_transaction:
         db.execute("BEGIN")
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='settings'").fetchone():
-        raise ValueError("build the knowledge index with aucten index build")
+        raise ValueError("build the knowledge index with wayslate index build")
     settings = db.execute("SELECT signature,backend FROM settings").fetchone()
     if not settings or settings[0] != signature(sources):
-        raise ValueError("source configuration changed; run aucten index update")
+        raise ValueError("source configuration changed; run wayslate index update")
     allowed = {r.name for r in sources if r.visibility == "shared" or r.owner == requester}
     locations = {r.name: r.path for r in sources}
     by_depth = sorted(sources, key=lambda root: len(root.path.parts), reverse=True)

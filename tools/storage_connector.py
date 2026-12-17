@@ -1,4 +1,4 @@
-"""Stdlib validator for Aucten BYO-Storage connector manifests (aucten-storage-connector/v1)."""
+"""Stdlib validator for Wayslate BYO-Storage connector manifests (wayslate-storage-connector/v1)."""
 from __future__ import annotations
 
 import json
@@ -20,14 +20,14 @@ FORBIDDEN_SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 
 def _schema_path() -> Path:
-    env_kit = os.environ.get("AUCTEN_KIT")
+    env_kit = os.environ.get("WAYSLATE_KIT")
     candidates = []
     if env_kit:
         candidates.append(Path(env_kit).expanduser().resolve())
     here = Path(__file__).resolve()
     candidates.extend([
         here.parents[1],
-        Path(sys.prefix) / "share" / "aucten",
+        Path(sys.prefix) / "share" / "wayslate",
     ])
     for root in candidates:
         candidate = root / "contracts" / "storage-connector.schema.json"

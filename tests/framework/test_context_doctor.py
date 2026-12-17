@@ -10,7 +10,7 @@ import unittest
 from contextlib import closing, redirect_stdout
 from pathlib import Path
 
-from tools.aucten import doctor
+from tools.wayslate import doctor
 from tools.context_doctor import diagnose, diagnose_home
 
 
@@ -64,7 +64,7 @@ supersedes = "old"
 
     def test_index_digest_and_no_sidecars(self):
         self.put("library.md", "original")
-        index = self.put(".aucten-state/index.sqlite", "")
+        index = self.put(".wayslate-state/index.sqlite", "")
         with closing(sqlite3.connect(index)) as db, db:
             db.execute("CREATE TABLE chunks(repo, path, digest)")
             db.execute("INSERT INTO chunks VALUES('home','library.md',?)",
@@ -72,7 +72,7 @@ supersedes = "old"
         self.assertEqual(self.ids(), set())
         self.put("library.md", "changed")
         self.assertEqual(self.ids(), {"STALE_INDEX"})
-        self.put(".aucten-state/index.sqlite", "invalid")
+        self.put(".wayslate-state/index.sqlite", "invalid")
         self.assertEqual(self.ids(), {"INDEX_UNVERIFIED"})
 
     def test_real_index_detects_new_source(self):
@@ -112,7 +112,7 @@ supersedes = "old"
 
     def test_storage_connector_validation_and_secret_detection(self):
         valid_manifest = {
-            "schema_version": "aucten-storage-connector/v1",
+            "schema_version": "wayslate-storage-connector/v1",
             "connector_id": "personal-drive",
             "backend_type": "google_drive",
             "root_locator": "gdrive://folder/abc123",
@@ -126,7 +126,7 @@ supersedes = "old"
             },
             "auth": {
                 "mode": "oauth_external_connector",
-                "credential_ref": "keyring:aucten/personal-drive",
+                "credential_ref": "keyring:wayslate/personal-drive",
             },
         }
         self.put("storage-connector.json", json.dumps(valid_manifest))
@@ -149,7 +149,7 @@ supersedes = "old"
             missing = base / "nonexistent-home"
             self.assertEqual({f["id"] for f in diagnose_home(missing)}, {"HOME_MISSING"})
 
-            home_dir = base / "aucten-home"
+            home_dir = base / "wayslate-home"
             home_dir.mkdir()
             ids = {f["id"] for f in diagnose_home(home_dir)}
             self.assertTrue({"HOME_CORE_RULES_MISSING", "HOME_USER_RULES_MISSING",
@@ -204,7 +204,7 @@ supersedes = "old"
         run_git("add", "README.md")
         run_git("commit", "-m", "initial")
 
-        team_toml = self.root / ".git" / "aucten-team.toml"
+        team_toml = self.root / ".git" / "wayslate-team.toml"
         team_toml.write_text(
             'branch_prefix = "user/"\ntarget_branch = "main"\nremote = "origin"\n',
             encoding="utf-8",
@@ -218,7 +218,7 @@ supersedes = "old"
         hooks_dir.mkdir(exist_ok=True)
         for hook in ("pre-commit", "pre-push", "post-checkout"):
             hf = hooks_dir / hook
-            hf.write_text("#!/bin/sh\n# Aucten team guard\nexit 0\n", encoding="utf-8")
+            hf.write_text("#!/bin/sh\n# Wayslate team guard\nexit 0\n", encoding="utf-8")
             os.chmod(hf, 0o700)
         self.assertEqual(self.ids(), set())
 

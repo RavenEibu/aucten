@@ -11,18 +11,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from aucten import clean
+from wayslate import clean
 
 
 class EphemeralWorkspace(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(patch.dict(os.environ, AUCTEN_HOME=str(root), AUCTEN_HUMAN="owner"))
+        self.enterContext(patch.dict(os.environ, WAYSLATE_HOME=str(root), WAYSLATE_HUMAN="owner"))
         self.source = root / "ephemeral/owner/item"
         self.destination = root / "promoted/owner/item"
         self.source.parent.mkdir(parents=True)
         self.source.write_bytes(b"data")
-        self.path = root / ".aucten-state/ephemeral.json"
+        self.path = root / ".wayslate-state/ephemeral.json"
         self.path.parent.mkdir()
         self.entry = dict(path="item", sha256=hashlib.sha256(b"data").hexdigest(), disposition="DELETE_NOW")
         self.manifest = dict(version=1, owner="owner", entries=[self.entry])

@@ -10,13 +10,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from aucten import thread
+from wayslate import thread
 
 
 class Threads(unittest.TestCase):
     def setUp(self):
         root = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, AUCTEN_HOME=root))
+        self.enterContext(patch.dict(os.environ, WAYSLATE_HOME=root))
         self.parser = argparse.ArgumentParser()
         thread.register(self.parser.add_subparsers())
         self.key = self.invoke("start", "--title", "initial")["thread_id"]

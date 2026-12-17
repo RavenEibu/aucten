@@ -10,13 +10,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from aucten import learn, review
+from wayslate import learn, review
 
 
 class StewardReview(unittest.TestCase):
     def setUp(self):
         root = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, AUCTEN_HOME=root, AUCTEN_HUMAN="owner"))
+        self.enterContext(patch.dict(os.environ, WAYSLATE_HOME=root, WAYSLATE_HUMAN="owner"))
         self.learning = Path(root) / "learning"
         self.parser = argparse.ArgumentParser()
         commands = self.parser.add_subparsers()

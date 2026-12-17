@@ -48,10 +48,10 @@ def operate(args):
     root = args.root.resolve()
     require_single_checkout(root)
     directory = git_dir(root)
-    state = directory / "aucten-team-goal.json"
+    state = directory / "wayslate-team-goal.json"
     if args.command == "status" and not state.exists():
         return {"decision": "NO_GOAL"}
-    with state_lock(directory / "aucten-team-goal.lock"):
+    with state_lock(directory / "wayslate-team-goal.lock"):
         if state.is_symlink() or (state.exists() and not state.is_file()):
             raise Blocked("The goal state path is invalid.")
         if args.command == "clear":

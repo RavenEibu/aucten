@@ -1,4 +1,4 @@
-name: Deploy Aucten Documentation to GitHub Pages
+name: Deploy Wayslate Documentation to GitHub Pages
 
 on:
   push:

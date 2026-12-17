@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 KIT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(KIT / "tools"))
-from aucten import index
+from wayslate import index
 from modules.knowledge import query, store
 
 
@@ -25,7 +25,7 @@ class Knowledge(unittest.TestCase):
         self.private = base / "vault"
         self.public.mkdir()
         self.private.mkdir()
-        self.env = {**os.environ, "AUCTEN_HOME": str(self.home), "GIT_CONFIG_GLOBAL": os.devnull,
+        self.env = {**os.environ, "WAYSLATE_HOME": str(self.home), "GIT_CONFIG_GLOBAL": os.devnull,
                     "GIT_CONFIG_NOSYSTEM": "1", "PYTHONPATH": str(KIT / "tools")}
         self.cli("init-home", "--no-seed")
         (self.home / "config/knowledge.toml").write_text(
@@ -44,7 +44,7 @@ class Knowledge(unittest.TestCase):
         self.cli("index", "build")
 
     def cli(self, *args, code=0):
-        result = subprocess.run([sys.executable, "-m", "aucten", *args], cwd=self.home.parent,
+        result = subprocess.run([sys.executable, "-m", "wayslate", *args], cwd=self.home.parent,
                                 env=self.env, capture_output=True, text=True)
         self.assertEqual(code, result.returncode, result.stderr + result.stdout)
         return result.stdout
@@ -67,7 +67,7 @@ class Knowledge(unittest.TestCase):
         self.assertEqual((change["updated_files"], change["removed_files"]), (1, 1))
         after = self.ask("heading")
         self.assertIn("@worktree-", after["chunks"][0]["citation"])
-        (self.home / ".aucten-state/index.sqlite").unlink()
+        (self.home / ".wayslate-state/index.sqlite").unlink()
         self.cli("index", "build")
         self.assertEqual(self.ask("heading"), after)
 
@@ -105,7 +105,7 @@ class Knowledge(unittest.TestCase):
         cfg.write_text(cfg.read_text().replace('owner=' + json.dumps(index.login()), 'owner="other-seat"'))
         self.cli("ask", "restricted", code=1)
         self.cli("index", "update")
-        self.env["AUCTEN_HUMAN"] = "other-seat"
+        self.env["WAYSLATE_HUMAN"] = "other-seat"
         self.assertEqual(self.ask("restricted")["chunks"], [])
 
     def test_without_fts(self):
@@ -138,8 +138,8 @@ class Knowledge(unittest.TestCase):
         self.env["CODEX_HOME"] = str(self.home.parent / "account/codex")
         self.cli("apply", patch_file)
         self.assertEqual(self.ask("applying")["chunks"][0]["path"], "library.md")
-        (self.home / ".aucten-state/index.sqlite").unlink()
-        result = subprocess.run([sys.executable, "-m", "aucten", "learn", "fixture"],
+        (self.home / ".wayslate-state/index.sqlite").unlink()
+        result = subprocess.run([sys.executable, "-m", "wayslate", "learn", "fixture"],
                                 env=self.env, text=True, input="Candidate only.", capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.ask("candidate")["chunks"], [])

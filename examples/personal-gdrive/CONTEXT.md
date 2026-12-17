@@ -18,9 +18,9 @@ Maintain a clear monthly household budget, track emergency-fund progress, and fi
 
 ## CONSTRAINTS
 
-- No Git or CLI required; all files live in Google Drive under `Aucten/Household-Budget/`.
+- No Git or CLI required; all files live in Google Drive under `Wayslate/Household-Budget/`.
 - Raw receipts and CSV exports stay read-only.
-- Sensitive identifiers (tax IDs, bank routing numbers, credentials) stay outside Aucten text files.
+- Sensitive identifiers (tax IDs, bank routing numbers, credentials) stay outside Wayslate text files.
 
 ## NEXT
 

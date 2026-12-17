@@ -66,7 +66,7 @@ def signature(sources):
 
 @contextmanager
 def database(home):
-    directory = home / ".aucten-state"
+    directory = home / ".wayslate-state"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         with (directory / ".gitignore").open("x") as ignore:

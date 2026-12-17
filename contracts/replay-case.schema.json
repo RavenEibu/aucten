@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/replay-case.schema.json",
+  "$id": "https://wayslate.invalid/contracts/replay-case.schema.json",
   "title": "ReplayCase",
   "description": "Sanitized canonical behavioral regression case evaluating structural invariants, authority separation, gates, and durable deltas rather than prose wording.",
   "type": "object",

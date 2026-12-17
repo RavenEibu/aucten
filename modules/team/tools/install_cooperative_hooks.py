@@ -73,7 +73,7 @@ def install(root, config_path, *, dry_run):
     digest = hashlib.sha256()
     for name, data in scripts.items():
         digest.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
-    snapshot = hooks / ("aucten-team-" + digest.hexdigest())
+    snapshot = hooks / ("wayslate-team-" + digest.hexdigest())
     if snapshot.is_symlink() or (snapshot.exists() and not snapshot.is_dir()):
         raise Blocked("The committed tool snapshot directory is unsafe.")
     wrappers = {}
@@ -83,13 +83,13 @@ def install(root, config_path, *, dry_run):
             argv.extend(("--config", str(config_path.resolve())))
         argv.extend(arguments)
         suffix = ' "$@"' if hook == "pre-push" else ""
-        wrappers[hook] = ("#!/bin/sh\n# Aucten team guard\nexec " + shlex.join(argv) + suffix + "\n").encode()
+        wrappers[hook] = ("#!/bin/sh\n# Wayslate team guard\nexec " + shlex.join(argv) + suffix + "\n").encode()
     for name, data in wrappers.items():
         verify_file(hooks / name, data, executable=True)
     for name, data in scripts.items():
         verify_file(snapshot / name, data)
     if not dry_run:
-        with state_lock(gitmeta / "aucten-team-install.lock"):
+        with state_lock(gitmeta / "wayslate-team-install.lock"):
             snapshot.mkdir(mode=0o700, parents=True, exist_ok=True)
             for name, data in scripts.items():
                 publish(snapshot / name, data, 0o600)

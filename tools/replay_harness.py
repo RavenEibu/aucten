@@ -2,7 +2,7 @@
 """Replay & Regression Harness (F-029).
 
 Evaluates behavioral invariants (not prose wording) across sanitized canonical
-replay fixture cases against Aucten's deterministic gates and adapters.
+replay fixture cases against Wayslate's deterministic gates and adapters.
 """
 from __future__ import annotations
 
@@ -17,13 +17,13 @@ from typing import Any
 
 
 def _resolve_root() -> Path:
-    env_kit = os.environ.get("AUCTEN_KIT")
+    env_kit = os.environ.get("WAYSLATE_KIT")
     if env_kit:
         return Path(env_kit).expanduser().resolve()
     checkout = Path(__file__).resolve().parent.parent
     if (checkout / "tests" / "replay_fixtures").is_dir():
         return checkout
-    installed = Path(sys.prefix) / "share" / "aucten"
+    installed = Path(sys.prefix) / "share" / "wayslate"
     if (installed / "tests" / "replay_fixtures").is_dir():
         return installed
     return checkout
@@ -106,7 +106,7 @@ def validate_replay_case(case: Any) -> list[str]:
 
 def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
     if evaluator == "authority_workspace":
-        mod = _load_module("aucten_authority_workspace", "tools/authority_workspace.py")
+        mod = _load_module("wayslate_authority_workspace", "tools/authority_workspace.py")
         mode = payload.get("mode", "plan")
         if mode == "plan":
             try:
@@ -118,7 +118,7 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": res.get("status") == "SELECTED", "state_mutated": False, **res}
 
     if evaluator == "work_context_freshness":
-        mod = _load_module("aucten_work_context_freshness", "tools/work_context_freshness.py")
+        mod = _load_module("wayslate_work_context_freshness", "tools/work_context_freshness.py")
         res = mod.evaluate(
             payload["work_context"],
             payload["action"],
@@ -128,7 +128,7 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": res.get("allow") is True, "state_mutated": False, **res}
 
     if evaluator == "evidence_claim_gate":
-        mod = _load_module("aucten_evidence_claim_gate", "tools/evidence_claim_gate.py")
+        mod = _load_module("wayslate_evidence_claim_gate", "tools/evidence_claim_gate.py")
         res = mod.evaluate(
             payload["desired_claim"],
             payload["evidence"],
@@ -137,12 +137,12 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"ok": res.get("status") == "PASS", "state_mutated": False, **res}
 
     if evaluator == "output_profile":
-        mod = _load_module("aucten_output_profile", "tools/output_profile.py")
+        mod = _load_module("wayslate_output_profile", "tools/output_profile.py")
         res = mod.verify_compaction(payload["source"], payload["compacted"], payload["intent"])
         return {"state_mutated": False, **res}
 
     if evaluator == "handoff_preflight":
-        mod = _load_module("aucten_handoff_preflight", "tools/handoff_preflight.py")
+        mod = _load_module("wayslate_handoff_preflight", "tools/handoff_preflight.py")
         disk_entries = {
             k: v.encode("utf-8") if isinstance(v, str) else bytes(v)
             for k, v in payload.get("disk_entries", {}).items()
@@ -155,7 +155,7 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"state_mutated": False, **res}
 
     if evaluator == "execution_plan":
-        mod = _load_module("aucten_execution_plan", "tools/execution_plan.py")
+        mod = _load_module("wayslate_execution_plan", "tools/execution_plan.py")
         res = mod.plan_execution(
             policy=payload["policy"],
             env_capabilities=payload["env_capabilities"],
@@ -165,7 +165,7 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return {"state_mutated": False, **res}
 
     if evaluator == "optimistic_reconcile":
-        mod = _load_module("aucten_private_reconcile", "modules/private-state/reconcile.py")
+        mod = _load_module("wayslate_private_reconcile", "modules/private-state/reconcile.py")
         rec = mod.OptimisticReconciler(
             initial_data=payload.get("initial_data", {}),
             version=payload.get("initial_version", 0),
@@ -186,7 +186,7 @@ def _run_evaluator(evaluator: str, payload: dict[str, Any]) -> dict[str, Any]:
         return last_res
 
     if evaluator == "acl_gateway":
-        mod = _load_module("aucten_private_acl", "modules/private-state/acl_gateway.py")
+        mod = _load_module("wayslate_private_acl", "modules/private-state/acl_gateway.py")
         gw = mod.ReferenceACLGateway()
         for b in payload.get("bindings", []):
             gw.bind_principal(
@@ -306,7 +306,7 @@ def run_replay_suite(fixtures_dir: Path) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run Aucten behavioral replay regression suite.")
+    parser = argparse.ArgumentParser(description="Run Wayslate behavioral replay regression suite.")
     parser.add_argument(
         "fixtures_dir",
         nargs="?",

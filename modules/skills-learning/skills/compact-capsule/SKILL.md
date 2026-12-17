@@ -20,7 +20,7 @@ Core invariants: `NO_SEMANTIC_LOSS_FOR_BYTE_SAVINGS`; `ONE_FACT_ONE_CANONICAL_OW
 4. **Split oversized files by headings**: if a section exceeds budget, split along exact headings/line ranges into typed on-demand files (`plan` ordered by step number, never by status; `decisions` ordered by status then stable ID). Keep IDs stable and never auto-delete near-duplicates across different sources, dates, or environments.
 5. **Run the 10-question re-entry challenge (`L10`)**: from the compacted capsule and its immutable referenced revisions alone (no chat history), verify an independent reader can answer:
    1. Objective and phase now? 2. What is closed / do-not-repeat? 3. Confirmed facts + evidence layer? 4. Unknowns, refuted, or probable items? 5. Active decisions/requirements? 6. Superseded state? 7. Current vs historical revisions/identities? 8. Current blocker (or none)? 9. Permissions/forbidden actions? 10. Exact next action + stop gate (or closed)?
-6. **Report honestly** (`aucten lang`): mark inapplicable questions `NOT_APPLICABLE`. Until a genuinely independent reader passes all applicable questions, label the result `STRUCTURALLY_VERIFIED / SEMANTIC_REENTRY_PENDING`.
+6. **Report honestly** (`wayslate lang`): mark inapplicable questions `NOT_APPLICABLE`. Until a genuinely independent reader passes all applicable questions, label the result `STRUCTURALLY_VERIFIED / SEMANTIC_REENTRY_PENDING`.
 
 ## Known traps
 

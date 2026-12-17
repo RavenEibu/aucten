@@ -95,7 +95,7 @@ class Config:
 
 
 def load_config(root, path=None):
-    path = path or git_dir(root) / "aucten-team.toml"
+    path = path or git_dir(root) / "wayslate-team.toml"
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     list_keys = ("reviewers", "protected_paths", "governance_paths", "writable_paths")
     for key, value in data.items():

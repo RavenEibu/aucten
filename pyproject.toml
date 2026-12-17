@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aucten"
+name = "wayslate"
 version = "0.11.0"
 description = "Your knowledge, rules, and learning system for any AI, any storage, and anyone."
 readme = "README.md"
@@ -29,21 +29,21 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://raveneibu.github.io/aucten/"
-Documentation = "https://raveneibu.github.io/aucten/docs.html"
-Repository = "https://github.com/RavenEibu/aucten"
-Issues = "https://github.com/RavenEibu/aucten/issues"
+Homepage = "https://raveneibu.github.io/wayslate/"
+Documentation = "https://raveneibu.github.io/wayslate/docs.html"
+Repository = "https://github.com/RavenEibu/wayslate"
+Issues = "https://github.com/RavenEibu/wayslate/issues"
 Funding = "https://ko-fi.com/raveneibu"
 
 [project.optional-dependencies]
 dev = ["jsonschema>=4.20"]
 
 [project.scripts]
-aucten = "aucten.__main__:main"
+wayslate = "wayslate.__main__:main"
 
 [tool.setuptools]
 package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge"}
-packages = ["aucten", "init", "dev", "modules.knowledge"]
+packages = ["wayslate", "init", "dev", "modules.knowledge"]
 py-modules = [
   "authority_workspace",
   "bounded_discovery",

@@ -1,6 +1,6 @@
 # Ask a repository question
 
-Run `aucten init-home` and edit `$AUCTEN_HOME/config/knowledge.toml`. Give each repository a stable name for citations. Paths are relative to the home or absolute. Each directory has one configured name. Nested roots own their subtrees and apply their own visibility policy.
+Run `wayslate init-home` and edit `$WAYSLATE_HOME/config/knowledge.toml`. Give each repository a stable name for citations. Paths are relative to the home or absolute. Each directory has one configured name. Nested roots own their subtrees and apply their own visibility policy.
 
 ```toml
 [roots.manual]
@@ -15,23 +15,23 @@ visibility = "private"
 owner = "seat-a"
 ```
 
-Set the owner to the requester's OS login. Aucten takes the identity from the OS account running the CLI. Session display names and model inputs cannot grant access. The built-in private root indexes `skills/`, `learning/applied/` and `library.md` under the home. Its owner defaults to the home directory owner on POSIX and the current login on Windows. Set the top-level `home_owner` to override it. Use an access-controlled home per seat. Anyone who can directly read the SQLite file can read its contents.
+Set the owner to the requester's OS login. Wayslate takes the identity from the OS account running the CLI. Session display names and model inputs cannot grant access. The built-in private root indexes `skills/`, `learning/applied/` and `library.md` under the home. Its owner defaults to the home directory owner on POSIX and the current login on Windows. Set the top-level `home_owner` to override it. Use an access-controlled home per seat. Anyone who can directly read the SQLite file can read its contents.
 
 ```sh
-aucten index build
-aucten index stats
-aucten ask "How are references checked?" --budget 4096
-aucten ask "How are references checked?" --shared --json > pack.json
-aucten ask --shared --check answer.txt
-aucten ask --feedback miss "Where are the reference rules?"
-aucten index update
+wayslate index build
+wayslate index stats
+wayslate ask "How are references checked?" --budget 4096
+wayslate ask "How are references checked?" --shared --json > pack.json
+wayslate ask --shared --check answer.txt
+wayslate ask --feedback miss "Where are the reference rules?"
+wayslate index update
 ```
 
 Pass the pack to your model of choice. Text and JSON work offline. Use `--shared` for an export, even when you own private roots. The shared pack omits private sources and chunks with explicit references into inaccessible roots. Unqualified paths and aliases resolve inside their own repository. Authors control what they publish in shared source prose.
 
 ## Source selection and updates
 
-The gitignored `.aucten-state/index.sqlite` holds derived chunks, lexical postings and directed edges. Delete it and run `index build` to reconstruct it. Build and update commit atomically. Update checks file modification time and the Git tree, removes deleted paths and refreshes links when targets change. Apply refreshes paths in its commit. Learn refreshes the captured path, which stays outside retrieval while it is in the inbox. Either hook initializes a missing index. Indexing failures produce a warning and preserve the original action.
+The gitignored `.wayslate-state/index.sqlite` holds derived chunks, lexical postings and directed edges. Delete it and run `index build` to reconstruct it. Build and update commit atomically. Update checks file modification time and the Git tree, removes deleted paths and refreshes links when targets change. Apply refreshes paths in its commit. Learn refreshes the captured path, which stays outside retrieval while it is in the inbox. Either hook initializes a missing index. Indexing failures produce a warning and preserve the original action.
 
 Globs match case-sensitive root-relative paths, with `*` spanning directories. The default includes Markdown files. Hidden paths, symlinks, binary files and files over 2,000,000 bytes are skipped. Headings and blank lines delimit chunks. Long paragraphs split at line boundaries. Each chunk carries an inclusive one-based range, file mtime, base Git commit if available, visibility and a path-derived evidence class. Applied patches are generated material. Archived material is history.
 

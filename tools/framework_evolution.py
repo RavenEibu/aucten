@@ -27,7 +27,7 @@ class EvolutionError(RuntimeError):
 def validate_manifest(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise EvolutionError("evolution manifest root must be an object")
-    if value.get("channel_id") not in {"aucten-framework-evolution", "ai-context-framework-evolution"}:
+    if value.get("channel_id") not in {"wayslate-framework-evolution", "ai-context-framework-evolution"}:
         raise EvolutionError("unexpected evolution channel_id")
     generation = value.get("generation")
     if not isinstance(generation, int) or generation < 1:
@@ -92,7 +92,7 @@ def observe_live(
     if timeout < 1:
         raise EvolutionError("timeout must be >= 1")
 
-    with tempfile.TemporaryDirectory(prefix="aucten-evolution-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="wayslate-evolution-") as tmp:
         bare = Path(tmp) / "observer.git"
         bare.mkdir()
         _git(["init", "--bare", "--quiet", "."], cwd=bare, timeout=timeout)

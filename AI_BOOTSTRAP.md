@@ -1,6 +1,6 @@
-# AI bootstrap: working on Aucten itself
+# AI bootstrap: working on Wayslate itself
 
-Read this first when you work **on** this repository (not when you use Aucten in another repo).
+Read this first when you work **on** this repository (not when you use Wayslate in another repo).
 
 1. **Language:** everything here is English (code, docs, schemas, commit messages). Talk to the human in their own language.
 2. **Source of truth:** until extraction finishes, framework content lives in `RavenEibu/ai-context`. Move it here only through `MANIFEST.toml`: set the surface's `disposition`, copy it, and record the source commit. Never edit a copy here and forget the source.

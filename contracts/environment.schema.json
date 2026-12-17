@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aucten.invalid/contracts/environment.schema.json",
+  "$id": "https://wayslate.invalid/contracts/environment.schema.json",
   "title": "ExecutionEnvironment",
   "description": "Declaration of a user or deployment execution environment, its availability, and its capability references.",
   "type": "object",

@@ -12,7 +12,7 @@ assert SPEC and SPEC.loader
 hp = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(hp)
 
-from tools.aucten import handoff as aucten_handoff  # noqa: E402
+from tools.wayslate import handoff as wayslate_handoff  # noqa: E402
 
 
 def _make_valid_manifest(payload_bytes: bytes = b"print('ok')\n") -> dict:
@@ -143,10 +143,10 @@ class HandoffPreflightTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertTrue(any("QUERY_SHAPE_NOT_HANDOFFABLE" in e for e in res["errors"]), res["errors"])
 
-    def test_aucten_handoff_check_cli_register(self):
-        parser = argparse.ArgumentParser(prog="aucten")
+    def test_wayslate_handoff_check_cli_register(self):
+        parser = argparse.ArgumentParser(prog="wayslate")
         commands = parser.add_subparsers(required=True)
-        aucten_handoff.register(commands)
+        wayslate_handoff.register(commands)
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             payload = b"print('ok')\n"

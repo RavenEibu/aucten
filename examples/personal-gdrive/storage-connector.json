@@ -1,11 +1,11 @@
 {
-  "schema_version": "aucten-storage-connector/v1",
+  "schema_version": "wayslate-storage-connector/v1",
   "connector_id": "personal-gdrive",
   "backend_type": "google_drive",
   "display_name": "Household Budget (Google Drive)",
   "domain": "finance",
   "root_locator": "gdrive://folder/household-budget-root",
-  "local_cache_dir": "~/.aucten/.aucten-state/cache/personal-gdrive",
+  "local_cache_dir": "~/.wayslate/.wayslate-state/cache/personal-gdrive",
   "connector_driver": "mcp:google-drive",
   "provider_bindings": {
     "claude": "mcp:google-drive",
@@ -26,7 +26,7 @@
   },
   "auth": {
     "mode": "oauth_external_connector",
-    "credential_ref": "keyring:aucten/personal-gdrive"
+    "credential_ref": "keyring:wayslate/personal-gdrive"
   },
   "mounts": [
     { "surface": "bootstrap", "path": "AI_BOOTSTRAP.md" },

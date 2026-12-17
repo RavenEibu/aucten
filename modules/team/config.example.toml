@@ -1,4 +1,4 @@
-# Copy into the local Git directory as aucten-team.toml and replace sample values.
+# Copy into the local Git directory as wayslate-team.toml and replace sample values.
 branch_prefix = "user/"
 target_branch = "main"
 remote = "origin"
@@ -9,7 +9,7 @@ push_url = "https://forge.example/team/project.git"
 provider = "github"
 api_url = "https://api.forge.example"
 repository = "team/project"
-token_env = "AUCTEN_TEAM_TOKEN"
+token_env = "WAYSLATE_TEAM_TOKEN"
 reviewers = ["reviewer"]
 
 # Literal repository-relative file or directory prefixes.

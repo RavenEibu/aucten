@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools import replay_harness as rh
-from tools.aucten import replay as aucten_replay
+from tools.wayslate import replay as wayslate_replay
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES_DIR = ROOT / "tests" / "replay_fixtures"
@@ -30,10 +30,10 @@ class ReplayHarnessTests(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertTrue(any("MISSING_CASE_FIELD" in e for e in res["errors"]), res["errors"])
 
-    def test_aucten_replay_cli_register(self):
-        parser = argparse.ArgumentParser(prog="aucten")
+    def test_wayslate_replay_cli_register(self):
+        parser = argparse.ArgumentParser(prog="wayslate")
         commands = parser.add_subparsers(required=True)
-        aucten_replay.register(commands)
+        wayslate_replay.register(commands)
         args = parser.parse_args(["replay", str(FIXTURES_DIR), "--json"])
         self.assertEqual(0, args.run(args))
 

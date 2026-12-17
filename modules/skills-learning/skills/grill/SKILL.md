@@ -15,7 +15,7 @@ Interview the user until you reach a shared understanding. Map it as a **design 
 - A question whose answer depends on another question still open belongs to a later round.
 - Each round of answers reshapes the tree: recompute the frontier and ask the next round.
 
-Format (in the user's language, `aucten lang`):
+Format (in the user's language, `wayslate lang`):
 
 ```
 Q1 — <title>: <question, with options if there are any>

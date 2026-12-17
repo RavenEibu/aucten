@@ -1,6 +1,6 @@
 # contracts
 
-JSON Schema (Draft 2020-12) contracts defining the machine-checked structures of Aucten.
+JSON Schema (Draft 2020-12) contracts defining the machine-checked structures of Wayslate.
 
 ## Schemas
 
