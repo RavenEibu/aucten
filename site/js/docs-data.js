@@ -26,23 +26,23 @@ window.AUCTEN_HERO_DEMOS = {
 <span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
   },
   chat: {
-    cmd: "Use Aucten (START_WITH_AI.md) to set up my household budget workspace in Google Drive.",
+    cmd: "Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its raw links to set up my household budget workspace in Google Drive.",
     copyLabel: "COPY PROMPT",
     meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
     html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
-<span class="t-cmd">"Use Aucten (START_WITH_AI.md) to set up my household budget</span>
-<span class="t-cmd"> workspace in Google Drive."</span>
+<span class="t-cmd">"Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md</span>
+<span class="t-cmd"> and follow its raw links to set up my household budget in Google Drive."</span>
 
-<span class="t-dim">[ai]</span> Loaded global rules: START_WITH_AI.md + core/CORE_RULES.md
+<span class="t-dim">[ai]</span> Fetched raw docs: START_WITH_AI.md + CORE_RULES.md + PROACTIVE_LOOP.md + STORAGE_CONNECTORS.md
 <span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
 <span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
 
-<span class="t-ok">CREATED IN YOUR GOOGLE DRIVE FOLDER:</span>
-  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules for future AI sessions)</span>
-  <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: personal rules, owner-approved)</span>
-  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: updated on every material turn)</span>
-  <span class="t-box">├── Skills/</span>       <span class="t-dim">(Folder: reusable workflows forged proactively)</span>
-  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(Folder: drafts &amp; edits awaiting your OK)</span>
+<span class="t-ok">CREATED IN YOUR GOOGLE DRIVE FOLDER (populated, no empty stubs):</span>
+  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules + raw upstream links)</span>
+  <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: domain standing rules, owner-approved)</span>
+  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: living state + active tracks)</span>
+  <span class="t-box">├── Skills/</span>       <span class="t-dim">(Folder: INDEX + 1 domain starter skill)</span>
+  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(Folder: QUEUE log for drafts &amp; live-file edits)</span>
 
 <span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
 <span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
@@ -149,28 +149,32 @@ window.AUCTEN_DOCS_PAGES = {
         <p>Starting in chat uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>) and the same core rules as the full CLI and team setup. You can add <code>aucten start</code> later without migrating or relearning anything.</p>
       </div>
 
-      <h2>Step 1: Hand Aucten to your AI in your language</h2>
-      <p>Open <strong>any AI client or model</strong> (web chat, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Give it the Aucten repository link (or paste <code>START_WITH_AI.md</code>) and write in whatever language you speak:</p>
+      <h2>Step 1: Paste the raw starter prompt in your language</h2>
+      <p>Open <strong>any AI client or model</strong> (Gemini, ChatGPT, Claude web, OpenCode, GitHub Copilot, an OpenRouter client, an IDE agent, or a local model) connected to Google Drive, Notion, Dropbox, or a local folder. Use the <code>raw.githubusercontent.com</code> URL: many web chats cannot read <code>github.com</code> HTML pages directly, whereas raw Markdown links work immediately and let the AI follow the rest of the core docs:</p>
       <div class="code-block">
-        <div class="code-head"><span>EXAMPLES // AUTO LANGUAGE DETECTION</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Use Aucten (START_WITH_AI.md) to organize my household budget in Google Drive.
-Usá Aucten (START_WITH_AI.md) para organizar mis estudios y apuntes en Google Drive.
-用 Aucten (START_WITH_AI.md) 在 Notion 里整理我的项目和笔记。</code></pre>
+        <div class="code-head"><span>1-CLICK STARTER PROMPT // REPLACE TOPIC &amp; STORAGE</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and follow its instructions and raw links to set up my &lt;topic&gt; workspace in Google Drive.</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>MULTILINGUAL EXAMPLES // AUTO LANGUAGE DETECTION</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md and set up my household budget in Google Drive.
+Leé https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md y armame mi espacio de estudio en Google Drive.
+阅读 https://raw.githubusercontent.com/RavenEibu/aucten/main/START_WITH_AI.md 并在 Notion 里整理我的项目和笔记。</code></pre>
       </div>
 
-      <h2>Step 2: Answer up to 2 short questions</h2>
-      <p>Global rules stay in English; the AI detects your language automatically (Spanish, Chinese, English, Japanese, French, or any other). It asks only what you did not already mention: your topic and which connected storage to use.</p>
+      <h2>Step 2: Full framework read, minimal questions</h2>
+      <p>The AI fetches the canonical raw core files (<code>CORE_RULES.md</code>, <code>PROACTIVE_LOOP.md</code>, <code>STORAGE_CONNECTORS.md</code>), detects your language automatically, and asks only what you did not already specify. If you already named your topic and storage, it creates the workspace right away.</p>
 
-      <h2>Step 3: The AI creates 5 native items</h2>
+      <h2>Step 3: The AI creates 5 populated native items (no empty stubs)</h2>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Item</th><th>Google Drive / Notion / Folder</th><th>Role</th></tr></thead>
           <tbody>
-            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Short entry contract any future AI reads first.</td></tr>
-            <tr><td><code>RULES</code></td><td>Google Doc / Notion page / <code>RULES.md</code></td><td>Your personal rules, updated proactively when you confirm.</td></tr>
-            <tr><td><code>CONTEXT</code></td><td>Google Doc / Notion page / <code>CONTEXT.md</code></td><td>Living snapshot updated on every material turn so you resume tomorrow in any AI.</td></tr>
-            <tr><td><code>SKILLS</code></td><td>Subfolder <code>Skills/</code> or Doc/Page</td><td>Reusable procedures forged or patched proactively when tasks repeat.</td></tr>
-            <tr><td><code>PROPOSALS</code></td><td>Subfolder <code>Proposals/</code> or draft page</td><td>Staging area for drafts, live-file edits, or advanced promotion candidates.</td></tr>
+            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Complete entry contract, folder routing map, and raw Aucten reference links.</td></tr>
+            <tr><td><code>RULES</code></td><td>Google Doc / Notion page / <code>RULES.md</code></td><td>Domain-tailored standing rules, updated proactively when you confirm.</td></tr>
+            <tr><td><code>CONTEXT</code></td><td>Google Doc / Notion page / <code>CONTEXT.md</code></td><td>Living snapshot with active tracks, sources, blockers, and next step updated per material turn.</td></tr>
+            <tr><td><code>SKILLS</code></td><td>Subfolder <code>Skills/</code> + <code>INDEX</code> + 1 starter skill</td><td>Reusable workflows seeded with one concrete domain skill and improved as tasks repeat.</td></tr>
+            <tr><td><code>PROPOSALS</code></td><td>Subfolder <code>Proposals/</code> + <code>QUEUE</code> log</td><td>Working staging queue for drafts, live-file edits, or team promotion candidates.</td></tr>
           </tbody>
         </table>
       </div>

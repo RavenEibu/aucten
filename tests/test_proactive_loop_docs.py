@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -55,6 +56,18 @@ class ProactiveLoopDocsTests(unittest.TestCase):
         self.assertIn("proactively update `CONTEXT`", core_txt)
         self.assertIn("Always proactive by default", core_txt)
         self.assertIn("`auto`", core_txt)
+
+    def test_start_with_ai_raw_links_resolve_in_repo_and_forbid_empty_stubs(self) -> None:
+        start_txt = (ROOT / "START_WITH_AI.md").read_text(encoding="utf-8")
+        prefix = "https://raw.githubusercontent.com/RavenEibu/aucten/main/"
+        raw_paths = sorted(set(re.findall(re.escape(prefix) + r"([A-Za-z0-9._/\-]+)", start_txt)))
+        self.assertGreaterEqual(len(raw_paths), 5, "START_WITH_AI.md must link canonical raw core files")
+        for rel in raw_paths:
+            self.assertTrue((ROOT / rel).is_file(), f"Broken raw GitHub target in START_WITH_AI.md: {rel}")
+        self.assertIn("NO empty stubs", start_txt)
+        self.assertIn("core/CORE_RULES.md", raw_paths)
+        self.assertIn("core/PROACTIVE_LOOP.md", raw_paths)
+        self.assertIn("core/STORAGE_CONNECTORS.md", raw_paths)
 
     def test_public_docs_and_site_have_clean_prose_without_em_dashes(self) -> None:
         for path in KEY_DOCS:
