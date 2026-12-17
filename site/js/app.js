@@ -89,7 +89,7 @@
     const metaEl = document.getElementById("heroTermMeta");
     const copyBtn = document.getElementById("copyHeroCmd");
     const tabs = Array.from(document.querySelectorAll(".term-tab"));
-    let activeDemo = "nextday";
+    let activeDemo = "chat";
 
     function renderDemo(key, focusTab) {
       const d = Object.hasOwn(window.WAYSLATE_HERO_DEMOS, key) ? window.WAYSLATE_HERO_DEMOS[key] : null;
@@ -141,7 +141,14 @@
         if (d) copyText(d.cmd, copyBtn);
       });
     }
-    renderDemo("nextday", false);
+    renderDemo("chat", false);
+
+    document.querySelectorAll("button[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.closest(".code-block")?.querySelector("pre")?.innerText || "";
+        copyText(code.trim(), btn);
+      });
+    });
 
     const marqueeToggle = document.getElementById("marqueeToggle");
     const marqueeStack = document.getElementById("marqueeStack");

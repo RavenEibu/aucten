@@ -32,6 +32,7 @@
       </a>
       <span class="ver-tag">0.11.0</span>
       <nav class="topbar-nav" aria-label="Primary">
+        <a class="nav-link" href="#quickstart">Start</a>
         <a class="nav-link" href="#demos">Demos</a>
         <a class="nav-link" href="docs.html#start-with-ai">Docs</a>
         <a class="nav-link" href="docs.html#execution-modes">Modes</a>
@@ -174,14 +175,14 @@
             Start with Claude, continue in Codex, or work locally. Your knowledge stays yours.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="docs.html#start-with-ai">Start with any AI &rarr;</a>
-            <a class="btn btn-secondary" href="docs.html#quickstart">CLI quickstart</a>
+            <a class="btn btn-primary" href="#quickstart">Start in 30 seconds &darr;</a>
+            <a class="btn btn-secondary" href="#demos">Watch 4 demos &darr;</a>
           </div>
           <div class="hero-specs">
-            <span><strong>Python 3.11+</strong> stdlib-only</span>
+            <span><strong>No terminal required</strong> (web chat + Drive/Notion)</span>
+            <span><strong>Or 1-command CLI</strong> (<code>pipx</code> / <code>uv</code>, 0 deps)</span>
             <span><strong>Auto</strong> language detection</span>
-            <span><strong>Git, Drive, Notion,</strong> local, S3</span>
-            <span><strong>Local 27B+</strong> to frontier models</span>
+            <span><strong>Your storage:</strong> Git, Drive, Notion, local, S3</span>
           </div>
         </div>
 
@@ -189,18 +190,18 @@
         <div class="terminal-frame" role="region" aria-label="Interactive Wayslate session demo">
           <div class="terminal-chrome">
             <span class="term-title">wayslate // examples</span>
-            <button type="button" class="copy-mini" id="copyHeroCmd">COPY PROMPT</button>
+            <button type="button" class="copy-mini" id="copyHeroCmd">COPY 4-URL PROMPT</button>
           </div>
           <div class="term-tabs" role="tablist" aria-label="Wayslate workflow examples">
-            <button type="button" class="term-tab active" role="tab" id="tab-nextday" aria-selected="true" aria-controls="heroTerminal" tabindex="0" data-demo="nextday">01 &middot; Switch AI (Day 2)</button>
-            <button type="button" class="term-tab" role="tab" id="tab-chat" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="chat">02 &middot; Day 1 (chat)</button>
-            <button type="button" class="term-tab" role="tab" id="tab-ask" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="ask">03 &middot; CLI ask</button>
+            <button type="button" class="term-tab active" role="tab" id="tab-chat" aria-selected="true" aria-controls="heroTerminal" tabindex="0" data-demo="chat">01 &middot; Start (No CLI)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-nextday" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="nextday">02 &middot; Switch AI (Day 2)</button>
+            <button type="button" class="term-tab" role="tab" id="tab-ask" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="ask">03 &middot; Start (CLI)</button>
             <button type="button" class="term-tab" role="tab" id="tab-team" aria-selected="false" aria-controls="heroTerminal" tabindex="-1" data-demo="team">04 &middot; Team gate</button>
           </div>
-          <div class="term-body" id="heroTerminal" role="tabpanel" aria-labelledby="tab-nextday" tabindex="0"></div>
+          <div class="term-body" id="heroTerminal" role="tabpanel" aria-labelledby="tab-chat" tabindex="0"></div>
           <div class="term-foot">
-            <span id="heroTermMeta">Level 1 &middot; Any AI &middot; Any storage &middot; Auto language</span>
-            <span>Proactive continuity</span>
+            <span id="heroTermMeta">LEVEL 1 &middot; ANY WEB AI &middot; GOOGLE DRIVE / NOTION &middot; AUTO LANGUAGE</span>
+            <span>1-click starter</span>
           </div>
         </div>
       </div>
@@ -313,22 +314,69 @@
       </div>
     </section>
 
-    <!-- 01: PROGRESSIVE ADOPTION -->
-    <section class="section">
+    <!-- 01: START IN 30 SECONDS & PROGRESSIVE ADOPTION -->
+    <section class="section" id="quickstart">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <div>
-            <div class="sec-code">01 &middot; Progressive adoption</div>
-            <h2 class="sec-title">Start in a chat. Add checks as your work grows.</h2>
+            <div class="sec-code">01 &middot; Start in 30 seconds</div>
+            <h2 class="sec-title">Pick your path. Copy, paste, and go.</h2>
           </div>
-          <p class="sec-note">Every level uses the same five surfaces (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Upgrade anytime without migrating files.</p>
+          <p class="sec-note">Both paths create the exact same five files (<code>AI_BOOTSTRAP</code>, <code>RULES</code>, <code>CONTEXT</code>, <code>SKILLS</code>, <code>PROPOSALS</code>). Start in a web chat today and add the CLI later without migrating anything.</p>
+        </div>
+
+        <div class="quickstart-dual" data-reveal>
+          <article class="qs-card qs-card-chat">
+            <div class="qs-card-head">
+              <span class="qs-badge">Option A &middot; No terminal</span>
+              <span class="qs-time">30 seconds</span>
+            </div>
+            <h3>Start in any web chat</h3>
+            <p class="qs-desc">Paste these <strong>4 raw URLs</strong> into Gemini, ChatGPT, or Claude web connected to Google Drive, Notion, Dropbox, or a folder. Listing all 4 raw URLs lets cloud chats read the full framework on Turn 1 (they block crawling secondary links).</p>
+            <div class="code-block qs-code">
+              <div class="code-head">
+                <span>1-CLICK STARTER PROMPT // ANY LANGUAGE</span>
+                <button type="button" class="copy-mini" data-copy>COPY 4-URL PROMPT</button>
+              </div>
+              <pre><code>Read these Wayslate files and set up my &lt;topic&gt; workspace in Google Drive:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
+            </div>
+            <div class="qs-foot">
+              <span>Write your request in any language (EN, ES, ZH, JA...). Tomorrow, point any other AI to <code>AI_BOOTSTRAP</code>.</span>
+              <a class="inline-link" href="docs.html#start-with-ai">Full guide &rarr;</a>
+            </div>
+          </article>
+
+          <article class="qs-card qs-card-cli">
+            <div class="qs-card-head">
+              <span class="qs-badge">Option B &middot; Developer &amp; Local CLI</span>
+              <span class="qs-time">1 minute</span>
+            </div>
+            <h3>Install from PyPI &amp; run the wizard</h3>
+            <p class="qs-desc">Zero runtime dependencies (Python 3.11+). Adds offline SQLite FTS5 cited search (<code>wayslate ask</code>), bounded slicing for local 27B models (<code>wayslate slice</code>), and health checks (<code>wayslate doctor</code>).</p>
+            <div class="code-block qs-code">
+              <div class="code-head">
+                <span>SHELL // PIPX OR UV</span>
+                <button type="button" class="copy-mini" data-copy>COPY COMMAND</button>
+              </div>
+              <pre><code>pipx install wayslate
+wayslate start ~/my-project</code></pre>
+            </div>
+            <div class="qs-foot">
+              <span>4 short questions (name, language, project, solo/team). Verified clean: <code>wayslate doctor .</code> &rarr; 0 findings.</span>
+              <a class="inline-link" href="docs.html#quickstart">CLI guide &rarr;</a>
+            </div>
+          </article>
         </div>
 
         <div class="adoption">
           <article class="adoption-step" data-reveal>
-            <div class="step-label">Level 1 &middot; No terminal <span>~1 min</span></div>
+            <div class="step-label">Level 1 &middot; No terminal <span>30 sec</span></div>
             <h3>Hand Wayslate to any AI</h3>
-            <p>Paste the raw <code>START_WITH_AI.md</code> URL into any AI client connected to Google Drive, Notion, Dropbox, or a local folder. It follows the raw core docs, detects your language, and creates a populated workspace immediately.</p>
+            <p>Paste the <strong>4 raw Wayslate URLs</strong> above into any AI client connected to Google Drive, Notion, Dropbox, or a local folder. It reads the full framework on Turn 1, detects your language, and creates a populated workspace immediately.</p>
             <div class="step-meta">Requires: any AI client + your storage</div>
           </article>
 
@@ -358,7 +406,7 @@
               data-poster="assets/demo-01-cloud-drive-poster.png"
               data-title="Level 01 · Everyday Cloud (No CLI) · Gemini Web (Day 1) to ChatGPT Web (Day 2)"
               data-summary="Zero terminal or Git · Shared Google Drive workspace · Staged proposals and proactive auto-skill"
-              data-cmd="START_WITH_AI.md"
+              data-cmd="4 raw URLs (START_WITH_AI + core)"
               data-aria="26-second demo showing a household budget initialized in Google Drive by Gemini Web on Day 1 and resumed by ChatGPT Web on Day 2 with zero shared chat history">
               <span class="demo-tab-num">01 &middot; 26s</span>
               <span class="demo-tab-name">Cloud Drive (No CLI)</span>
@@ -410,7 +458,7 @@
             <video class="demo-reel-video" id="demoVideo" src="assets/demo-01-cloud-drive.mp4" poster="assets/demo-01-cloud-drive-poster.png" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-label="26-second demo showing a household budget initialized in Google Drive by Gemini Web on Day 1 and resumed by ChatGPT Web on Day 2 with zero shared chat history"></video>
             <figcaption class="demo-reel-foot">
               <span id="demoVideoSummary">Zero terminal or Git &middot; Shared Google Drive workspace &middot; Staged proposals and proactive auto-skill</span>
-              <span><code id="demoVideoCmd">START_WITH_AI.md</code></span>
+              <span><code id="demoVideoCmd">4 raw URLs (START_WITH_AI + core)</code></span>
             </figcaption>
           </figure>
         </div>
@@ -586,7 +634,7 @@
           <a class="doc-card" href="docs.html#start-with-ai">
             <span class="k">Guide &middot; No terminal</span>
             <h3>Start with any AI (no CLI)</h3>
-            <p>Give <code>START_WITH_AI.md</code> to any AI in your own language and create your Drive, Notion, or folder workspace.</p>
+            <p>Paste the 4 raw Wayslate URLs into any AI in your own language to create your Drive, Notion, or folder workspace.</p>
             <span class="go">Read guide &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#proactive-loop">

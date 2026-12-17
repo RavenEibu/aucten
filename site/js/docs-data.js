@@ -27,8 +27,8 @@ window.WAYSLATE_HERO_DEMOS = {
   },
   chat: {
     cmd: "Read these Wayslate files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md",
-    copyLabel: "COPY PROMPT",
-    meta: "LEVEL 1 · ANY AI · ANY STORAGE · AUTO LANGUAGE DETECTION",
+    copyLabel: "COPY 4-URL PROMPT",
+    meta: "LEVEL 1 · ANY WEB AI · GOOGLE DRIVE / NOTION · AUTO LANGUAGE",
     html: `<span class="t-amber">USER (write in English, Español, 中文, 日本語, or any language):</span>
 <span class="t-cmd">"Read these Wayslate files and set up my household budget in Google Drive:</span>
 <span class="t-cmd"> https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
@@ -51,20 +51,21 @@ window.WAYSLATE_HERO_DEMOS = {
 <span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
   },
   ask: {
-    cmd: "wayslate index build && wayslate ask \"What are our deployment invariants?\"",
-    copyLabel: "COPY CMD",
-    meta: "LEVEL 2 · OPTIONAL CLI · CITED RETRIEVAL & COVERAGE CHECK (F-038)",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">wayslate index build &amp;&amp; wayslate ask "What are our deployment invariants?"</span>
-<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (disposable cache in .wayslate-state/)
-<span class="t-dim">[scope]</span> visibility=shared · private_state=excluded · budget=4096B
+    cmd: "pipx install wayslate && wayslate start ~/my-project",
+    copyLabel: "COPY INSTALL CMD",
+    meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
+    html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
+<span class="t-ok">installed package wayslate 0.11.0</span> <span class="t-dim">(0 runtime dependencies)</span>
+<span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
+<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
+<span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
 
-<span class="t-cyan">PACK STATUS:</span> <span class="t-ok">CURRENT</span> (3 verified citations)
+<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask "What are our deployment invariants?"</span>
+<span class="t-cyan">PACK STATUS:</span> <span class="t-ok">CURRENT</span> (SHA-256 verified citations)
   <span class="t-amber">[C1]</span> core/FRAMEWORK.md#L30-L44       (sha256:2f71c4a9)
        MODEL_MEMORY != PROJECT_MEMORY; CLAIM_STRENGTH &lt;= EVIDENCE_STRENGTH
   <span class="t-amber">[C2]</span> core/CORE_RULES.md#L19-L24      (sha256:9b1e02d1)
        Start technical work in MODE = AUDIT; persist before claiming done.
-  <span class="t-amber">[C3]</span> core/STORAGE_CONNECTORS.md#L48  (sha256:4a90d81c)
-       Zero inline credentials; symbolic auth references only.
 
 <span class="t-prompt">$</span> <span class="t-cmd">wayslate ask --check draft-answer.md</span>
 <span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(citation coverage verified against CURRENT sources)</span>`
@@ -145,7 +146,7 @@ window.WAYSLATE_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
     title: "Start with Any AI (No CLI)",
-    lead: "Give START_WITH_AI.md (or the Wayslate repo) to any AI client with read/write access to your folder or drive and set up a working workspace in about a minute.",
+    lead: "Paste the 4 raw Wayslate URLs into any AI client with read/write access to your folder or drive and set up a working workspace in about 30 seconds.",
     html: `
       <div class="callout invariant">
         <div class="callout-title">SAME BEHAVIOR AT EVERY LEVEL</div>
@@ -163,11 +164,14 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
       <div class="code-block">
-        <div class="code-head"><span>MULTILINGUAL EXAMPLES // AUTO LANGUAGE DETECTION</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>Read https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md and set up my household budget in Google Drive.
-Leé https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md y armame mi espacio de estudio en Google Drive.
-阅读 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md 并在 Notion 里整理我的项目和笔记。</code></pre>
+        <div class="code-head"><span>ESPAÑOL EXAMPLE // COMPLETE 4-URL PROMPT</span><button class="copy-mini" data-copy>COPY</button></div>
+        <pre><code>Leé estos 4 archivos de Wayslate y armame mi espacio de estudio en Google Drive:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
       </div>
+      <p>Works in any language (English, Español, 中文, 日本語, Deutsch, Français...): just write the first line in your language and keep the 4 raw URLs below it.</p>
 
       <h2>Step 2: Full framework read, minimal questions</h2>
       <p>The AI fetches the canonical raw core files (<code>CORE_RULES.md</code>, <code>PROACTIVE_LOOP.md</code>, <code>STORAGE_CONNECTORS.md</code>), detects your language automatically, and asks only what you did not already specify. If you already named your topic and storage, it creates the workspace right away.</p>
@@ -314,7 +318,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
     lead: "Where Wayslate stores rules, active skills, the inactive catalog, lessons, and rebuildable caches.",
     html: `
       <h2>Setting WAYSLATE_HOME</h2>
-      <p>Install the stdlib-only wheel with <code>pipx install .</code> or <code>uv tool install .</code> (bundles core rules, contracts, templates, skills, and replay fixtures), or run <code>pip install -e .</code> for local development. Your personal hub defaults to <code>~/.wayslate</code>; point <code>WAYSLATE_HOME</code> to any directory (Git repo, NAS mount, or cloud-synced folder).</p>
+      <p>Install the stdlib-only package directly from PyPI with <code>pipx install wayslate</code> or <code>uv tool install wayslate</code> (bundles core rules, contracts, templates, skills, and replay fixtures), or run <code>pip install -e .</code> inside a local clone for development. Your personal hub defaults to <code>~/.wayslate</code>; point <code>WAYSLATE_HOME</code> to any directory (Git repo, NAS mount, or cloud-synced folder).</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>export WAYSLATE_HOME="$HOME/.wayslate"

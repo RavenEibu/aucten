@@ -12,11 +12,23 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTOR
 
 > Why 4 explicit `raw.githubusercontent.com` URLs? Many web chats (including Gemini, ChatGPT, and Claude web) cannot read `github.com` HTML pages and block recursive secondary URL fetches to prevent indirect prompt injection. Listing the 4 raw URLs directly in your message lets any cloud chat read the full framework on Turn 1. If only `START_WITH_AI.md` is pasted, the self-contained fallback below still runs cleanly.
 
-Examples in any language:
+Examples in any language (keep the same 4 raw URLs below your request line):
 
-> "Read https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md and set up my household budget workspace in Google Drive."
-> "Leé https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md y armame un proyecto en Google Drive sobre Front Mission 3."
-> "阅读 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md 并在 Notion 里帮我建立项目工作区。"
+```text
+Leé estos 4 archivos de Wayslate y armame un proyecto en Google Drive sobre Front Mission 3:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+```
+
+```text
+阅读以下 4 个 Wayslate 文件并在 Notion 里帮我建立项目工作区:
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+```
 
 No Python, Git, terminal, or language setup is required. Core rules are written in English because they are global; the AI automatically detects the language you write in and works in that language. If you later add the `wayslate` CLI (`pipx install wayslate`) or Git team guards, the files and rules stay the same.
 
