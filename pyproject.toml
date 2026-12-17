@@ -8,10 +8,32 @@ version = "0.11.0"
 description = "Your knowledge, rules, and learning system for any AI, any storage, and anyone."
 readme = "README.md"
 requires-python = ">=3.11"
+license = { text = "Proprietary - All Rights Reserved (Apache-2.0 planned at public release; see NOTICE.md)" }
 authors = [
-  { name = "Agustín Arce Martínez" },
+  { name = "Agustín Arce Martínez", email = "arcemartinez.agustin@gmail.com" },
+]
+keywords = ["ai", "context", "agents", "claude", "codex", "gemini", "mcp", "knowledge", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: Other/Proprietary License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Utilities",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://raveneibu.github.io/aucten/"
+Documentation = "https://raveneibu.github.io/aucten/docs.html"
+Repository = "https://github.com/RavenEibu/aucten"
+Issues = "https://github.com/RavenEibu/aucten/issues"
+Funding = "https://ko-fi.com/raveneibu"
 
 [project.optional-dependencies]
 dev = ["jsonschema>=4.20"]

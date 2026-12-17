@@ -1,5 +1,6 @@
 """Entry point for python -m aucten."""
 import argparse
+from importlib.metadata import PackageNotFoundError, version as pkg_version
 import sqlite3
 import subprocess
 import sys
@@ -47,12 +48,24 @@ governance, team & advanced:
 """
 
 
+def _aucten_version():
+    try:
+        return pkg_version("aucten")
+    except PackageNotFoundError:
+        return "0.11.0-pre"
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="aucten",
-        description="Aucten — your knowledge, rules, and learning system for any AI.",
+        description="Aucten: your knowledge, rules, and learning system for any AI.",
         epilog=HELP_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {_aucten_version()}",
     )
     commands = parser.add_subparsers(required=True, metavar="<command>")
     for command in (

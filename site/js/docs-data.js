@@ -247,14 +247,14 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>1. Install the CLI</h2>
-      <p>Clone or enter your local Aucten checkout, then install with one of the following options:</p>
+      <p>Install directly from PyPI with zero runtime dependencies (no cloning required):</p>
       <div class="code-block">
         <div class="code-head"><span>PIPX (RECOMMENDED)</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>pipx install .</code></pre>
+        <pre><code>pipx install aucten</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>UV TOOL</span><button class="copy-mini" data-copy>COPY</button></div>
-        <pre><code>uv tool install .</code></pre>
+        <pre><code>uv tool install aucten</code></pre>
       </div>
       <div class="code-block">
         <div class="code-head"><span>EDITABLE / DIRECT FROM CHECKOUT</span><button class="copy-mini" data-copy>COPY</button></div>

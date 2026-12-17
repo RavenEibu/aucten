@@ -334,7 +334,7 @@
           <article class="adoption-step" data-reveal data-delay="1">
             <div class="step-label">Level 2 &middot; Optional CLI <span>1 min</span></div>
             <h3>Add local search, doctor &amp; slicing</h3>
-            <p>Install via <code>pipx install .</code> or <code>uv tool install .</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
+            <p>Install via <code>pipx install aucten</code> or <code>uv tool install aucten</code> and run <code>aucten start</code> for offline FTS5 cited packs (<code>aucten ask</code>), bounded slicing (<code>aucten slice</code>), and full checks (<code>aucten doctor --home</code>).</p>
             <div class="step-meta">Requires: Python 3.11+ (zero runtime deps)</div>
           </article>
 
@@ -345,6 +345,18 @@
             <div class="step-meta">Same files &middot; Enforced in code</div>
           </article>
         </div>
+
+        <figure class="demo-reel" data-reveal>
+          <div class="demo-reel-head">
+            <span class="demo-reel-title">Real 15s handoff &middot; Claude Code 2.1 to Codex CLI 0.178</span>
+            <button type="button" class="copy-mini" id="demoVideoToggle" aria-pressed="false">Pause</button>
+          </div>
+          <video class="demo-reel-video" id="demoVideo" src="assets/demo-claude-to-codex.mp4" poster="assets/demo-claude-to-codex-poster.png" width="1280" height="720" muted loop playsinline preload="metadata" aria-label="15-second recording showing a decision persisted by Claude Code and executed by Codex CLI with zero shared chat history"></video>
+          <figcaption class="demo-reel-foot">
+            <span>Zero shared chat history &middot; Verified on disk with <code>aucten doctor .</code> (0 findings)</span>
+            <span><code>pipx install aucten</code></span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 

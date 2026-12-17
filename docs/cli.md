@@ -5,10 +5,10 @@ Aucten runs on Python 3.11 or later and uses the standard library only (zero thi
 ## Installation
 
 ```sh
-# Recommended: isolated one-command install (bundles core rules, contracts, templates, skills, and replay fixtures)
-pipx install .          # or: uv tool install .
+# Recommended: isolated one-command install from PyPI (no cloning required)
+pipx install aucten          # or: uv tool install aucten
 
-# Editable install for developing on Aucten itself
+# Editable install for developing on Aucten itself inside a local checkout
 pip install -e .
 
 # Or run directly from a checkout without installing

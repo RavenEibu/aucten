@@ -1217,6 +1217,57 @@ code, pre, kbd, .mono {
   .storage-meta { grid-column: auto; }
 }
 
+/* Real 15s Claude -> Codex Handoff Video Reel */
+.demo-reel {
+  margin: 48px 0 0;
+  border: 1px solid var(--line-strong);
+  background: #000000;
+}
+
+.demo-reel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0B0B0E;
+  border-bottom: 1px solid #1E1E24;
+}
+
+.demo-reel-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: #C8C8C2;
+}
+
+.demo-reel-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+.demo-reel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  background: #09090C;
+  border-top: 1px solid #1E1E24;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #9A9A94;
+}
+
+.demo-reel-foot code {
+  color: #E8E8E4;
+}
+
 /* Featured Docs Index */
 .docs-cards {
   display: grid;
