@@ -226,6 +226,12 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
 
       <h2>Status and licensing</h2>
       <p>Aucten is at <strong>Final Gen (<code>0.11.0</code> pre-release candidate)</strong> as a source-available pre-release with all rights reserved (<code>NOTICE.md</code>). At public release, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+
+      <h2>Support and enterprise contact</h2>
+      <ul>
+        <li><strong>Support development:</strong> <a class="inline-link" href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi (USD / International)</a> and <a class="inline-link" href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito (ARS / Argentina)</a>.</li>
+        <li><strong>Enterprise and team licensing:</strong> For commercial licensing, custom storage connectors, team rollout, or domain skill packs, email <a class="inline-link" href="mailto:arcemartinez.agustin@gmail.com?subject=Aucten%20Enterprise%20Inquiry">arcemartinez.agustin@gmail.com</a>.</li>
+      </ul>
     `
   },
 
