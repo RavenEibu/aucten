@@ -1,11 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Documentation: AUCTEN</title>
   <meta name="description" content="Official Aucten technical manual: quickstart, core rules, BYO-Storage connectors (Git, Google Drive, local folders, S3), CLI reference, cited retrieval, and team governance.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("aucten_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          return;
+        }
+      } catch {}
+      const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="docs">

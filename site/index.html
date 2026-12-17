@@ -1,11 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aucten: Your knowledge, rules, and learning system for any AI</title>
   <meta name="description" content="Your knowledge, rules, and learning system for any AI, any storage, and anyone. Automatic language detection, zero-CLI start, Git, Google Drive, Dropbox, Notion, local folders, and S3.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("aucten_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          return;
+        }
+      } catch {}
+      const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
@@ -48,7 +61,8 @@
           <line x1="0" y1="360" x2="1600" y2="360" stroke="currentColor" stroke-opacity="0.035"/>
           <line x1="800" y1="0" x2="800" y2="900" stroke="currentColor" stroke-opacity="0.035"/>
         </svg>
-        <img src="assets/hero-stage.jpg" width="1344" height="756" alt="">
+        <img class="hero-art-dark" src="assets/hero-stage.jpg" width="1344" height="756" alt="">
+        <img class="hero-art-light" src="assets/hero-stage-light.jpg" width="1344" height="756" alt="">
       </div>
       <div class="wrap">
         <div class="hero-stage">

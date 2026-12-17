@@ -6,20 +6,41 @@
   const root = document.documentElement;
   const pageType = document.body.dataset.page || "home";
 
-  /* 1. THEME TOGGLE (dark primary / light dossier) */
+  /* 1. THEME TOGGLE (auto-detect browser prefers-color-scheme, persist manual override) */
   const themeBtn = document.getElementById("themeToggle");
-  function applyTheme(theme) {
+  const lightMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+
+  function readSavedTheme() {
+    try {
+      const v = localStorage.getItem("aucten_theme");
+      return v === "light" || v === "dark" ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist) {
     root.dataset.theme = theme;
     if (themeBtn) themeBtn.textContent = theme === "dark" ? "DARK" : "LIGHT";
-    try { localStorage.setItem("aucten_theme", theme); } catch {}
+    if (persist) {
+      try { localStorage.setItem("aucten_theme", theme); } catch {}
+    }
   }
-  const savedTheme = (() => {
-    try { return localStorage.getItem("aucten_theme"); } catch { return null; }
-  })();
-  applyTheme(savedTheme === "light" ? "light" : "dark");
+
+  const initialTheme = readSavedTheme() || (lightMedia && lightMedia.matches ? "light" : "dark");
+  applyTheme(initialTheme, false);
+
+  if (lightMedia && typeof lightMedia.addEventListener === "function") {
+    lightMedia.addEventListener("change", e => {
+      if (!readSavedTheme()) {
+        applyTheme(e.matches ? "light" : "dark", false);
+      }
+    });
+  }
+
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
     });
   }
 

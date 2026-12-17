@@ -74,6 +74,35 @@
   --cta-hover-fg: #FFFFFF;
 }
 
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #F7F6F2;
+    --bg-elev: #FFFFFF;
+    --bg-panel: #EFECE5;
+    --bg-code: #0D0D10;
+    --ink: #1C1C1A;
+    --ink-strong: #000000;
+    --ink-muted: #52524D;
+    --ink-dim: #7A7973;
+    --line: #E0DDD4;
+    --line-strong: #C5C1B6;
+    --line-bright: #000000;
+
+    --accent: #B45309;
+    --accent-soft: rgba(180, 83, 9, 0.08);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.08);
+    --ok: #047857;
+    --cyan: #475569;
+
+    --cta-bg: #000000;
+    --cta-fg: #FFFFFF;
+    --cta-hover-bg: #2A2A27;
+    --cta-hover-fg: #FFFFFF;
+  }
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   border-radius: 0 !important;
@@ -129,11 +158,15 @@ code, pre, kbd, .mono {
   white-space: nowrap;
 }
 
-/* Monochrome logo auto-switch */
-.logo-dark { display: block; }
-.logo-light { display: none; }
-:root[data-theme="light"] .logo-dark { display: none; }
-:root[data-theme="light"] .logo-light { display: block; }
+/* Monochrome logo & hero artwork auto-switch */
+.logo-dark,
+.hero-art-dark { display: block; }
+.logo-light,
+.hero-art-light { display: none; }
+:root[data-theme="light"] .logo-dark,
+:root[data-theme="light"] .hero-art-dark { display: none; }
+:root[data-theme="light"] .logo-light,
+:root[data-theme="light"] .hero-art-light { display: block; }
 
 /* ============================================================================
    TOP GLOBAL BAR
@@ -360,15 +393,15 @@ code, pre, kbd, .mono {
     linear-gradient(to bottom, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.18) 44%, rgba(0, 0, 0, 0.88) 76%, #000000 100%);
 }
 
-:root[data-theme="light"] .hero-backdrop img {
-  opacity: 0.08;
-  filter: grayscale(1) contrast(1.1);
+:root[data-theme="light"] .hero-backdrop img.hero-art-light {
+  opacity: 0.82;
+  filter: contrast(1.02);
 }
 
 :root[data-theme="light"] .hero-backdrop::after {
   background:
-    radial-gradient(60% 50% at 50% 20%, rgba(180, 83, 9, 0.05), transparent 70%),
-    linear-gradient(to bottom, rgba(247, 246, 242, 0.35), rgba(247, 246, 242, 0.94) 76%, #F7F6F2 100%);
+    radial-gradient(46% 42% at 50% 24%, rgba(247, 246, 242, 0.56) 0%, transparent 72%),
+    linear-gradient(to bottom, rgba(247, 246, 242, 0.22) 0%, rgba(247, 246, 242, 0.16) 44%, rgba(247, 246, 242, 0.88) 76%, #F7F6F2 100%);
 }
 
 .hero .wrap {
