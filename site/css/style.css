@@ -570,31 +570,123 @@ code, pre, kbd, .mono {
 .compat-bar {
   border-bottom: 1px solid var(--line);
   background: var(--bg-elev);
-  padding: 16px 0;
+  padding: 28px 0 30px;
+  overflow: hidden;
 }
 
-.compat-inner {
+.compat-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px 24px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--ink-muted);
+  gap: 8px 24px;
+  margin-bottom: 18px;
 }
 
 .compat-label {
-  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.compat-list {
+.compat-sub {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  margin: 0;
+  max-width: 68ch;
+}
+
+.marquee-stack {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.marquee-row {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: aucten-marquee-left 44s linear infinite;
+}
+
+.marquee-row.reverse .marquee-track {
+  animation: aucten-marquee-right 50s linear infinite;
+}
+
+.marquee-row:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+
+.compat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 13px;
+  white-space: nowrap;
+  transition: border-color 0.14s, color 0.14s;
+}
+
+.compat-chip:hover {
+  border-color: var(--accent);
+  color: var(--ink-strong);
+}
+
+.compat-chip .chip-cat {
+  font-size: 0.65rem;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@keyframes aucten-marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes aucten-marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-row {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none !important;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+  .marquee-group {
+    flex-wrap: wrap;
+  }
 }
 
 .section {

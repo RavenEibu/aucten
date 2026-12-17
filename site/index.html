@@ -86,22 +86,109 @@
       </div>
     </section>
 
-    <!-- COMPATIBILITY BAR -->
-    <div class="compat-bar">
-      <div class="wrap compat-inner">
-        <span class="compat-label">Works with any client &amp; open standards</span>
-        <div class="compat-list">
-          <span>Claude Code</span>
-          <span>Codex</span>
-          <span>OpenCode</span>
-          <span>Hermes Agent</span>
-          <span>Copilot</span>
-          <span>Web chats</span>
-          <span>Local 27B+</span>
-          <span>AGENTS.md &middot; SKILL.md</span>
+    <!-- COMPATIBILITY MARQUEE: ADD-ON LAYER, NOT A REPLACEMENT -->
+    <section class="compat-bar" aria-label="Compatible AI clients, storage backends, and open standards">
+      <div class="wrap">
+        <div class="compat-head">
+          <span class="compat-label">Works alongside your stack &middot; Not a replacement</span>
+          <p class="compat-sub">Keep the AI tools you already use. Aucten sits underneath them: human decisions first, evolving context across every session, nothing lost when you switch models or providers.</p>
         </div>
       </div>
-    </div>
+
+      <div class="marquee-stack">
+        <!-- Row 1: AI agents, IDEs, chats, routers, and local runners -->
+        <div class="marquee-row">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span class="compat-chip">Claude Code <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Codex <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Antigravity <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenCode <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Pi <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cursor <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Windsurf <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">GitHub Copilot <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Zed <span class="chip-cat">ACP</span></span>
+              <span class="compat-chip">Kiro <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">T3 Code <span class="chip-cat">Hub</span></span>
+              <span class="compat-chip">Hermes Agent <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenClaw <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">Aider <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cline / Roo <span class="chip-cat">BYOK</span></span>
+              <span class="compat-chip">ChatGPT <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Claude <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Gemini <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">OpenRouter <span class="chip-cat">Router</span></span>
+              <span class="compat-chip">Ollama / LM Studio <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Open WebUI <span class="chip-cat">Self-host</span></span>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+              <span class="compat-chip">Claude Code <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Codex <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Antigravity <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenCode <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Pi <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cursor <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Windsurf <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">GitHub Copilot <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">Zed <span class="chip-cat">ACP</span></span>
+              <span class="compat-chip">Kiro <span class="chip-cat">IDE</span></span>
+              <span class="compat-chip">T3 Code <span class="chip-cat">Hub</span></span>
+              <span class="compat-chip">Hermes Agent <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">OpenClaw <span class="chip-cat">Agent</span></span>
+              <span class="compat-chip">Aider <span class="chip-cat">CLI</span></span>
+              <span class="compat-chip">Cline / Roo <span class="chip-cat">BYOK</span></span>
+              <span class="compat-chip">ChatGPT <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Claude <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">Gemini <span class="chip-cat">Chat</span></span>
+              <span class="compat-chip">OpenRouter <span class="chip-cat">Router</span></span>
+              <span class="compat-chip">Ollama / LM Studio <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Open WebUI <span class="chip-cat">Self-host</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Storage backends and open standards (reverse slow drift) -->
+        <div class="marquee-row reverse">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span class="compat-chip">Git <span class="chip-cat">Reference</span></span>
+              <span class="compat-chip">Google Drive <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Notion <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Dropbox <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">OneDrive / SharePoint <span class="chip-cat">Cloud</span></span>
+              <span class="compat-chip">Obsidian Vaults <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Nextcloud / WebDAV <span class="chip-cat">Self-host</span></span>
+              <span class="compat-chip">S3-compatible <span class="chip-cat">Object</span></span>
+              <span class="compat-chip">Plain local folders <span class="chip-cat">Offline</span></span>
+              <span class="compat-chip">AGENTS.md <span class="chip-cat">Standard</span></span>
+              <span class="compat-chip">CLAUDE.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">GEMINI.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">SKILL.md (agentskills.io) <span class="chip-cat">Open</span></span>
+              <span class="compat-chip">MCP &amp; ACP <span class="chip-cat">Protocol</span></span>
+              <span class="compat-chip">Local 27B+ LLMs <span class="chip-cat">llama.cpp</span></span>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+              <span class="compat-chip">Git <span class="chip-cat">Reference</span></span>
+              <span class="compat-chip">Google Drive <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Notion <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">Dropbox <span class="chip-cat">MCP</span></span>
+              <span class="compat-chip">OneDrive / SharePoint <span class="chip-cat">Cloud</span></span>
+              <span class="compat-chip">Obsidian Vaults <span class="chip-cat">Local</span></span>
+              <span class="compat-chip">Nextcloud / WebDAV <span class="chip-cat">Self-host</span></span>
+              <span class="compat-chip">S3-compatible <span class="chip-cat">Object</span></span>
+              <span class="compat-chip">Plain local folders <span class="chip-cat">Offline</span></span>
+              <span class="compat-chip">AGENTS.md <span class="chip-cat">Standard</span></span>
+              <span class="compat-chip">CLAUDE.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">GEMINI.md <span class="chip-cat">Adapter</span></span>
+              <span class="compat-chip">SKILL.md (agentskills.io) <span class="chip-cat">Open</span></span>
+              <span class="compat-chip">MCP &amp; ACP <span class="chip-cat">Protocol</span></span>
+              <span class="compat-chip">Local 27B+ LLMs <span class="chip-cat">llama.cpp</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 01: PROGRESSIVE ADOPTION -->
     <section class="section">
