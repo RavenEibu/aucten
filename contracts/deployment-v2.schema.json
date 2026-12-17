@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/deployment-v2.schema.json",
+  "title": "WorkContextDeploymentV2",
+  "description": "Work-context-oriented deployment contract (v2); supports individual and Git-reviewed team modes without requiring a private-seat gateway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "deployment_id",
+    "mode",
+    "context_registry",
+    "framework_root",
+    "repositories",
+    "work_contexts",
+    "runtime",
+    "secrets"
+  ],
+  "properties": {
+    "version": {
+      "const": 2,
+      "description": "Deployment contract schema version."
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Unique lowercase identifier for this deployment."
+    },
+    "mode": {
+      "description": "Operating mode of the deployment.",
+      "enum": [
+        "INDIVIDUAL_WORK",
+        "GIT_REVIEWED_TEAM"
+      ]
+    },
+    "project_language": {
+      "$ref": "#/$defs/bcp47Tag",
+      "description": "Optional BCP 47 language tag declaring the language of this deployment's project files."
+    },
+    "users": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "Optional per-user settings (such as preferred conversation language).",
+      "items": {
+        "$ref": "#/$defs/user"
+      }
+    },
+    "context_registry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Path or reference to the deployment's CONTEXT.toml registry."
+    },
+    "framework_root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Path or reference to the Aucten framework root."
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "Repositories participating in this deployment.",
+      "items": {
+        "$ref": "#/$defs/repository"
+      }
+    },
+    "work_contexts": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "description": "Declared work-context bindings across the deployment's repositories.",
+      "items": {
+        "$ref": "#/$defs/work_context"
+      }
+    },
+    "coordination": {
+      "$ref": "#/$defs/coordination",
+      "description": "Git-reviewed team coordination rules (required in GIT_REVIEWED_TEAM mode; forbidden in INDIVIDUAL_WORK mode)."
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Runtime discovery and routing authority settings.",
+      "required": [
+        "discovery"
+      ],
+      "properties": {
+        "discovery": {
+          "const": "AT_EXECUTION",
+          "description": "Runtime capabilities are discovered at execution time rather than assumed."
+        },
+        "routing_authority": {
+          "description": "Entity authorized to resolve execution routing.",
+          "enum": [
+            "LOCAL_OWNER",
+            "AUTHORIZED_EXECUTION_PROVIDER"
+          ]
+        }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Secret storage policy for the deployment.",
+      "required": [
+        "storage"
+      ],
+      "properties": {
+        "storage": {
+          "const": "EXTERNAL_OWNER_SCOPED_STORE",
+          "description": "Secrets must live in an external owner-scoped store, never in context repositories."
+        },
+        "plaintext_git": {
+          "const": false,
+          "description": "Plaintext secrets in Git are strictly forbidden."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "GIT_REVIEWED_TEAM"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "coordination"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "INDIVIDUAL_WORK"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "coordination"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "bcp47Tag": {
+      "type": "string",
+      "description": "BCP 47 language tag (for example, 'en', 'es-AR', 'pt-BR', 'zh-Hans').",
+      "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$",
+      "maxLength": 35
+    },
+    "userLanguage": {
+      "description": "Preferred language for talking to this user: a BCP 47 language tag or 'auto' (match the language the user writes in).",
+      "oneOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "$ref": "#/$defs/bcp47Tag"
+        }
+      ]
+    },
+    "user": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-user configuration entry.",
+      "required": [
+        "user_id"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "description": "Stable lowercase user identifier."
+        },
+        "language": {
+          "$ref": "#/$defs/userLanguage",
+          "default": "auto",
+          "description": "Optional per-user conversation language (BCP 47 tag or 'auto')."
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Repository declaration and authority role.",
+      "required": [
+        "repository_id",
+        "role",
+        "location",
+        "authority"
+      ],
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Unique repository identifier within the deployment."
+        },
+        "role": {
+          "description": "Functional role of the repository.",
+          "enum": [
+            "FRAMEWORK_DEVELOPMENT",
+            "PROJECT_CONTEXT",
+            "DOMAIN_CONTEXT",
+            "SOURCE_AUTHORITY",
+            "FRAMEWORK_RUNTIME"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Repository URL or relative/configured location."
+        },
+        "authority": {
+          "type": "boolean",
+          "description": "Whether this repository acts as an authoritative source for its role."
+        }
+      }
+    },
+    "work_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Binding between a logical work context and its storage location.",
+      "required": [
+        "context_id",
+        "repository_id",
+        "scope",
+        "context_ref",
+        "format"
+      ],
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Unique work-context identifier."
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Identifier of the repository storing this work context."
+        },
+        "scope": {
+          "description": "Scope owned by this work context.",
+          "enum": [
+            "TASK",
+            "PROJECT",
+            "DOMAIN",
+            "FRAMEWORK"
+          ]
+        },
+        "context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Relative path or reference to the context file within its repository."
+        },
+        "format": {
+          "description": "Serialization format of the work context.",
+          "enum": [
+            "WORK_CONTEXT_JSON_V1",
+            "TASK_CAPSULE_MARKDOWN"
+          ]
+        }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Git-reviewed team coordination policy.",
+      "required": [
+        "provider",
+        "project_repository_id",
+        "integration_branch",
+        "user_branch_prefix",
+        "human_review_required",
+        "agent_merge_allowed"
+      ],
+      "properties": {
+        "provider": {
+          "description": "Git hosting provider for review and merge gates.",
+          "enum": [
+            "github",
+            "gitlab"
+          ]
+        },
+        "project_repository_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Repository identifier governed by this coordination policy."
+        },
+        "integration_branch": {
+          "const": "main",
+          "description": "Protected integration branch."
+        },
+        "user_branch_prefix": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,31}/$",
+          "default": "user/",
+          "description": "Branch prefix for per-user proposal branches (for example, 'user/')."
+        },
+        "human_review_required": {
+          "const": true,
+          "description": "Merges into the integration branch always require human review."
+        },
+        "agent_merge_allowed": {
+          "const": false,
+          "description": "Agents are never permitted to merge into the integration branch."
+        },
+        "receipts": {
+          "description": "Optional SHA-bound receipt policy for reviewed changes.",
+          "enum": [
+            "OPTIONAL_SHA_BOUND",
+            "NONE"
+          ]
+        }
+      }
+    }
+  }
+}

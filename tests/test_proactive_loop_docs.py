@@ -1,0 +1,67 @@
+"""Tests verifying proactive turn continuity, auto-learning, auto-skills, and language defaults across Aucten entry docs and site."""
+from __future__ import annotations
+
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+KEY_DOCS = [
+    ROOT / "START_WITH_AI.md",
+    ROOT / "README.md",
+    ROOT / "docs" / "README.md",
+    ROOT / "docs" / "cli.md",
+    ROOT / "docs" / "i18n.md",
+    ROOT / "docs" / "features-matrix.md",
+    ROOT / "core" / "CORE_RULES.md",
+    ROOT / "core" / "PROACTIVE_LOOP.md",
+    ROOT / "core" / "EXECUTION_TOPOLOGY.md",
+    ROOT / "core" / "STORAGE_CONNECTORS.md",
+    ROOT / "core" / "AI_BOOTSTRAP.template.md",
+    ROOT / "site" / "index.html",
+    ROOT / "site" / "docs.html",
+    ROOT / "site" / "css" / "style.css",
+    ROOT / "site" / "js" / "app.js",
+    ROOT / "site" / "js" / "docs-data.js",
+]
+
+
+class ProactiveLoopDocsTests(unittest.TestCase):
+    def test_proactive_loop_spec_exists_and_covers_all_cases(self) -> None:
+        text = (ROOT / "core" / "PROACTIVE_LOOP.md").read_text(encoding="utf-8")
+        for token in (
+            "Per-Turn Context Loop",
+            "Single provider",
+            "Multiple providers",
+            "auto",
+            "Default (Easy / Solo)",
+            "Advanced / Team",
+            "Proactive Auto-Skills",
+            "TASK_CHECKPOINT_BLOCKED",
+            "Multiple Tasks & Multi-User Workspaces",
+            "TASK FINDING != GENERAL KNOWLEDGE",
+            "PRIVATE NOTE != SHARED TECHNICAL AUTHORITY",
+            "second non-owner identity",
+        ):
+            self.assertIn(token, text, f"Missing expected section/concept: {token}")
+
+    def test_start_with_ai_and_core_rules_are_proactive_by_default(self) -> None:
+        start_txt = (ROOT / "START_WITH_AI.md").read_text(encoding="utf-8")
+        core_txt = (ROOT / "core" / "CORE_RULES.md").read_text(encoding="utf-8")
+        self.assertIn("proactively update `CONTEXT`", start_txt)
+        self.assertIn("auto-skills", start_txt.lower())
+        self.assertIn("Growing to Multiple Tasks and Teammates", start_txt)
+        self.assertIn("Tasks/", start_txt)
+        self.assertIn("proactively update `CONTEXT`", core_txt)
+        self.assertIn("Always proactive by default", core_txt)
+        self.assertIn("`auto`", core_txt)
+
+    def test_public_docs_and_site_have_clean_prose_without_em_dashes(self) -> None:
+        for path in KEY_DOCS:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("—", text, f"Unexpected em dash in {path}")
+            self.assertNotIn("&mdash;", text, f"Unexpected &mdash; in {path}")
+
+
+if __name__ == "__main__":
+    unittest.main()

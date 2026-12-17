@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/blocker-packet.schema.json",
+  "title": "BlockerPacket",
+  "description": "Structured blocker packet separating failure classes so query-shape narrowing, execution handoffs, human evidence requests, and terminal safety stops are never conflated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "blocker_id",
+    "failure_class",
+    "summary",
+    "reason",
+    "permission_denial_final",
+    "observed_at"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "blocker_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+      "description": "Unique identifier for this blocker packet."
+    },
+    "failure_class": {
+      "description": "Normalized failure classification separating recoverable query-shape issues, execution/human handoffs, and terminal safety stops.",
+      "enum": [
+        "QUERY_SHAPE_TOO_BROAD",
+        "EXECUTION_ENVIRONMENT_REQUIRED",
+        "HUMAN_EVIDENCE_REQUIRED",
+        "SAFETY_STOP"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Short human-readable summary of the blocker."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "Detailed factual reason why execution stopped or cannot proceed."
+    },
+    "target_environment_id": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+      "description": "Shared-safe logical identifier of the required execution environment, when applicable."
+    },
+    "permission_denial_final": {
+      "type": "boolean",
+      "description": "True when a permission denial or safety stop is terminal and must not be retried or bypassed."
+    },
+    "suggested_narrowing": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "Concrete query or scope narrowing action when failure_class is QUERY_SHAPE_TOO_BROAD."
+    },
+    "required_capabilities": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "description": "Capabilities required from the target execution environment."
+    },
+    "handoff_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Relative reference to an ExecutionHandoff manifest when an execution or human handoff is required."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp when the blocker was observed."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/ai-collaboration-profile.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "collaboration",
+    "calibration",
+    "human_approval"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "collaboration": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "calibration": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "human_approval": {
+      "const": true
+    }
+  }
+}

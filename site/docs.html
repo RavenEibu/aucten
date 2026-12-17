@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation: AUCTEN</title>
+  <meta name="description" content="Official Aucten technical manual: quickstart, core rules, BYO-Storage connectors (Git, Google Drive, local folders, S3), CLI reference, cited retrieval, and team governance.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="docs">
+  <!-- GLOBAL STICKY BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Toggle sidebar">MENU</button>
+      <a class="brand-link" href="index.html">
+        <img class="logo-dark" src="assets/brand/aucten-emblem-white-transparent.png" alt="Aucten emblem">
+        <img class="logo-light" src="assets/brand/aucten-emblem-black-transparent.png" alt="Aucten emblem">
+        <span>AUCTEN</span>
+      </a>
+      <span class="ver-tag">v0.11.0-pre</span>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a class="nav-link active" href="docs.html#start-with-ai">Docs</a>
+        <a class="nav-link" href="docs.html#execution-modes">Modes</a>
+        <a class="nav-link" href="docs.html#storage-overview">Storage</a>
+        <a class="nav-link" href="docs.html#cli-reference">CLI</a>
+        <a class="nav-link" href="docs.html#brand">Identity</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
+        <span>SEARCH DOCS</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
+      <a class="icon-btn" href="https://github.com/RavenEibu/aucten" target="_blank" rel="noopener">GITHUB</a>
+    </div>
+  </header>
+
+  <!-- GHOSTTY-STYLE 3-COLUMN DOCS SHELL -->
+  <div class="docs-shell">
+    <aside class="sidebar" id="docsSidebar" aria-label="Documentation navigation"></aside>
+
+    <main class="doc-main" id="docContent">
+      <!-- Rendered dynamically by js/app.js from js/docs-data.js -->
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <div class="toc-title">ON THIS PAGE</div>
+      <ul class="toc-list" id="docToc"></ul>
+    </aside>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL (Ctrl+K) -->
+  <div class="search-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search Aucten documentation">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <span>&gt;_</span>
+        <input type="text" id="searchInput" placeholder="Search docs, storage connectors, or CLI commands..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+      <ul class="search-results" id="searchResults"></ul>
+      <div class="search-foot">
+        <span>UP/DOWN NAVIGATE &middot; ENTER OPEN</span>
+        <span>AUCTEN DOCS INDEX</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/docs-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

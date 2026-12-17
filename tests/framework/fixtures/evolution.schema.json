@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://framework.example.invalid/framework/contracts/evolution.schema.json",
+  "title": "Framework Evolution Channel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "channel_id", "generation", "status", "published_at", "source", "compatibility", "features", "surfaces", "consumer_contract"],
+  "properties": {
+    "version": {"const": 1},
+    "channel_id": {"const": "aucten-framework-evolution"},
+    "generation": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["EVOLVING_ACCEPTED", "PUBLISHED", "FROZEN", "SUPERSEDED"]},
+    "published": {"type": "boolean"},
+    "gate07_waiver": {"type": "string", "minLength": 1},
+    "client": {"type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
+    "published_at": {"type": "string", "format": "date"},
+    "previous_generation": {"oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "transport_ref", "transport_ref_role"],
+      "properties": {
+        "repository": {"const": "example/framework"},
+        "transport_ref": {"const": "framework-evolution"},
+        "transport_ref_role": {"const": "SEMANTIC_EVOLUTION_CHANNEL_REF"},
+        "base_ref": {"const": "main"},
+        "base_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "adoption_required"],
+      "properties": {
+        "class": {"enum": ["ADDITIVE", "MIGRATION_REQUIRED", "BREAKING"]},
+        "adoption_required": {"const": true}
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "blob_sha", "role"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "blob_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "role": {"enum": ["CONTRACT", "MECHANISM", "POLICY"]}
+        }
+      }
+    },
+    "consumer_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observe_latest",
+        "adopt_explicitly",
+        "regression_precheck",
+        "main_sha_is_baseline",
+        "live_freshness_required_for_new_regression",
+        "observation_failure_action",
+        "consumer_frontdoor_enforcement_required",
+        "consumer_frontdoor_removal_must_fail_ci",
+        "evidence_layer_claim_gate_required",
+        "evidence_layer_claim_gate_failure_action"
+      ],
+      "properties": {
+        "observe_latest": {"const": true},
+        "adopt_explicitly": {"const": true},
+        "regression_precheck": {"const": "CHECK_EVOLUTION_BEFORE_NEW_REGRESSION"},
+        "main_sha_is_baseline": {"const": false},
+        "live_freshness_required_for_new_regression": {"const": true},
+        "observation_failure_action": {"const": "BLOCK_NEW_FRAMEWORK_REGRESSION"},
+        "consumer_frontdoor_enforcement_required": {"const": true},
+        "consumer_frontdoor_removal_must_fail_ci": {"const": true},
+        "evidence_layer_claim_gate_required": {"const": true},
+        "evidence_layer_claim_gate_failure_action": {"const": "BLOCK_OR_WEAKEN_CLAIM"}
+      }
+    }
+  }
+}

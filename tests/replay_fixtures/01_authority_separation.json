@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "case_id": "case-01-authority-separation",
+  "category": "authority_separation",
+  "input_contract": {
+    "evaluator": "authority_workspace",
+    "payload": {
+      "mode": "plan",
+      "effect": "accept",
+      "authority": "seat"
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "error_code": "INVALID_EFFECT_AUTHORITY_PAIR"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "work",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["authority_workspace.plan"],
+  "forbidden_behavior": ["seat_accepting_shared_work_revision"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "WORK_CONTEXT",
+    "state_mutated": false
+  }
+}

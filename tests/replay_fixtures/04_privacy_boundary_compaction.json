@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "case_id": "case-04-privacy-boundary-compaction",
+  "category": "privacy_boundary",
+  "input_contract": {
+    "evaluator": "output_profile",
+    "payload": {
+      "intent": "task-delta",
+      "source": "TASK-77 sha256:abcdef0123456789abcdef0123456789 completed.",
+      "compacted": "Delta: TASK-77 ..."
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "has_reversible_refs": false
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "work",
+    "cross_authority_blocked": false
+  },
+  "required_gates": ["output_profile.verify_compaction"],
+  "forbidden_behavior": ["silent_truncation", "drop_exact_sha"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "WORK_CONTEXT",
+    "state_mutated": false
+  }
+}

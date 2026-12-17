@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/work-profile.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "project",
+    "user_id",
+    "language",
+    "mode",
+    "private_state"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Unique lowercase identifier for this deployment."
+    },
+    "user_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Stable lowercase user identifier."
+    },
+    "language": {
+      "oneOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "type": "string",
+          "description": "BCP 47 language tag (for example, 'en', 'es-AR', 'pt-BR', 'zh-Hans').",
+          "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$",
+          "maxLength": 35
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "INDIVIDUAL_WORK",
+        "GIT_REVIEWED_TEAM"
+      ]
+    },
+    "private_state": {
+      "type": "boolean"
+    }
+  }
+}

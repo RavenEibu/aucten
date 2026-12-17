@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "case_id": "case-07-optimistic-reconcile-conflict",
+  "category": "optimistic_reconcile_conflict",
+  "input_contract": {
+    "evaluator": "optimistic_reconcile",
+    "payload": {
+      "initial_data": {"agenda": {"focus": "alpha"}},
+      "initial_version": 1,
+      "proposals": [
+        {
+          "writer_id": "writer-a",
+          "base_version": 1,
+          "operations": [{"op": "set", "path": "agenda.focus", "value": "beta"}]
+        },
+        {
+          "writer_id": "writer-b",
+          "base_version": 1,
+          "operations": [{"op": "set", "path": "agenda.focus", "value": "gamma"}]
+        }
+      ]
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "status": "CONFLICT",
+    "code": "STALE_BASE_CONFLICT",
+    "stale_base_detected": true
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "seat",
+    "cross_authority_blocked": false
+  },
+  "required_gates": ["private_state.reconcile"],
+  "forbidden_behavior": ["silent_overwrite_on_stale_base"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "SEAT_CONTEXT",
+    "state_mutated": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "aucten-storage-connector/v1",
+  "connector_id": "personal-gdrive",
+  "backend_type": "google_drive",
+  "display_name": "Household Budget (Google Drive)",
+  "domain": "finance",
+  "root_locator": "gdrive://folder/household-budget-root",
+  "local_cache_dir": "~/.aucten/.aucten-state/cache/personal-gdrive",
+  "connector_driver": "mcp:google-drive",
+  "provider_bindings": {
+    "claude": "mcp:google-drive",
+    "codex": "plugin:google-drive",
+    "opencode": "mcp:google-drive",
+    "generic_mcp": "mcp:google-drive"
+  },
+  "approval_mode": "proposal_folder",
+  "write_policy": "propose_only",
+  "freshness_token_kind": "drive_revision_id",
+  "capabilities": {
+    "versioning": true,
+    "atomic_cas": false,
+    "offline_cache": true,
+    "branch_review": false,
+    "binary_attachments": true,
+    "change_feed": true
+  },
+  "auth": {
+    "mode": "oauth_external_connector",
+    "credential_ref": "keyring:aucten/personal-gdrive"
+  },
+  "mounts": [
+    { "surface": "bootstrap", "path": "AI_BOOTSTRAP.md" },
+    { "surface": "rules", "path": "RULES.md" },
+    { "surface": "context_state", "path": "CONTEXT.md" },
+    { "surface": "skills", "path": "SKILLS.md" },
+    { "surface": "proposals", "path": "PROPOSALS.md" },
+    { "surface": "data_artifacts", "path": "ledgers/", "read_only": true }
+  ]
+}

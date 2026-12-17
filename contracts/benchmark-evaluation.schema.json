@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Benchmark evaluation bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["benchmark_revision", "holdout_sha256", "cases", "expectations", "outputs", "report", "decision"],
+  "properties": {
+    "benchmark_revision": {"type": "string", "pattern": "\\S"},
+    "holdout_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "items"],
+      "properties": {
+        "artifact_type": {"const": "BENCHMARK_CASE_SET"},
+        "items": {"$ref": "#/$defs/items"}
+      }
+    },
+    "expectations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "items", "sut_access", "repair_worker_access", "immutability", "authority_scope", "consumer_policy", "mutation_policy"],
+      "properties": {
+        "artifact_type": {"const": "BENCHMARK_EXPECTATION_SET"},
+        "items": {"$ref": "#/$defs/items"},
+        "sut_access": {"const": "FORBIDDEN"},
+        "repair_worker_access": {"const": "FORBIDDEN"},
+        "immutability": {"const": "FROZEN"},
+        "authority_scope": {"const": "BENCHMARK_SCORING_ONLY"},
+        "consumer_policy": {"const": "EVALUATOR_ONLY"},
+        "mutation_policy": {"const": "NEW_REVISION_ONLY"}
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "items", "frozen_before_exposure"],
+      "properties": {
+        "artifact_type": {"const": "BENCHMARK_RUN_OUTPUT_SET"},
+        "items": {"$ref": "#/$defs/items"},
+        "frozen_before_exposure": {"const": true}
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "independence", "result"],
+      "properties": {
+        "artifact_type": {"const": "BENCHMARK_EVALUATION_REPORT"},
+        "independence": {"enum": ["FULL", "PARTIAL", "NONE"]},
+        "result": {"enum": ["BENCHMARK_PASS", "BENCHMARK_FAIL", "NOT_MEASURED"]}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_type", "claim", "authority_scope"],
+      "properties": {
+        "artifact_type": {"const": "BENCHMARK_DECISION"},
+        "claim": {"enum": ["BENCHMARK_PASS", "BENCHMARK_FAIL", "NOT_MEASURED"]},
+        "authority_scope": {"const": "BENCHMARK_SCORING_ONLY"}
+      }
+    }
+  },
+  "$defs": {
+    "items": {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "\\S"}, "additionalProperties": {"type": "string"}}
+  }
+}

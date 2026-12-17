@@ -1,0 +1,12 @@
+# Routing registry: a map, not the truth.
+version = 1
+project = "Harbor Lights EP"
+owner = "Maya"
+language = "es-AR"
+
+[[projects]]
+id = "harbor-lights"
+label = "Harbor Lights EP"
+readme = "README.md"
+context = "context.md"
+canon = "canon/sonic-palette.md"

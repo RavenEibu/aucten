@@ -1,0 +1,656 @@
+# Aucten kit manifest: what enters the kit, from where, and its disposition.
+# The kit is CUT from ai-context by this manifest; it is not a merge of repositories.
+# disposition: candidate | decided | core | module | adapter | dev-tool | history | deferred | excluded
+# Plan: RavenEibu/ai-framework-control extraction/kit-anexable-plan-20261216.md (lane K0 gives every
+# Gen10 surface a disposition; this list starts with the ~15 named in the plan).
+
+schema = 1
+source_repo = "RavenEibu/ai-context"
+source_ref = "f410dcb"          # observed main on 2026-12-17; pin the copied commit per surface
+base_generation = 10
+
+[[surface]]
+id = "bootstrap-template"
+layer = "core"
+source = "AI_BOOTSTRAP.md"
+target = "core/AI_BOOTSTRAP.template.md"
+disposition = "core"
+source_commit = "f410dcb"
+note = "Generalized English template filled by `aucten init`."
+
+[[surface]]
+id = "discovery-routing"
+layer = "core"
+source = "DISCOVERY_ROUTING.md"
+target = "core/DISCOVERY_ROUTING.md"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "safe-write"
+layer = "core"
+source = "SAFE_WRITE.md"
+target = "core/SAFE_WRITE.md"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "conventions"
+layer = "core"
+source = "CONVENTIONS.md"
+target = "core/CONVENTIONS.md"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "contracts"
+layer = "contracts"
+source = "framework/contracts/{work-context,deployment-v2,durable-delta,environment,evolution}.schema.json"
+target = "contracts/"
+disposition = "core"
+source_commit = "f410dcb"
+note = "deployment-v2 includes the per-user language field (docs/i18n.md)."
+
+[[surface]]
+id = "seat-context"
+layer = "module"
+source = "framework/contracts/seat-context.schema.json"
+target = "modules/private-state/"
+disposition = "adapter"
+source_commit = "f410dcb"
+note = "Owner decision 1 (2026-12-16): optional adapter, private state only; not required by the kit."
+
+[[surface]]
+id = "evolution"
+layer = "tools"
+source = "framework/evolution.json (consumer contract only), tools/framework_evolution.py"
+target = "tools/"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "setup-v1"
+layer = "tools"
+source = "tools/framework_setup.py, tools/workspace_mapper.py"
+target = "tools/"
+disposition = "core"
+source_commit = "f410dcb"
+note = "Owner decision 2 (2026-12-16): v1 as published in Gen10, complemented by stdlib-only `aucten init`."
+
+[[surface]]
+id = "client-genx"
+layer = "clients"
+source = "clients/genx"
+target = "clients/genx/"
+disposition = "module"
+source_commit = "f410dcb"
+note = "Owner decision (2026-12-16): the genx client enters the kit."
+
+[[surface]]
+id = "routing-lint"
+layer = "tools"
+source = "tools/route_context.py, tools/context_lint.py (pre_push_check in modules/team/tools/)"
+target = "tools/context_lint.py"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "core-rules"
+layer = "core"
+source = "Aucten universal baseline rules + per-user rules layer"
+target = "core/CORE_RULES.md"
+disposition = "core"
+note = "Seeded to $AUCTEN_HOME/rules/core.md alongside user-grown $AUCTEN_HOME/rules/user.md."
+
+[[surface]]
+id = "context-compiler"
+layer = "tools"
+source = "origin/gen11/context-compiler (tools/context_compiler.py + P1 rule cards/fidelity/recovery)"
+target = "tools/context_compiler.py"
+disposition = "core"
+source_commit = "e8e8d55"
+
+[[surface]]
+id = "context-epoch"
+layer = "tools"
+source = "tools/context_epoch.py + WorkContext optional uint64 epoch (#33)"
+target = "tools/context_epoch.py"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "evidence-contracts"
+layer = "tools"
+source = "tools/evidence_contracts.py (F-025) + tools/peer_drift.py"
+target = "tools/evidence_contracts.py"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "context-doctor"
+layer = "tools"
+source = "F-017 semantic-context-doctor (built natively for Aucten)"
+target = "tools/context_doctor.py"
+disposition = "core"
+
+[[surface]]
+id = "bounded-discovery"
+layer = "tools"
+source = "F-027 approved-root-bounded-discovery (built natively for Aucten)"
+target = "tools/bounded_discovery.py"
+disposition = "core"
+
+[[surface]]
+id = "privacy-projection"
+layer = "tools"
+source = "#18 provenance-preserving-privacy (core/PRIVACY_PROJECTION.md + tools/privacy_project.py)"
+target = "tools/privacy_project.py"
+disposition = "core"
+
+[[surface]]
+id = "eval-integrity"
+layer = "tools"
+source = "#17 benchmark-evaluation-integrity (core/BENCHMARK_INTEGRITY.md + tools/eval_integrity.py)"
+target = "tools/eval_integrity.py"
+disposition = "core"
+
+[[surface]]
+id = "onboarding-preflight"
+layer = "tools"
+source = "F-015 rich-first-run + #13 preflight + #15 blueprint scaffold + unified upstream-lock"
+target = "tools/onboarding.py"
+disposition = "core"
+
+[[surface]]
+id = "steward-review"
+layer = "module"
+source = "F-016 shadow-learning-steward-review (contracts + tools/aucten/review.py)"
+target = "tools/aucten/review.py"
+disposition = "module"
+
+[[surface]]
+id = "task-threads"
+layer = "tools"
+source = "F-028 task-thread-lifecycle (contracts/task-thread.schema.json + tools/task_threads.py)"
+target = "tools/task_threads.py"
+disposition = "core"
+
+[[surface]]
+id = "ephemeral-workspace"
+layer = "tools"
+source = "F-033 ephemeral-workspace-lifecycle (contracts/ephemeral-workspace.schema.json + tools/ephemeral_workspace.py)"
+target = "tools/ephemeral_workspace.py"
+disposition = "core"
+
+[[surface]]
+id = "blocker-handoff"
+layer = "tools"
+source = "F-036 active-blocker-protocol (contracts + tools/handoff_preflight.py)"
+target = "tools/handoff_preflight.py"
+disposition = "core"
+
+[[surface]]
+id = "execution-plan"
+layer = "tools"
+source = "#12 execution-policy without mandatory SeatContext + #23 output profiles"
+target = "tools/execution_plan.py"
+disposition = "core"
+
+[[surface]]
+id = "replay-harness"
+layer = "tools"
+source = "F-029 replay-regression-harness (contracts/replay-case.schema.json + tools/replay_harness.py)"
+target = "tools/replay_harness.py"
+disposition = "core"
+
+[[surface]]
+id = "tooling-baseline"
+layer = "core"
+source = "F-037 cross-platform-tooling-baseline (.gitattributes + core/TOOLING_BASELINE.md)"
+target = "core/TOOLING_BASELINE.md"
+disposition = "core"
+
+[[surface]]
+id = "templates"
+layer = "templates"
+source = "templates/*"
+target = "templates/"
+disposition = "core"
+source_commit = "f410dcb"
+
+[[surface]]
+id = "learning"
+layer = "module"
+source = "EVOLUTION_CAPTURE.md + agent-hub skills/CLI + full repository survey"
+target = "modules/skills-learning/"
+disposition = "module"
+source_commit = "f410dcb"
+note = "29 active generic skills, 99-skill MIT catalog, starter library.md, and single `aucten` CLI."
+
+[[surface]]
+id = "team-model"
+layer = "module"
+source = "framework/cooperative-work-v2.md + owner's team tooling (decision 12, F-019, F-034..F-037)"
+target = "modules/team/"
+disposition = "module"
+note = "Owner decisions 1 and 12: ported and generalized with synthetic tests and `cooperative-sync` skill."
+
+[[surface]]
+id = "knowledge-retrieval"
+layer = "module"
+source = "F-038 derived retrieval contract (built natively for Aucten)"
+target = "modules/knowledge/"
+disposition = "module"
+note = "Disposable SQLite FTS5 / stdlib BM25 index, 1-hop explicit expansion, cited packs (`aucten index`, `aucten ask`)."
+
+[[surface]]
+id = "profile-27b"
+layer = "core"
+source = "local-model-run skill + compact P0 core/capsule rules"
+target = "core/"
+disposition = "core"
+note = "Local models from 27B up supported via compact P0 core, `local-model-run`, and `compact-capsule`."
+
+# ---------------------------------------------------------------------------
+# Lane K0: disposition of every surface published in framework generation 10
+# (ai-context framework-evolution 95afdf643968, 57 surfaces). Decided 2026-12-17 by the
+# integrator from the owner decisions of 2026-12-16/17; the owner can change any row.
+
+[[gen10]]
+path = "framework/README.md"
+features = ["F-001", "F-002", "F-003", "F-004", "F-005", "F-014"]
+disposition = "core"
+target = "core/FRAMEWORK.md"
+reason = "Framework overview; rewritten in English without the seat-first framing (cooperative model is the default)."
+
+[[gen10]]
+path = "framework/evolution.md"
+features = ["F-010"]
+disposition = "core"
+target = "core/EVOLUTION.md"
+reason = "Consumer contract for framework evolution (observed vs adopted)."
+
+[[gen10]]
+path = "framework/multi-seat-seat-context.md"
+features = ["F-001", "F-013", "F-014", "F-023"]
+disposition = "history"
+target = "docs/history/"
+reason = "Seat-first model superseded by cooperative-work-v2 (owner decision 1/3, 2026-12-16); private part survives as the private-state adapter."
+
+[[gen10]]
+path = "framework/evidence-layer-claims.md"
+features = ["F-009"]
+disposition = "core"
+target = "core/EVIDENCE.md"
+reason = "Claim gate: evidence layers and precedence."
+
+[[gen10]]
+path = "framework/contracts/evolution.schema.json"
+features = ["F-010"]
+disposition = "core"
+target = "contracts/"
+reason = "Contract."
+
+[[gen10]]
+path = "framework/contracts/deployment.schema.json"
+features = ["F-004", "F-014"]
+disposition = "excluded"
+target = ""
+reason = "Kit ships deployment-v2 only."
+
+[[gen10]]
+path = "framework/contracts/durable-delta.schema.json"
+features = ["F-003"]
+disposition = "core"
+target = "contracts/"
+reason = "Contract."
+
+[[gen10]]
+path = "framework/contracts/environment.schema.json"
+features = ["F-005", "F-020"]
+disposition = "core"
+target = "contracts/"
+reason = "Contract."
+
+[[gen10]]
+path = "framework/contracts/seat-context.schema.json"
+features = ["F-001"]
+disposition = "adapter"
+target = "modules/private-state/"
+reason = "Optional adapter, private state only (owner decision 1)."
+
+[[gen10]]
+path = "framework/contracts/work-context.schema.json"
+features = ["F-002"]
+disposition = "core"
+target = "contracts/"
+reason = "Contract."
+
+[[gen10]]
+path = "framework/multi-environment-seats.md"
+features = ["F-005", "F-020"]
+disposition = "module"
+target = "modules/private-state/"
+reason = "Multi-environment semantics kept for the private-state adapter."
+
+[[gen10]]
+path = "framework/source-coherence.md"
+features = ["F-008"]
+disposition = "core"
+target = "core/SOURCE_COHERENCE.md"
+reason = "Preflight: local vs remote coherence."
+
+[[gen10]]
+path = "projects/ai-orchestration/branch-lifecycle.md"
+features = ["F-032"]
+disposition = "module"
+target = "modules/team/"
+reason = "Branch lifecycle belongs to the team module."
+
+[[gen10]]
+path = "tools/capability_action.py"
+features = ["F-007"]
+disposition = "module"
+target = "modules/capabilities/"
+reason = "Execute-or-handoff by capability (K5 lane; ADR-002 rewrite pending)."
+
+[[gen10]]
+path = "tools/evidence_claim_gate.py"
+features = ["F-009"]
+disposition = "core"
+target = "tools/"
+reason = "Gate tool."
+
+[[gen10]]
+path = "tools/framework_evolution.py"
+features = ["F-010"]
+disposition = "core"
+target = "tools/"
+reason = "Evolution observer."
+
+[[gen10]]
+path = "tools/framework_setup.py"
+features = ["F-014"]
+disposition = "core"
+target = "tools/init/"
+reason = "Base of `aucten init` (setup v1, owner decision 2)."
+
+[[gen10]]
+path = "tools/seat_state.py"
+features = ["F-001", "F-003"]
+disposition = "adapter"
+target = "modules/private-state/"
+reason = "Private-state store (seat adapter)."
+
+[[gen10]]
+path = "tools/source_coherence.py"
+features = ["F-008"]
+disposition = "core"
+target = "tools/"
+reason = "Coherence preflight."
+
+[[gen10]]
+path = "tools/workspace_mapper.py"
+features = ["F-004"]
+disposition = "core"
+target = "tools/init/"
+reason = "Mapper v1 (owner decision 2)."
+
+[[gen10]]
+path = "framework/work-context-freshness.md"
+features = ["F-002"]
+disposition = "core"
+target = "core/FRESHNESS.md"
+reason = "Freshness gate."
+
+[[gen10]]
+path = "tools/work_context_freshness.py"
+features = ["F-002"]
+disposition = "core"
+target = "tools/"
+reason = "Freshness tool."
+
+[[gen10]]
+path = "framework/generation-8.md"
+features = ["F-024", "F-025", "F-026"]
+disposition = "history"
+target = "docs/history/"
+reason = "Generation notes; CHANGELOG source."
+
+[[gen10]]
+path = "tools/phase_context_plan.py"
+features = ["F-024"]
+disposition = "core"
+target = "tools/"
+reason = "Context economy (K3)."
+
+[[gen10]]
+path = "tools/route_context.py"
+features = ["F-024", "F-002"]
+disposition = "core"
+target = "tools/"
+reason = "Deterministic router (compare with the team proving-ground version first)."
+
+[[gen10]]
+path = "tools/synthetic_answer_citation_gate.py"
+features = ["F-025", "F-009"]
+disposition = "core"
+target = "tools/"
+reason = "Citation gate."
+
+[[gen10]]
+path = "tools/context_budget_probe.py"
+features = ["F-024", "F-026"]
+disposition = "dev-tool"
+target = "tools/dev/"
+reason = "Budget probe for evaluation."
+
+[[gen10]]
+path = "framework/authority-first-workspace.md"
+features = ["F-006", "F-004", "F-008"]
+disposition = "core"
+target = "core/AUTHORITY.md"
+reason = "Authority-first workspace."
+
+[[gen10]]
+path = "framework/response-checkpoint.md"
+features = ["F-002", "F-003", "F-021"]
+disposition = "core"
+target = "core/RESPONSE_CHECKPOINT.md"
+reason = "Response checkpoint contract."
+
+[[gen10]]
+path = "framework/generation-9.md"
+features = ["F-006", "F-002", "F-007"]
+disposition = "history"
+target = "docs/history/"
+reason = "Generation notes; CHANGELOG source."
+
+[[gen10]]
+path = "framework/generation-9-implementation.md"
+features = ["F-006", "F-002", "F-007", "F-021"]
+disposition = "history"
+target = "docs/history/"
+reason = "Generation notes."
+
+[[gen10]]
+path = "tools/authority_workspace.py"
+features = ["F-006", "F-004"]
+disposition = "core"
+target = "tools/"
+reason = "Authority workspace tool."
+
+[[gen10]]
+path = "tools/response_checkpoint.py"
+features = ["F-002", "F-003", "F-021"]
+disposition = "core"
+target = "tools/"
+reason = "Checkpoint tool."
+
+[[gen10]]
+path = "tests/test_gen9_features.py"
+features = ["F-026", "F-006", "F-002"]
+disposition = "dev-tool"
+target = "tests/"
+reason = "Travels with its tools."
+
+[[gen10]]
+path = "framework/generation-10-candidate.md"
+features = ["F-010", "F-031"]
+disposition = "history"
+target = "docs/history/"
+reason = "Generation notes; CHANGELOG source for 0.10.0."
+
+[[gen10]]
+path = "framework/genx10-predisplay.md"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "Predisplay design, part of the genx client."
+
+[[gen10]]
+path = "clients/genx/README.md"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/CHANGELOG.md"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx_core/__init__.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx_core/cli.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx_core/detail.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx_core/gate01.py"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/genx_core/host_store.py"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/adapters/__init__.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/adapters/claude_code.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/adapters/codex.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/pins.json"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/VERSION"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "clients/genx/SHA256SUMS"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tools/genx10_facade.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tools/predisplay_controller.py"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tools/agent_process.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tests/test_genx10_facade.py"
+features = ["F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tests/test_genx10_predisplay.py"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tests/test_genx10_predisplay_process.py"
+features = ["F-030", "F-031"]
+disposition = "module"
+target = "clients/genx/"
+reason = "genx client enters the kit (owner decision, 2026-12-16); its tests and helpers travel with it."
+
+[[gen10]]
+path = "tests/test_gx_offline_recovery_and_corruption.py"
+features = ["F-003", "F-029"]
+disposition = "dev-tool"
+target = "tests/"
+reason = "Travels with seat_state / recovery."

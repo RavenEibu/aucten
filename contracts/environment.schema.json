@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/environment.schema.json",
+  "title": "ExecutionEnvironment",
+  "description": "Declaration of a user or deployment execution environment, its availability, and its capability references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "deployment_id",
+    "seat_id",
+    "environment_id",
+    "environment_class",
+    "status",
+    "profile_ref",
+    "capability_refs",
+    "observed_at",
+    "freshness",
+    "authority"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Identifier of the deployment."
+    },
+    "seat_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Identifier of the owning user or seat."
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+      "description": "Unique identifier for this execution environment."
+    },
+    "environment_class": {
+      "description": "Category of execution environment.",
+      "enum": ["LOCAL_DEVICE", "CLOUD_WORKSPACE", "REMOTE_RUNTIME", "OTHER"]
+    },
+    "status": {
+      "description": "Observed availability status of the environment.",
+      "enum": ["AVAILABLE", "STALE", "UNAVAILABLE", "RETIRED"]
+    },
+    "profile_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Reference to the environment profile document or descriptor."
+    },
+    "capability_refs": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "description": "Unique references to capabilities exposed by this environment.",
+      "items": {"type": "string", "minLength": 1, "maxLength": 512}
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp when this environment state was observed."
+    },
+    "freshness": {
+      "description": "Freshness classification of the observation.",
+      "enum": ["STABLE", "REVISION_BOUND", "RUNTIME_SNAPSHOT", "VOLATILE", "UNKNOWN"]
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Canonical authority reference for this environment record."
+    }
+  }
+}

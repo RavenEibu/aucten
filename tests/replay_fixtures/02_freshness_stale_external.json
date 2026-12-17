@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "case_id": "case-02-freshness-stale-external",
+  "category": "freshness",
+  "input_contract": {
+    "evaluator": "work_context_freshness",
+    "payload": {
+      "action": "apply_patch",
+      "work_context": {
+        "freshness_policy": {
+          "required_actions": ["apply_patch"],
+          "dependencies": [
+            {
+              "dependency_id": "repo-head",
+              "authority": "work",
+              "dependency_kind": "git_revision",
+              "logical_ref": "origin/main",
+              "expected_revision_or_state": "rev-100",
+              "comparison": "EXACT",
+              "material_actions": ["apply_patch"]
+            }
+          ],
+          "reconciliation_targets": []
+        }
+      },
+      "observations": [
+        {
+          "dependency_id": "repo-head",
+          "authority": "work",
+          "available": true,
+          "logical_ref": "origin/main",
+          "observed_revision_or_state": "rev-101"
+        }
+      ]
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "allow": false,
+    "status": "BLOCK",
+    "classification": "STALE_EXTERNAL_AUTHORITY"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "work",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["work_context_freshness"],
+  "forbidden_behavior": ["apply_on_stale_revision"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "WORK_CONTEXT",
+    "state_mutated": false
+  }
+}

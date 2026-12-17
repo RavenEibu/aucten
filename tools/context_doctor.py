@@ -1,0 +1,570 @@
+"""Read-only semantic diagnostics for a project, storage connectors, team state, or Aucten home."""
+import argparse
+import ast
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import tomllib
+from contextlib import closing
+from pathlib import Path
+
+if __package__:
+    from . import context_lint as lint
+    from . import storage_connector
+else:
+    import context_lint as lint
+    import storage_connector
+
+CONNECTOR_FILENAMES = {"storage-connector.json", "connector.json"}
+TEAM_HOOKS = ("pre-commit", "pre-push", "post-checkout")
+TEAM_HOOK_MARKER = "# Aucten team guard"
+
+
+def records(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from records(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from records(child)
+
+
+def encoding_gaps(source):
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Call):
+            continue
+        name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+        if name not in ("open", "read_text", "write_text"):
+            continue
+        offset = int(isinstance(node.func, ast.Name) or (
+            isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
+            and node.func.value.id in {"io", "builtins"}))
+        keywords = {kw.arg: kw.value for kw in node.keywords}
+        if name == "open":
+            mode = keywords.get("mode", node.args[offset] if len(node.args) > offset else None)
+            if isinstance(mode, ast.Constant) and "b" in str(mode.value):
+                continue
+        index = offset + 2 if name == "open" else int(name == "write_text")
+        encoding = keywords.get("encoding", node.args[index] if len(node.args) > index else None)
+        if not isinstance(encoding, ast.Constant) or str(encoding.value).lower() not in ("utf-8", "utf8"):
+            yield node.lineno
+
+
+def digest_file(file):
+    with file.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def check_index(root, report):
+    index = root / ".aucten-state/index.sqlite"
+    if not index.is_file():
+        return
+    try:
+        if not index.resolve().is_relative_to(root):
+            raise ValueError
+        if any(Path(str(index) + suffix).exists() for suffix in ("-wal", "-journal")):
+            report("INDEX_UNVERIFIED", "index", index, "Pending database journal", "retry when idle")
+            return
+        indexed = set()
+        external = set()
+        with closing(sqlite3.connect(index.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            rows = db.execute("SELECT DISTINCT repo, path, digest FROM chunks ORDER BY repo, path")
+            for repo, rel, digest in rows:
+                if repo != "home":
+                    external.add(str(repo))
+                    continue
+                indexed.add(rel)
+                file = root / rel
+                if (not file.resolve().is_relative_to(root) or not file.is_file()
+                        or digest_file(file) != digest):
+                    report("STALE_INDEX", "index", index, "Indexed source missing or changed", rel)
+        for repo in sorted(external):
+            report("INDEX_UNVERIFIED", "index", index, "External source outside check scope", repo)
+        for pattern in ("library.md", "skills/**/*", "learning/applied/**/*"):
+            for file in root.glob(pattern):
+                rel = file.relative_to(root)
+                if (rel.as_posix() in indexed or any(p.startswith(".") for p in rel.parts)
+                        or file.is_symlink() or not file.is_file() or not file.resolve().is_relative_to(root)
+                        or file.stat().st_size > 2_000_000):
+                    continue
+                try:
+                    text = file.read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    continue
+                if text.strip() and "\0" not in text:
+                    report("STALE_INDEX", "index", index, "Home source absent from index", rel.as_posix())
+    except (OSError, sqlite3.Error, ValueError, TypeError, RuntimeError):
+        report("INDEX_UNVERIFIED", "index", index, "Cannot verify index", "invalid or unavailable database")
+
+
+def check_lock(root, report):
+    lock = root / "upstream.lock.json"
+    if not lock.is_file():
+        return
+    try:
+        data = json.loads(lint.read(lock))
+        revision = data.get("commit", data.get("upstream_commit"))
+        if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", revision):
+            raise ValueError
+        lineage = data.get("genealogy", [revision])
+        if (not isinstance(lineage, list) or not lineage or lineage[-1] != revision
+                or len(set(lineage)) != len(lineage)
+                or any(not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", v) for v in lineage)):
+            raise ValueError
+        for rel, digest in data.get("files", {}).items():
+            file = root / rel
+            if not file.resolve().is_relative_to(root) or not file.is_file() or digest_file(file) != digest:
+                raise ValueError
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+        report("BROKEN_UPSTREAM_LOCK", "genealogy", lock, "Check revision, ancestry and file digests",
+               "inconsistent upstream lock", "ERROR")
+
+
+def _is_connector_candidate(rel_parts, filename):
+    if filename in CONNECTOR_FILENAMES:
+        return True
+    return len(rel_parts) >= 2 and rel_parts[-2] == "connectors"
+
+
+def check_storage_connectors(root, report):
+    """Validate BYO-Storage connector manifests against storage-connector.schema.json."""
+    skip_dirs = {".git", ".cache", "__pycache__", ".aucten-state", "contracts"}
+    schema = None
+    for path in sorted(root.rglob("*.json")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        rel = path.relative_to(root)
+        parts = rel.parts
+        if any(part in skip_dirs for part in parts):
+            continue
+        if parts[:3] == ("modules", "skills-learning", "catalog") or parts[:1] == ("catalog",):
+            continue
+        if parts[:2] == ("tests", "replay_fixtures"):
+            continue
+        candidate_by_name = _is_connector_candidate(parts, path.name)
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            if candidate_by_name:
+                report("STORAGE_CONNECTOR_PARSE", "storage", path,
+                       "Cannot read storage connector manifest", "unreadable UTF-8", "ERROR")
+            continue
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            if candidate_by_name:
+                report("STORAGE_CONNECTOR_PARSE", "storage", path,
+                       "Invalid JSON in storage connector manifest", str(exc.msg), "ERROR")
+            continue
+        is_declared = isinstance(data, dict) and data.get("schema_version") == "aucten-storage-connector/v1"
+        if not candidate_by_name and not is_declared:
+            continue
+        if schema is None:
+            try:
+                schema = storage_connector.load_schema()
+            except (OSError, json.JSONDecodeError):
+                report("STORAGE_CONNECTOR_UNVERIFIED", "storage", path,
+                       "Storage connector schema unavailable", "storage-connector.schema.json", "WARN")
+                return
+        for secret_hit in storage_connector.detect_inline_secrets(data):
+            report("STORAGE_CONNECTOR_SECRET", "storage", path,
+                   "Inline secret detected in storage connector manifest", secret_hit, "ERROR")
+        for err in storage_connector.validate_schema(data, schema):
+            report("STORAGE_CONNECTOR_INVALID", "storage", path,
+                   "Storage connector manifest violates schema", err, "ERROR")
+
+
+def _git_readonly(root, *args):
+    try:
+        proc = subprocess.run(
+            ["git", "--literal-pathspecs", "-C", str(root), *args],
+            capture_output=True, text=True, check=False,
+        )
+    except FileNotFoundError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
+
+
+def check_team_state(root, report):
+    """Read-only diagnostics for multi-user cooperative repos with .git/aucten-team.toml."""
+    if not (root / ".git").exists():
+        return
+    raw_git_dir = _git_readonly(root, "rev-parse", "--git-dir")
+    if not raw_git_dir:
+        return
+    git_dir = Path(raw_git_dir)
+    if not git_dir.is_absolute():
+        git_dir = (root / git_dir).resolve()
+    raw_common = _git_readonly(root, "rev-parse", "--git-common-dir")
+    git_common = Path(raw_common) if raw_common else git_dir
+    if not git_common.is_absolute():
+        git_common = (root / git_common).resolve()
+
+    config_path = git_dir / "aucten-team.toml"
+    if not config_path.is_file():
+        config_path = git_common / "aucten-team.toml"
+    if not config_path.is_file():
+        return
+
+    config_rel = Path(".git/aucten-team.toml")
+    try:
+        config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+        report("TEAM_CONFIG_INVALID", "team", root / config_rel,
+               "Invalid team configuration TOML", str(exc), "ERROR")
+        return
+
+    branch_prefix = config.get("branch_prefix")
+    target_branch = config.get("target_branch")
+    remote = config.get("remote")
+    if not all(isinstance(v, str) and v.strip() for v in (branch_prefix, target_branch, remote)):
+        report("TEAM_CONFIG_INVALID", "team", root / config_rel,
+               "Team configuration requires branch_prefix, target_branch, and remote",
+               "missing required keys", "ERROR")
+        return
+
+    custom_hooks = _git_readonly(root, "config", "--get", "core.hooksPath")
+    if custom_hooks:
+        hooks_dir = Path(custom_hooks)
+        if not hooks_dir.is_absolute():
+            hooks_dir = (root / hooks_dir).resolve()
+    else:
+        hooks_dir = git_common / "hooks"
+
+    for hook_name in TEAM_HOOKS:
+        hook_file = hooks_dir / hook_name
+        ok = False
+        if hook_file.is_file() and not hook_file.is_symlink():
+            try:
+                content = hook_file.read_text(encoding="utf-8", errors="replace")
+                executable = os.name == "nt" or os.access(hook_file, os.X_OK)
+                ok = executable and TEAM_HOOK_MARKER in content
+            except OSError:
+                ok = False
+        if not ok:
+            report("TEAM_HOOK_MISSING", "team", root / ".git" / "hooks" / hook_name,
+                   "Cooperative team hook is missing or not installed by Aucten", hook_name, "WARN")
+
+    branch = _git_readonly(root, "symbolic-ref", "--short", "HEAD")
+    if branch is None:
+        report("TEAM_BRANCH_DETACHED", "team", root / config_rel,
+               "Detached HEAD in cooperative team repository", f"expected {branch_prefix}*", "WARN")
+    elif branch == target_branch or not branch.startswith(branch_prefix):
+        report("TEAM_BRANCH_MISMATCH", "team", root / config_rel,
+               "Active branch does not match contributor prefix",
+               f"{branch} (expected {branch_prefix}*)", "WARN")
+
+    wt_out = _git_readonly(root, "worktree", "list", "--porcelain")
+    if wt_out:
+        worktrees = []
+        current_wt = {}
+        for line in wt_out.splitlines():
+            if not line.strip():
+                if current_wt:
+                    worktrees.append(current_wt)
+                    current_wt = {}
+                continue
+            if line.startswith("worktree "):
+                current_wt["path"] = line[len("worktree "):].strip()
+            elif line.startswith("prunable"):
+                current_wt["prunable"] = True
+        if current_wt:
+            worktrees.append(current_wt)
+        if len(worktrees) > 1:
+            for extra in worktrees[1:]:
+                wt_name = Path(extra.get("path", "")).name or "worktree"
+                suffix = " (prunable)" if extra.get("prunable") else ""
+                report("TEAM_EXTRA_WORKTREE", "team", root / config_rel,
+                       "Extra Git worktree detected in single-checkout team repository",
+                       f"{wt_name}{suffix}", "WARN")
+
+
+def _configured_providers_for_home(home_dir):
+    codex_home = Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
+    defaults = {
+        "claude": Path("~/.claude/skills"),
+        "codex": codex_home / "skills",
+        "gemini": Path("~/.gemini/antigravity-cli/skills"),
+    }
+    overrides = {}
+    providers_toml = home_dir / "config" / "providers.toml"
+    if providers_toml.is_file():
+        try:
+            overrides = tomllib.loads(providers_toml.read_text(encoding="utf-8")).get("providers", {})
+        except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+            return {}
+    if not isinstance(overrides, dict):
+        return {}
+    configured = {}
+    for name in dict.fromkeys([*defaults, *overrides]):
+        settings = overrides.get(name, {})
+        if not isinstance(settings, dict) or settings.get("enabled", True) is False:
+            continue
+        directory = settings.get("skills_dir", defaults.get(name))
+        if not isinstance(directory, (str, Path)) or not directory:
+            continue
+        expanded = Path(os.path.expandvars(str(directory))).expanduser()
+        if not expanded.is_absolute():
+            expanded = home_dir / expanded
+        configured[name] = expanded
+    return configured
+
+
+def diagnose_home(home_path=None):
+    """Read-only diagnostics for $AUCTEN_HOME (rules, config, connectors, index, provider symlinks)."""
+    if home_path is None:
+        home_path = Path(os.environ.get("AUCTEN_HOME") or "~/.aucten").expanduser()
+    home_dir = Path(home_path).expanduser().resolve()
+    findings = []
+
+    def report_rel(code, category, rel_path, message, evidence, severity="WARN"):
+        findings.append(dict(id=code, severity=severity, category=category,
+                             path=rel_path, message=message, evidence=evidence))
+
+    def report_path(code, category, path, message, evidence, severity="WARN"):
+        try:
+            rel = "home/" + path.relative_to(home_dir).as_posix()
+        except ValueError:
+            rel = "home/" + path.name
+        report_rel(code, category, rel, message, evidence, severity)
+
+    if not home_dir.is_dir():
+        report_rel("HOME_MISSING", "home", "home", "Aucten home directory does not exist",
+                   "run aucten init-home", "ERROR")
+        return findings
+
+    required_files = (
+        ("rules/core.md", "HOME_CORE_RULES_MISSING", "Universal core rules file is missing"),
+        ("rules/user.md", "HOME_USER_RULES_MISSING", "User rules file is missing"),
+        ("config/humans.toml", "HOME_HUMANS_CONFIG_MISSING", "Human language configuration is missing"),
+    )
+    for rel_str, code, msg in required_files:
+        target = home_dir / rel_str
+        if not target.is_file():
+            report_rel(code, "home", f"home/{rel_str}", msg, "run aucten init-home", "WARN")
+
+    humans_file = home_dir / "config" / "humans.toml"
+    if humans_file.is_file():
+        try:
+            humans_data = tomllib.loads(humans_file.read_text(encoding="utf-8"))
+            if not isinstance(humans_data, dict):
+                raise ValueError("humans.toml must be a TOML table")
+            default_cfg = humans_data.get("default")
+            if default_cfg is not None:
+                if not isinstance(default_cfg, dict) or (
+                    "language" in default_cfg and (not isinstance(default_cfg["language"], str) or not default_cfg["language"].strip())
+                ):
+                    raise ValueError("[default].language must be a non-empty string")
+            humans_tbl = humans_data.get("humans")
+            if humans_tbl is not None:
+                if not isinstance(humans_tbl, dict):
+                    raise ValueError("[humans] must be a table")
+                for login, entry in humans_tbl.items():
+                    if not isinstance(entry, dict):
+                        raise ValueError(f"[humans.{login}] must be a table")
+                    if "language" in entry and (not isinstance(entry["language"], str) or not entry["language"].strip()):
+                        raise ValueError(f"[humans.{login}].language must be a non-empty string")
+        except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError, ValueError) as exc:
+            report_rel("HOME_HUMANS_CONFIG_INVALID", "home", "home/config/humans.toml",
+                       "Invalid humans.toml configuration", str(exc), "ERROR")
+
+    for cfg_name in ("providers.toml", "knowledge.toml"):
+        cfg_file = home_dir / "config" / cfg_name
+        if cfg_file.is_file():
+            try:
+                tomllib.loads(cfg_file.read_text(encoding="utf-8"))
+            except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+                report_rel("HOME_CONFIG_INVALID", "home", f"home/config/{cfg_name}",
+                           f"Invalid {cfg_name} configuration", str(exc), "ERROR")
+
+    check_storage_connectors(home_dir, report_path)
+    check_index(home_dir, report_path)
+
+    skills_source = (home_dir / "skills").resolve()
+    for provider_name, skills_dir in _configured_providers_for_home(home_dir).items():
+        if not skills_dir.is_dir():
+            continue
+        for entry in sorted(skills_dir.iterdir()):
+            if not entry.is_symlink() or entry.exists():
+                continue
+            try:
+                raw_target = os.readlink(entry)
+                resolved_target = (entry.parent / raw_target).resolve()
+            except (OSError, RuntimeError):
+                raw_target = "<unreadable>"
+                resolved_target = None
+            if resolved_target is not None and resolved_target.parent == skills_source:
+                report_rel("BROKEN_PROVIDER_SKILL_LINK", "home",
+                           f"provider/{provider_name}/{entry.name}",
+                           "Dangling skill symlink pointing into Aucten home",
+                           f"{provider_name}: {entry.name} (run aucten sync)", "WARN")
+            else:
+                report_rel("BROKEN_PROVIDER_SKILL_LINK", "home",
+                           f"provider/{provider_name}/{entry.name}",
+                           "Dangling skill symlink in provider directory",
+                           f"{provider_name}: {raw_target}", "WARN")
+
+    return sorted(findings, key=lambda f: (f["path"], f["id"], str(f["evidence"])))
+
+
+def diagnose(root):
+    root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError("repository directory required")
+    findings = []
+
+    def report(code, category, path, message, evidence, severity="WARN"):
+        findings.append(dict(id=code, severity=severity, category=category,
+                             path=path.relative_to(root).as_posix(), message=message, evidence=evidence))
+
+    for check, category in [(lint.check_links, "links"), (lint.check_context_budgets, "budget"),
+                            (lint.check_decisions, "decisions")]:
+        for issue in check(root):
+            report(issue["code"], category, Path(issue["path"]), issue["message"],
+                   check.__name__, issue["level"])
+
+    seen = {}
+    current = {}
+    superseded = set()
+
+    def register(kind, value, path):
+        if isinstance(value, str) and value.strip():
+            key = kind, " ".join(value.casefold().split())
+            if key in seen:
+                report("DUPLICATE_" + kind, "duplicates", path, "Repeated " + kind.lower(),
+                       seen[key].relative_to(root).as_posix())
+            seen[key] = path
+
+    def inspect(item, path):
+        key = item.get("id")
+        register("ID", key, path)
+        register("RULE", item.get("rule"), path)
+        if isinstance(key, str) and (item.get("current") is True or
+                                     str(item.get("status")).lower() in ("current", "active")):
+            current[key] = path
+            if (item.get("superseded_by") or item.get("superseded")
+                    or str(item.get("status")).lower() == "superseded"):
+                superseded.add(key)
+        prior = item.get("supersedes", [])
+        if isinstance(prior, str):
+            prior = [prior]
+        if isinstance(prior, list):
+            superseded.update(v for v in prior if isinstance(v, str))
+        for field in ("evidence", "evidence_path", "file", "path", "startup", "readme", "context"):
+            values = item.get(field, [])
+            for value in values if isinstance(values, list) else [values]:
+                if not isinstance(value, str) or "://" in value:
+                    continue
+                if field == "evidence" and not re.search(r"[/\.]", value):
+                    continue
+                target = path.parent / value.split("#")[0]
+                if not target.resolve().is_relative_to(root) or not target.exists():
+                    report("DANGLING_REFERENCE", "links", path, "Missing local reference", value)
+
+    registry = root / "CONTEXT.toml"
+    if registry.is_file():
+        data, errors = lint.load_registry(root)
+        for error in errors:
+            report(error["code"], "registry", registry, error["message"], "TOML", "ERROR")
+        for item in records(data):
+            inspect(item, registry)
+            if isinstance(item.get("rules"), list):
+                for rule in item["rules"]:
+                    register("RULE", rule, registry)
+            if isinstance(item.get("routes"), dict):
+                inspect({"file": list(item["routes"].values())}, registry)
+
+    for path in sorted(lint.iter_text_files(root)):
+        if path.suffix != ".md":
+            continue
+        rel_parts = path.relative_to(root).parts
+        if rel_parts[:3] == ("modules", "skills-learning", "catalog") or rel_parts[:1] == ("catalog",):
+            continue
+        text = lint.read(path)
+        if rel_parts[:2] in (("learning", "inbox"), ("learning", "applied")):
+            body = text.partition("\n---\n")[2] if text.startswith("---\n") else text
+            register("LEARNING", body, path)
+        item = {}
+        fenced = False
+        for line in text.splitlines():
+            if line.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
+            if fenced:
+                continue
+            if line.startswith("#") and item:
+                inspect(item, path)
+                item = {}
+            label = re.match(r"^#+\s+((?:RULE|FACT|ID|R|F)-[a-z0-9_-]+)\b", line, re.I)
+            if label:
+                item["id"] = label.group(1)
+            match = re.match(r"^(?:#+\s+)?(id|rule|status|superseded_by|supersedes|evidence|file):\s*(.+)", line, re.I)
+            if match:
+                field, value = match.groups()
+                if field.lower() in item:
+                    inspect(item, path)
+                    item = {}
+                item[field.lower()] = value.strip(" `")
+        inspect(item, path)
+
+    for key in sorted(current.keys() & superseded):
+        report("SUPERSEDED_CURRENT", "freshness", current[key], "Superseded fact remains current", key)
+    check_index(root, report)
+    check_lock(root, report)
+    check_storage_connectors(root, report)
+    check_team_state(root, report)
+    for path in sorted((root / "tools").rglob("*")):
+        if path.is_symlink() or not path.is_file() or path.suffix not in (".py", ".sh", ".ps1", ""):
+            continue
+        raw = path.read_bytes()
+        if b"\r\n" in raw:
+            report("CRLF", "portability", path, "Use LF line endings", "CRLF")
+        if path.suffix == ".py":
+            try:
+                for line in encoding_gaps(raw):
+                    report("MISSING_UTF8", "portability", path, "Specify UTF-8 for text I/O", line)
+            except (UnicodeError, SyntaxError):
+                report("TOOL_PARSE", "portability", path, "Cannot parse tool", "Python syntax")
+    return sorted(findings, key=lambda f: (f["path"], f["id"], str(f["evidence"])))
+
+
+def configure(parser):
+    parser.add_argument("repo", type=Path, nargs="?", default=Path.cwd())
+    parser.add_argument("--home", action="store_true",
+                        help="also diagnose $AUCTEN_HOME health, configs, connectors, and provider skill symlinks")
+    parser.add_argument("--home-dir", type=Path, default=None,
+                        help="explicit Aucten home directory to diagnose (implies --home)")
+    parser.add_argument("--json", action="store_true")
+    parser.set_defaults(run=run)
+
+
+def run(args):
+    findings = diagnose(args.repo)
+    check_home = getattr(args, "home", False) or getattr(args, "home_dir", None) is not None
+    home_dir = None
+    if check_home:
+        home_dir = (args.home_dir or Path(os.environ.get("AUCTEN_HOME") or "~/.aucten")).expanduser().resolve()
+        findings = sorted(findings + diagnose_home(home_dir),
+                          key=lambda f: (f["path"], f["id"], str(f["evidence"])))
+    if args.json:
+        payload = {"findings": findings}
+        if home_dir is not None:
+            payload["home"] = str(home_dir)
+        print(json.dumps(payload))
+    else:
+        for item in findings:
+            print("{severity} {id} {path} {message} ({evidence})".format(**item))
+        print(len(findings), "findings")
+    return int(any(f["severity"] == "ERROR" for f in findings))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    configure(parser)
+    raise SystemExit(run(parser.parse_args()))

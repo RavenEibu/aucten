@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/storage-connector.schema.json",
+  "title": "Aucten Storage Connector Contract",
+  "description": "Declares a pluggable storage backend for Aucten context, rules, knowledge, and governed proposals. Git is the reference backend; local filesystems, Google Drive, Nextcloud/WebDAV, S3-compatible stores, Obsidian vaults, and custom connectors share the same contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "connector_id",
+    "backend_type",
+    "root_locator",
+    "approval_mode",
+    "capabilities",
+    "auth"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aucten-storage-connector/v1"
+    },
+    "connector_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+      "description": "Stable identifier for this storage mount (for example: finance-gdrive, code-git, notes-local)."
+    },
+    "backend_type": {
+      "type": "string",
+      "enum": [
+        "git",
+        "local_fs",
+        "google_drive",
+        "dropbox",
+        "sharepoint_onedrive",
+        "notion",
+        "confluence",
+        "airtable",
+        "nextcloud_webdav",
+        "s3_compatible",
+        "obsidian_vault",
+        "custom_connector"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "domain": {
+      "type": "string",
+      "description": "Optional user domain label (software, finance, architecture, personal, operations, creative)."
+    },
+    "root_locator": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Backend-specific non-secret root locator (repo path/URL, local path, gdrive://folder-id, webdav://..., s3://bucket/prefix)."
+    },
+    "local_cache_dir": {
+      "type": "string",
+      "description": "Optional local mirror/cache directory for offline reads and rebuildable SQLite FTS5 indexing."
+    },
+    "connector_driver": {
+      "type": "string",
+      "description": "Optional executable, Python module, or MCP server name implementing the connector primitives."
+    },
+    "provider_bindings": {
+      "type": "object",
+      "description": "Optional non-secret map from any AI client or MCP host (for example opencode, copilot, openrouter-client, chatgpt, claude, codex, antigravity, local-mcp) to its configured connector identifier.",
+      "additionalProperties": { "type": "string" }
+    },
+    "approval_mode": {
+      "type": "string",
+      "enum": [
+        "git_pr",
+        "proposal_folder",
+        "draft_page_status",
+        "versioned_snapshot",
+        "human_diff_review"
+      ],
+      "description": "How candidate changes wait for explicit human approval before mutating canonical state."
+    },
+    "write_policy": {
+      "type": "string",
+      "enum": [
+        "read_only",
+        "propose_only",
+        "approved_apply"
+      ],
+      "default": "propose_only"
+    },
+    "freshness_token_kind": {
+      "type": "string",
+      "enum": [
+        "git_commit_sha",
+        "content_sha256",
+        "drive_revision_id",
+        "http_etag",
+        "s3_version_id",
+        "wiki_page_version",
+        "record_modified_time",
+        "mtime_and_sha256"
+      ],
+      "description": "Token verified before readback or commit so stale external state blocks writes fail-closed."
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versioning",
+        "atomic_cas",
+        "offline_cache",
+        "branch_review",
+        "binary_attachments"
+      ],
+      "properties": {
+        "versioning": { "type": "boolean" },
+        "atomic_cas": { "type": "boolean" },
+        "offline_cache": { "type": "boolean" },
+        "branch_review": { "type": "boolean" },
+        "binary_attachments": { "type": "boolean" },
+        "change_feed": { "type": "boolean", "default": false }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "description": "Authentication reference only. Inline tokens, passwords, or private keys are forbidden.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "os_keyring",
+            "env_ref",
+            "oauth_external_connector",
+            "ssh_agent"
+          ]
+        },
+        "credential_ref": {
+          "type": "string",
+          "pattern": "^(env|keyring|mcp|oauth|ssh):[A-Za-z0-9_./:-]+$",
+          "description": "Symbolic reference such as env:GDRIVE_OAUTH_PROFILE or keyring:aucten/finance-drive; never a raw secret."
+        }
+      }
+    },
+    "mounts": {
+      "type": "array",
+      "description": "Optional logical surface mappings within the backend root.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["surface", "path"],
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": [
+              "bootstrap",
+              "context_index",
+              "context_state",
+              "rules",
+              "skills",
+              "knowledge",
+              "learning_inbox",
+              "proposals",
+              "data_artifacts"
+            ]
+          },
+          "path": { "type": "string", "minLength": 1 },
+          "read_only": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  }
+}

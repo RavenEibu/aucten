@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/evolution.schema.json",
+  "title": "FrameworkEvolutionChannel",
+  "description": "Consumer-facing contract for observing, verifying freshness of, and explicitly adopting framework evolution releases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "channel_id",
+    "generation",
+    "status",
+    "published_at",
+    "source",
+    "compatibility",
+    "features",
+    "surfaces",
+    "consumer_contract"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "channel_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "default": "aucten-framework-evolution",
+      "description": "Stable identifier of the framework evolution channel."
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic framework generation number."
+    },
+    "status": {
+      "description": "Lifecycle status of this evolution generation.",
+      "enum": ["EVOLVING_ACCEPTED", "PUBLISHED", "FROZEN", "SUPERSEDED"]
+    },
+    "published": {
+      "type": "boolean",
+      "description": "Whether this generation has been published to consumers."
+    },
+    "gate07_waiver": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional explicit governance waiver identifier or rationale."
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional reference client paired with this generation.",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Client name."
+        },
+        "version": {
+          "type": "string",
+          "description": "Client version string."
+        }
+      }
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Publication date (YYYY-MM-DD)."
+    },
+    "previous_generation": {
+      "description": "Preceding generation number, or null for the initial generation.",
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "null"}
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Upstream repository and transport reference publishing this channel.",
+      "required": ["repository", "transport_ref", "transport_ref_role"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "Upstream repository slug (owner/repo)."
+        },
+        "transport_ref": {
+          "const": "framework-evolution",
+          "description": "Git ref carrying the evolution channel metadata."
+        },
+        "transport_ref_role": {
+          "const": "SEMANTIC_EVOLUTION_CHANNEL_REF",
+          "description": "Role of the transport ref."
+        },
+        "base_ref": {
+          "const": "main",
+          "description": "Base integration branch of the upstream repository."
+        },
+        "base_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Full 40-character lowercase SHA-1 commit of the base snapshot."
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Compatibility classification and adoption requirement.",
+      "required": ["class", "adoption_required"],
+      "properties": {
+        "class": {
+          "description": "Compatibility impact for downstream consumers.",
+          "enum": ["ADDITIVE", "MIGRATION_REQUIRED", "BREAKING"]
+        },
+        "adoption_required": {
+          "const": true,
+          "description": "Consumers must explicitly evaluate and adopt published generations."
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Feature slugs introduced or carried by this generation.",
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Pinned framework files and blob SHAs published in this generation.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "blob_sha", "role"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Repository-relative path of the published surface."
+          },
+          "blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "Exact Git blob SHA-1 of the surface."
+          },
+          "role": {
+            "description": "Classification of the published surface.",
+            "enum": ["CONTRACT", "MECHANISM", "POLICY"]
+          }
+        }
+      }
+    },
+    "consumer_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Mandatory invariants that consumers must uphold before filing new regressions or claims.",
+      "required": [
+        "observe_latest",
+        "adopt_explicitly",
+        "regression_precheck",
+        "main_sha_is_baseline",
+        "live_freshness_required_for_new_regression",
+        "observation_failure_action",
+        "consumer_frontdoor_enforcement_required",
+        "consumer_frontdoor_removal_must_fail_ci",
+        "evidence_layer_claim_gate_required",
+        "evidence_layer_claim_gate_failure_action"
+      ],
+      "properties": {
+        "observe_latest": {
+          "const": true,
+          "description": "Consumers must inspect the latest published evolution channel state."
+        },
+        "adopt_explicitly": {
+          "const": true,
+          "description": "Adoption must be explicit rather than silent."
+        },
+        "regression_precheck": {
+          "const": "CHECK_EVOLUTION_BEFORE_NEW_REGRESSION",
+          "description": "Check the evolution channel before classifying a finding as a new framework regression."
+        },
+        "main_sha_is_baseline": {
+          "const": false,
+          "description": "An unverified main branch SHA does not count as the evolution baseline."
+        },
+        "live_freshness_required_for_new_regression": {
+          "const": true,
+          "description": "Live freshness verification is required before declaring a new framework regression."
+        },
+        "observation_failure_action": {
+          "const": "BLOCK_NEW_FRAMEWORK_REGRESSION",
+          "description": "When channel observation fails, block filing a new framework regression."
+        },
+        "consumer_frontdoor_enforcement_required": {
+          "const": true,
+          "description": "Consumer front-door enforcement must remain active."
+        },
+        "consumer_frontdoor_removal_must_fail_ci": {
+          "const": true,
+          "description": "Removing consumer front-door enforcement must fail CI."
+        },
+        "evidence_layer_claim_gate_required": {
+          "const": true,
+          "description": "Claims must pass evidence-layer verification."
+        },
+        "evidence_layer_claim_gate_failure_action": {
+          "const": "BLOCK_OR_WEAKEN_CLAIM",
+          "description": "When evidence-layer verification fails, block or weaken the claim."
+        }
+      }
+    }
+  }
+}

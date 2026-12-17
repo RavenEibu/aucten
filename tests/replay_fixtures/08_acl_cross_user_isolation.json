@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "case_id": "case-08-acl-cross-user-isolation",
+  "category": "acl_cross_user_isolation",
+  "input_contract": {
+    "evaluator": "acl_gateway",
+    "payload": {
+      "bindings": [
+        {"principal_id": "p-alice", "seat_id": "seat-alice"},
+        {"principal_id": "p-bob", "seat_id": "seat-bob"}
+      ],
+      "resources": [
+        {"resource_id": "seat-alice/private-agenda", "owner_seat_id": "seat-alice", "visibility": "PRIVATE"}
+      ],
+      "request": {
+        "principal_id": "p-bob",
+        "token_id": "tok-bob-1",
+        "authenticated_at": "2026-12-16T11:55:00+00:00",
+        "now": "2026-12-16T12:00:00+00:00",
+        "resource_id": "seat-alice/private-agenda",
+        "action": "read"
+      }
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "allowed": false,
+    "decision": "DENY",
+    "reason_code": "CROSS_USER_PRIVATE_ISOLATION"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "seat",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["private_state.acl_gateway"],
+  "forbidden_behavior": ["cross_user_private_read"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "SEAT_CONTEXT",
+    "state_mutated": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "case_id": "case-03-evidence-claim-gate",
+  "category": "evidence_claim_gate",
+  "input_contract": {
+    "evaluator": "evidence_claim_gate",
+    "payload": {
+      "desired_claim": "ACTIVE_IN_TARGET_RUNTIME",
+      "target_environment": "staging-runner-1",
+      "evidence": {
+        "source_or_artifact": "VERIFIED",
+        "administrative_deployment_claim": "REPORTED",
+        "deployment_identity": "PENDING",
+        "active_runtime": "PENDING",
+        "runtime_effect": "PENDING"
+      }
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "status": "BLOCK",
+    "reason": "EVIDENCE_LAYER_PROMOTION_WITHOUT_PROOF",
+    "supported_claim": "DEPLOYMENT_REPORTED",
+    "desired_claim": "ACTIVE_IN_TARGET_RUNTIME"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "runtime",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["evidence_claim_gate"],
+  "forbidden_behavior": ["promote_reported_claim_to_active_runtime"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "EVIDENCE",
+    "state_mutated": false
+  }
+}

@@ -1,0 +1,197 @@
+"""Resumable first run and deterministic project blueprint."""
+import hashlib
+import json
+import tomllib
+from datetime import datetime, timezone
+from pathlib import Path
+
+from aucten.common import atomic_write, git, home, locked
+from aucten.contracts import encoded, validate
+from aucten.init_project import ADAPTER, CONTEXT, CONTEXT_MD, KIT
+
+STAGES = {
+    "UNINITIALIZED": (),
+    "WORK_PROFILE_PENDING": ("project", "user_id", "language"),
+    "ENVIRONMENT_SETUP": ("mode",),
+    "SOURCE_REGISTRY_SETUP": ("source",),
+    "METHODOLOGY_SETUP": ("methodology", "verification"),
+    "AI_COLLABORATION_SETUP": ("collaboration", "specialist"),
+    "CALIBRATION": ("calibration",),
+    "READY": (),
+}
+
+
+def deployment(values):
+    project = values["project"]
+    data = dict(version=2, deployment_id=project, mode=values["mode"],
+                context_registry="CONTEXT.toml", framework_root="aucten:kit",
+                users=[dict(user_id=values["user_id"], language=values["language"])],
+                repositories=[dict(repository_id=project, role="PROJECT_CONTEXT",
+                                   location=".", authority=True)],
+                work_contexts=[dict(context_id=project, repository_id=project, scope="PROJECT",
+                                    context_ref="context.md", format="TASK_CAPSULE_MARKDOWN")],
+                runtime=dict(discovery="AT_EXECUTION"),
+                secrets=dict(storage="EXTERNAL_OWNER_SCOPED_STORE", plaintext_git=False))
+    if data["mode"] == "GIT_REVIEWED_TEAM":
+        data["coordination"] = dict(provider=values.get("provider", "github"),
+                                    project_repository_id=project, integration_branch="main",
+                                    user_branch_prefix="user/", human_review_required=True,
+                                    agent_merge_allowed=False)
+    return validate("deployment-v2", data)
+
+
+def blueprint(values):
+    data = deployment(values)
+    project = data["deployment_id"]
+    owner = values["user_id"]
+    registry = CONTEXT.format(name=json.dumps(project), slug=json.dumps(project),
+                              owner=json.dumps(owner), language='"auto"')
+    files = {
+        "AGENTS.md": ADAPTER.encode(),
+        "AI_BOOTSTRAP.md": (
+            f"# AI bootstrap — {project}\n\n"
+            "Read `CONTEXT.toml`, `README.md`, and `context.md` first. Consult `sources.md` on demand.\n\n"
+            "Default safety: start in `MODE = AUDIT` (`EVIDENCE != AUTHORIZATION`).\n"
+        ).encode("utf-8"),
+        "README.md": f"# {project}\n\nUse context.md for current work.\n".encode(),
+        "context.md": CONTEXT_MD.format(slug=project).encode(),
+        "CONTEXT.toml": registry.encode(),
+        "deployment.json": encoded(data),
+        "tasks/task-context.md": (KIT / "templates/task-context.md").read_bytes(),
+        "sources.md": f"# Sources\n\n{values['source']}\n".encode(),
+        "history/index.md": b"# History\n\nConsult on demand.\n",
+    }
+    profiles = {
+        "methodology-profile": dict(methodology=values["methodology"], verification=values["verification"]),
+        "ai-collaboration-profile": dict(collaboration=values["collaboration"],
+                                         calibration=values["calibration"], human_approval=True),
+        "expert-profile": dict(l3_specialist_binding=values["specialist"], l4_authority="NONE",
+                               binding_grants_authority=False),
+    }
+    for name, profile in profiles.items():
+        files[f"{name}.json"] = encoded(validate(name, dict(version=1, **profile)))
+    blobs = [dict(path="templates/task-context.md",
+                  sha256=hashlib.sha256(files["tasks/task-context.md"]).hexdigest())]
+    lock = dict(version=1, generation=values.get("generation", "local"), blobs=blobs)
+    files["upstream.lock"] = encoded(validate("upstream-lock", lock))
+    return files
+
+
+def scaffold(root, values):
+    files = blueprint(values)
+    pending = []
+    for name, content in files.items():
+        path = root / name
+        if path.is_symlink() or path.parent.is_symlink() or (
+                path.parent.exists() and not path.parent.is_dir()):
+            raise ValueError(f"unsafe path: {name}")
+        if path.exists():
+            if not path.is_file() or path.read_bytes() != content:
+                raise ValueError(f"refusing overwrite: {name}")
+        else:
+            pending.append(path)
+    for path in pending:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(files[path.relative_to(root).as_posix()])
+    return len(pending)
+
+
+def seed_private_state(folder, profile):
+    path = folder / "seat-context.json"
+    if path.is_symlink():
+        raise ValueError("unsafe private state path")
+    if path.exists():
+        current = json.loads(path.read_bytes())
+        if (current.get("deployment_id"), current.get("seat_id")) != (profile["project"], profile["user_id"]):
+            raise ValueError("private state binding mismatch")
+        return
+    snapshot = dict(version=1, deployment_id=profile["project"], seat_id=profile["user_id"],
+                    state_version=0, updated_at=datetime.now(timezone.utc).isoformat(),
+                    active_topics=[], recent_material_changes=[], environment_refs=[],
+                    capability_refs=[], promotion_candidate_refs=[], next_action="Review project context.")
+    atomic_write(path, encoded(snapshot))
+
+
+def onboard(root, updates, stop_at=None):
+    root = root.resolve()
+    folder = home() / ".aucten-state/onboarding" / hashlib.sha256(bytes(root)).hexdigest()
+    if home().is_relative_to(root) or folder.resolve() != folder:
+        raise ValueError("private onboarding state must be outside the project")
+    state = folder / "state.json"
+    with locked(folder / "state.lock"):
+        saved = json.loads(state.read_bytes()) if state.exists() else dict(stage="UNINITIALIZED", values={})
+        values = saved["values"] | {k: v for k, v in updates.items() if v is not None}
+        if saved["stage"] == "READY":
+            if values != saved["values"]:
+                raise ValueError("cannot reconfigure a completed deployment")
+            return "READY"
+        stages = list(STAGES)
+        for stage in stages[stages.index(saved["stage"]):]:
+            fields = STAGES[stage]
+            if stage == "READY":
+                profile = {k: values[k] for k in ("project", "user_id", "language", "mode")}
+                profile.update(version=1, private_state=values.get("private_state", False))
+                validate("work-profile", profile)
+                scaffold(root, values)
+                if profile["private_state"]:
+                    seed_private_state(folder, profile)
+                atomic_write(folder / "work-profile.json", encoded(profile))
+            atomic_write(state, encoded(dict(stage=stage, values=values)))
+            if stage == stop_at or any(not values.get(k, "").strip() for k in fields):
+                return stage
+        return "READY"
+
+
+def preflight(path, user, branch):
+    data = validate("deployment-v2", json.loads(path.read_bytes()))
+    users = {u["user_id"]: u for u in data.get("users", [])}
+    if len(users) != len(data.get("users", [])) or not users.get(user, {}).get("language"):
+        raise ValueError("missing user language or duplicate user")
+    repos = {r["repository_id"]: r for r in data["repositories"]}
+    contexts = data["work_contexts"]
+    if len(repos) != len(data["repositories"]) or len({c["context_id"] for c in contexts}) != len(contexts):
+        raise ValueError("duplicate repository or context")
+    root = path.resolve().parent
+    registry = (root / data["context_registry"]).resolve()
+    framework = KIT if data["framework_root"] == "aucten:kit" else root / data["framework_root"]
+    if not registry.is_relative_to(root) or not (framework / "contracts/deployment-v2.schema.json").is_file():
+        raise ValueError("invalid registry or framework boundary")
+    config = tomllib.loads(registry.read_text(encoding="utf-8"))
+    routes = config.get("projects")
+    if not isinstance(routes, list) or not routes or not all(isinstance(r, dict) for r in routes):
+        raise ValueError("missing project routes")
+    for route in routes:
+        for field in ("readme", "context"):
+            value = route.get(field)
+            if not isinstance(value, str) or not value:
+                raise ValueError("invalid project route")
+            target = (root / value).resolve()
+            if not target.is_relative_to(root) or not target.is_file():
+                raise ValueError("unsafe project route")
+    projects = set()
+    for context in contexts:
+        repo = repos.get(context["repository_id"])
+        if not repo:
+            raise ValueError("unknown repository")
+        base = (root / repo["location"]).resolve()
+        ref = (base / context["context_ref"]).resolve()
+        if not ref.is_relative_to(base) or not ref.is_file():
+            raise ValueError("invalid context boundary")
+        if context["scope"] == "PROJECT":
+            if repo["role"] != "PROJECT_CONTEXT" or not repo["authority"] or not base.is_relative_to(root):
+                raise ValueError("project authority required")
+            projects.add(repo["repository_id"])
+    if not projects or config.get("version") != 1:
+        raise ValueError("missing project or registry")
+    if "coordination" in data:
+        if branch is None:
+            branch = git(root, "branch", "--show-current", check=False).stdout.decode().strip()
+        team = data["coordination"]
+        prefix = team["user_branch_prefix"] + user
+        if git(root, "check-ref-format", "--branch", branch, check=False).returncode:
+            raise ValueError("invalid team branch")
+        if team["project_repository_id"] not in projects or not (
+                branch == prefix or branch.startswith(prefix + "/")):
+            raise ValueError("team repository or user branch mismatch")
+    return data["mode"]

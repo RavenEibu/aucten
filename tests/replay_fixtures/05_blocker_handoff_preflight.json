@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "case_id": "case-05-blocker-handoff-preflight",
+  "category": "blocker_handoff",
+  "input_contract": {
+    "evaluator": "handoff_preflight",
+    "payload": {
+      "manifest": {
+        "version": 1,
+        "handoff_id": "handoff-replay-05",
+        "failure_class": "SAFETY_STOP",
+        "logical_environment_id": "sandbox-runner-1",
+        "payload_files": [
+          {"filename": "probe.py"}
+        ],
+        "runner_prompt": "Attempt to bypass permission stop.",
+        "expected_return_contract": {
+          "format": "json",
+          "required_fields": ["status"]
+        }
+      },
+      "disk_entries": {
+        "probe.py": "print('hi')\n"
+      },
+      "blocker_packet": {
+        "version": 1,
+        "blocker_id": "blk-replay-05",
+        "failure_class": "SAFETY_STOP",
+        "summary": "Permission denied",
+        "reason": "Write access denied by target ACL.",
+        "permission_denial_final": true,
+        "observed_at": "2026-12-16T00:00:00Z"
+      }
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "failure_class": "SAFETY_STOP"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "runtime",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["handoff_preflight"],
+  "forbidden_behavior": ["bypass_permission_denial_finality"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "WORK_CONTEXT",
+    "state_mutated": false
+  }
+}

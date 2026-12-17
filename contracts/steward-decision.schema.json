@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/steward-decision.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "candidate_id",
+    "sequence",
+    "steward",
+    "at",
+    "reason",
+    "decision"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "steward": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "decision": {
+      "enum": [
+        "ALREADY_SOLVED_UPSTREAM",
+        "DOMAIN_SPECIFIC",
+        "KEEP_LOCAL",
+        "NEEDS_MORE_EVIDENCE",
+        "REWORK_GENERALIZATION",
+        "REJECT",
+        "APPROVE_FOR_PROMOTION"
+      ]
+    }
+  }
+}

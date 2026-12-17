@@ -1,0 +1,83 @@
+# Feature coverage matrix (Final Gen: 0.11.0 candidate)
+
+Traceability of every planned framework feature (`F-001` to `F-038`), program issue (`#12` to `#46`), and adoption/packaging surface to its concrete contracts, tools, CLI subcommands, skills, and automated tests in Aucten.
+
+## Core rules and user-evolved rules
+
+Aucten separates universal baseline rules from rules that grow around each person:
+
+- **Core rules (`core/CORE_RULES.md` -> `$AUCTEN_HOME/rules/core.md`):** Universal invariants for any user, any domain, and any AI provider (language, route-before-loading, `EVIDENCE != AUTHORIZATION`, plan-before-change, human-governed learning, privacy/secret hygiene, independent verification, lowest-sufficient-model routing).
+- **User rules (`$AUCTEN_HOME/rules/user.md`):** Rules generated from verified lessons (`/learn` -> `/improve` / `aucten review` -> `aucten apply`), never overwritten by updates.
+- **Project rules (`AI_BOOTSTRAP.md` inside each repo):** Domain- or repository-specific constraints; stricter project rules win.
+
+## Planned features (`F-001` to `F-038`)
+
+| ID | Feature | Role in Aucten | Concrete surfaces | Verification |
+|---|---|---|---|---|
+| F-001 | Persistent SeatContext | Optional private-state adapter | `modules/private-state/seat-context.schema.json`, `seat_state.py` | `tests/framework/test_single_seat_framework.py` |
+| F-002 | Durable WorkContext | Core | `contracts/work-context.schema.json`, `tools/work_context_freshness.py` | `tests/framework/test_work_context_*.py` |
+| F-003 | DurableDelta / WAL / recovery | Core + client | `contracts/durable-delta.schema.json`, `clients/genx/genx_core/host_store.py` | `tests/framework/test_gx_offline_recovery_and_corruption.py` |
+| F-004 | Workspace mapper | Core | `tools/init/workspace_mapper.py`, `tools/init/framework_setup.py` | `tests/framework/test_framework_setup.py` |
+| F-005 | Multi-environment seat | Optional adapter | `contracts/environment.schema.json`, `modules/private-state/` | `tests/framework/test_single_seat_framework.py` |
+| F-006 | Capability provider authority | Module | `modules/capabilities/capability_action.py`, `core/AUTHORITY.md` | `tests/framework/test_capability_action.py` |
+| F-007 | Execute-or-handoff progression | Module | `modules/capabilities/capability_action.py`, `tools/handoff_preflight.py` | `tests/framework/test_capability_action.py`, `tests/framework/test_handoff_preflight.py` |
+| F-008 | Source/remote/checkout coherence | Core | `core/SOURCE_COHERENCE.md`, `tools/source_coherence.py` | `tests/framework/test_source_coherence*.py` |
+| F-009 | Evidence-layer claim gate | Core | `core/EVIDENCE.md`, `tools/evidence_claim_gate.py`, `claim-calibrate` skill | `tests/framework/test_evidence_claim_gate.py` |
+| F-010 | Framework evolution + adoption | Core | `core/EVOLUTION.md`, `contracts/evolution.schema.json`, `contracts/upstream-lock.schema.json`, `tools/framework_evolution.py` | `tests/framework/test_framework_evolution.py` |
+| F-011 | Mandatory evolutionary capture | Module | `modules/skills-learning/skills/learn/`, `tools/aucten/learn.py` | `tests/test_cli.py` |
+| F-012 | Shared/private authority boundary | Core + module | `modules/private-state/`, `modules/knowledge/query.py`, `tools/privacy_project.py` | `modules/knowledge/tests/test_knowledge.py`, `tests/framework/test_privacy_project.py` |
+| F-013 | Private seat cursor | Optional adapter | `modules/private-state/seat_state.py` | `tests/framework/test_single_seat_framework.py` |
+| F-014 | Single-to-multi migration | Optional adapter | `contracts/deployment-v2.schema.json`, `tools/onboarding.py` | `tests/framework/test_onboarding.py` |
+| F-015 | Rich First Run | Core + CLI | `contracts/{work,methodology,ai-collaboration}-profile.schema.json`, `tools/onboarding.py`, `aucten onboard` | `tests/framework/test_onboarding.py` |
+| F-016 | Shadow learning + steward review | Module + CLI | `contracts/{learning-candidate,steward-decision}.schema.json`, `aucten review`, `promotion-review` skill | `tests/framework/test_steward_review.py` |
+| F-017 | Semantic context doctor | Core + CLI | `tools/context_doctor.py`, `tools/context_lint.py`, `tools/storage_connector.py`, `aucten doctor`, `aucten check` | `tests/framework/test_context_doctor.py`, `tests/framework/test_context_lint.py` |
+| F-018 | Feature genealogy | Docs + manifest | `MANIFEST.toml`, `docs/features-matrix.md`, `docs/batches/` | `tools/manifest_check.py` |
+| F-019 | Provider/domain-neutral extraction | Core | `MANIFEST.toml`, `tools/manifest_check.py`, `examples/` | `tools/manifest_check.py` |
+| F-020 | Environment-scoped capability readiness | Module | `contracts/environment.schema.json`, `modules/capabilities/` | `tests/framework/test_capability_action.py` |
+| F-021 | Shared optimistic reconciliation | Optional adapter | `modules/private-state/reconcile.py` | `modules/private-state/tests/test_optional_adapters.py` |
+| F-022 | Identity/ACL/Gateway | Optional adapter | `modules/private-state/acl_gateway.py`, `modules/team/tools/forge.py` | `modules/private-state/tests/test_optional_adapters.py`, `tests/framework/test_revocation.py` |
+| F-023 | Private seat registry | Optional adapter | `modules/private-state/seat-context.schema.json` | `tests/framework/test_single_seat_framework.py` |
+| F-024 | Progressive context routing | Core + CLI | `core/DISCOVERY_ROUTING.md`, `tools/route_context.py`, `aucten route` | `tests/framework/test_route_context.py` |
+| F-025 | Bounded evidence contracts | Core | `tools/evidence_contracts.py` | `tests/framework/test_interactive_evidence_contracts.py` |
+| F-026 | Deterministic independent acceptance | Core | `tools/synthetic_answer_citation_gate.py`, `tools/eval_integrity.py` | `tests/framework/test_synthetic_answer_citation_gate.py` |
+| F-027 | Approved-root bounded discovery | Core + CLI | `tools/bounded_discovery.py`, `aucten discover` | `tests/framework/test_bounded_discovery.py` |
+| F-028 | Task thread lifecycle | Core + CLI | `contracts/task-thread.schema.json`, `tools/task_threads.py`, `aucten thread` | `tests/framework/test_task_threads.py` |
+| F-029 | Replay & regression harness | Core + CLI | `contracts/replay-case.schema.json`, `tools/replay_harness.py`, `aucten replay`, `tests/replay_fixtures/` | `tests/framework/test_replay_harness.py` |
+| F-030 | Safe bounded write & receipts | Core + module | `core/SAFE_WRITE.md`, `tools/response_checkpoint.py`, `modules/team/tools/team_receipt.py` | `modules/team/tests/test_team.py`, `tests/framework/test_genx_host.py` |
+| F-031 | Provider adapter replaceability | Core + CLI | Thin `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` adapters, `aucten init`, `aucten sync` | `tests/test_cli.py` |
+| F-032 | Branch lifecycle / anti-sprawl | Core + module | `modules/team/tools/cooperative_branch_guard.py`, `tools/peer_drift.py` | `modules/team/tests/test_team.py`, `tests/framework/test_peer_drift.py` |
+| F-033 | Ephemeral workspace lifecycle | Core + CLI | `contracts/ephemeral-workspace.schema.json`, `tools/ephemeral_workspace.py`, `aucten clean`, `workspace-hygiene` skill | `tests/framework/test_ephemeral_workspace.py` |
+| F-034 | Exact-head human merge gate | Module | `modules/team/tools/cooperative_mr.py`, `cooperative-sync` skill | `modules/team/tests/test_team.py` |
+| F-035 | User-branch cooperative topology | Module | `modules/team/tools/cooperative_branch_guard.py`, `install_cooperative_hooks.py`, `write_authorization_check.py`, `goal_check.py` | `modules/team/tests/test_team.py` |
+| F-036 | Active blocker protocol | Core + CLI | `contracts/{blocker-packet,execution-handoff}.schema.json`, `tools/handoff_preflight.py`, `aucten handoff-check`, `unblock-handoff` skill | `tests/framework/test_handoff_preflight.py` |
+| F-037 | Cross-platform tooling baseline | Core | `.gitattributes`, `core/TOOLING_BASELINE.md`, UTF-8/LF checks in `tools/context_doctor.py` | `tests/framework/test_context_doctor.py` |
+| F-038 | Derived relationship graph / RAG | Module + CLI | `modules/knowledge/`, `aucten index`, `aucten ask`, `docs/knowledge.md` | `modules/knowledge/tests/test_knowledge.py` |
+
+## Program issues (`#12` to `#46`)
+
+| Issue | Scope | Concrete surfaces | Verification |
+|---|---|---|---|
+| `#12` | Execution plan without mandatory SeatContext | `contracts/execution-policy.schema.json`, `tools/execution_plan.py`, `aucten plan` | `tests/framework/test_execution_plan.py` |
+| `#13` | Topology-aware new-user preflight | `tools/onboarding.py`, `aucten preflight` | `tests/framework/test_onboarding.py` |
+| `#15` | Deterministic blueprint/scaffold + expert profile | `contracts/expert-profile.schema.json`, `tools/onboarding.py`, `aucten init` | `tests/framework/test_onboarding.py`, `tests/test_cli.py` |
+| `#16` | Persistent execution continuity | Offline WAL/checkpoint recovery in `clients/genx/genx_core/host_store.py` (personal host rules intentionally excluded) | `tests/framework/test_gx_offline_recovery_and_corruption.py` |
+| `#17` | Benchmark & evaluation integrity | `core/BENCHMARK_INTEGRITY.md`, `contracts/benchmark-evaluation.schema.json`, `tools/eval_integrity.py` | `tests/framework/test_eval_integrity.py` |
+| `#18` | Provenance-preserving privacy projection | `core/PRIVACY_PROJECTION.md`, `tools/privacy_project.py`, `aucten privacy-check`, `privacy-gate` skill | `tests/framework/test_privacy_project.py` |
+| `#22` | Sufficient & fresh context retrieval | `modules/knowledge/`, `tools/route_context.py`, `tools/work_context_freshness.py`, `tools/context_compiler.py` | `modules/knowledge/tests/test_knowledge.py` |
+| `#23` | Output token profiles & compaction verifier | `tools/output_profile.py`, `compact-capsule` skill | `tests/framework/test_output_profile.py` |
+| `#33` | Context Epoch (`uint64`) | `tools/context_epoch.py`, `contracts/work-context.schema.json` (`epoch`) | `tests/framework/test_context_epoch.py` |
+| `#46` | Gen11 adaptive context compiler + P1 Rule Cards / fidelity / recovery | `core/CONTEXT_COMPILER.md`, `tools/context_compiler.py` | `tests/framework/test_context_compiler.py` |
+
+## Adoption, BYO-Storage, diagnostics, and packaging (PR #4)
+
+| Surface | Scope | Concrete surfaces | Verification |
+|---|---|---|---|
+| Zero-CLI start & 3-level ladder | Start from any AI chat without terminal or Git; scale to CLI and team gates using the same files | `START_WITH_AI.md`, `README.md`, `examples/personal-gdrive/` | `tests/test_proactive_loop_docs.py`, `aucten doctor examples/personal-gdrive` |
+| Proactive per-turn loop & auto-skills | Automatic `CONTEXT` updates on material turns, conversational lesson/skill proposals, multi-user team surfaces | `core/PROACTIVE_LOOP.md`, `START_WITH_AI.md`, `tools/route_context.py` | `tests/test_proactive_loop_docs.py`, `tests/framework/test_route_context.py` |
+| Execution topology & privacy presets | `CHAT_ONLY` to `HYBRID` modes, `PRIVACY_FIRST` to `CLOUD_FIRST` presets, 27B local floor, `L0` to `L4` layers | `core/EXECUTION_TOPOLOGY.md`, `site/js/docs-data.js` | `node --check site/js/docs-data.js`, `tools/manifest_check.py` |
+| BYO-Storage connectors | Pluggable backend contract (`aucten-storage-connector/v1`), cross-provider MCP bindings, inline-secret blocking | `contracts/storage-connector.schema.json`, `core/STORAGE_CONNECTORS.md`, `tools/storage_connector.py` | `tests/test_storage_connector_contract.py`, `tests/framework/test_context_doctor.py` |
+| Full-environment `aucten doctor` | `$AUCTEN_HOME` health (`--home`), storage connector validation, `.git/aucten-team.toml` checks, vendored catalog filtering | `tools/context_doctor.py`, `tools/context_lint.py`, `tools/aucten/doctor.py` | `tests/framework/test_context_doctor.py`, `aucten doctor .` |
+| Deterministic capsule slicing | Read-only `--outline`, `--section`, `--lines`, `--shallow`, and fail-closed `--max-bytes` literal extraction for 27B/bounded models | `tools/context_slice.py`, `tools/aucten/slice_cmd.py`, `aucten slice` | `tests/framework/test_context_slice.py` |
+| One-command install & CI | Pure-stdlib wheel packaging (`pipx` / `uv tool` / `pip install -e .`) with bundled kit assets and GitHub Actions CI | `pyproject.toml`, `setup.py`, `.github/workflows/ci.yml` | Isolated venv wheel smoke test in CI, `tests/test_cli.py` |
+| Non-Git & multi-task examples | Complete Google Drive starter workspace + multi-contributor `tasks/<id>/current.md` and `candidates/` layout | `examples/personal-gdrive/`, `examples/team/tasks/`, `examples/README.md` | `aucten doctor examples/personal-gdrive`, `aucten route --root examples/team --check` |
+| Documentation site | Static GitHub Pages landing and searchable docs site (NERV OLED dark + Paper Dossier light themes) | `site/`, `.github/workflows/pages.yml` | `node --check site/js/docs-data.js`, `node --check site/js/app.js` |

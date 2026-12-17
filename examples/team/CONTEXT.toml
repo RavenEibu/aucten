@@ -1,0 +1,14 @@
+# Routing registry: a map, not the truth.
+version = 1
+project = "Northwind Billing API"
+owner = "Billing Team"
+language = "en-US"
+
+[[projects]]
+id = "billing-api"
+label = "Northwind Billing API"
+aliases = ["billing", "northwind billing"]
+readme = "README.md"
+context = "context.md"
+task_glob = "tasks/*/current.md"
+team_module = "modules/team/README.md"

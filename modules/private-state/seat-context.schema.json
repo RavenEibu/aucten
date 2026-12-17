@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/modules/private-state/seat-context.schema.json",
+  "title": "SeatContext",
+  "description": "Optional per-user private state snapshot tracking active topics, personal agenda pointers, environments, capabilities, and promotion candidates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "deployment_id",
+    "seat_id",
+    "state_version",
+    "updated_at",
+    "active_topics",
+    "recent_material_changes",
+    "environment_refs",
+    "capability_refs",
+    "promotion_candidate_refs",
+    "next_action"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Identifier of the associated deployment."
+    },
+    "seat_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Identifier of the user owning this private seat state."
+    },
+    "state_version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic state version used for optimistic concurrency (CAS)."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp of the latest state update."
+    },
+    "active_topics": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Pointers to the user's currently active topics and their canonical WorkContext references.",
+      "items": {"$ref": "#/$defs/topic"}
+    },
+    "recent_material_changes": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Compact summaries of recent material transitions for this user.",
+      "items": {"type": "string", "minLength": 1, "maxLength": 512}
+    },
+    "environment_refs": {
+      "$ref": "#/$defs/refs",
+      "description": "References to this user's declared execution environments."
+    },
+    "capability_refs": {
+      "$ref": "#/$defs/refs",
+      "description": "References to capabilities available to this user."
+    },
+    "promotion_candidate_refs": {
+      "$ref": "#/$defs/refs",
+      "description": "References to private learning or context candidates awaiting human promotion."
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "User's single bounded next action across active topics."
+    }
+  },
+  "$defs": {
+    "refs": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "description": "Bounded list of unique reference strings.",
+      "items": {"type": "string", "minLength": 1, "maxLength": 512}
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Compact agenda pointer linking a private topic entry to its canonical WorkContext.",
+      "required": [
+        "topic_id",
+        "project",
+        "task",
+        "status",
+        "objective",
+        "phase",
+        "work_context_ref",
+        "next_action",
+        "updated_at"
+      ],
+      "properties": {
+        "topic_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Unique identifier for this topic."
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Owning project identifier."
+        },
+        "task": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Task identifier, or null for project-level topics."
+        },
+        "status": {
+          "description": "Current execution status of the topic.",
+          "enum": [
+            "IN_PROGRESS",
+            "WAITING_EVIDENCE",
+            "WAITING_HUMAN",
+            "EXECUTION_ENVIRONMENT_REQUIRED",
+            "VERIFYING",
+            "BLOCKED",
+            "DONE"
+          ]
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Concise objective of the topic."
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Current phase label."
+        },
+        "work_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Reference to the authoritative shared or project WorkContext."
+        },
+        "next_action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Bounded next action for this topic."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 3339 timestamp when this topic pointer was last updated."
+        }
+      }
+    }
+  }
+}

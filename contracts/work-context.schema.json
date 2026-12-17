@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/work-context.schema.json",
+  "title": "WorkContext",
+  "description": "Compact, provider-neutral canonical work state for resuming a project or task across chats, models, and environments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "project",
+    "task",
+    "updated_at",
+    "status",
+    "objective",
+    "phase",
+    "current_truth",
+    "decisions",
+    "blockers",
+    "do_not_repeat",
+    "identities",
+    "capability_requirements",
+    "active_handoffs",
+    "evidence_refs",
+    "next_action",
+    "authority"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615,
+      "description": "Optional monotonic unsigned 64-bit context epoch counter."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Identifier of the owning project."
+    },
+    "task": {
+      "type": ["string", "null"],
+      "maxLength": 128,
+      "description": "Active task identifier, or null for project-level work context."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp of the last validated state update."
+    },
+    "status": {
+      "description": "Current execution lifecycle state of the work item.",
+      "enum": [
+        "IN_PROGRESS",
+        "WAITING_EVIDENCE",
+        "WAITING_HUMAN",
+        "EXECUTION_ENVIRONMENT_REQUIRED",
+        "VERIFYING",
+        "BLOCKED",
+        "DONE"
+      ]
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Bounded material objective of the current work."
+    },
+    "phase": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Current workflow phase or milestone label."
+    },
+    "current_truth": {
+      "$ref": "#/$defs/compactStrings",
+      "description": "Compact validated statements describing the current state."
+    },
+    "decisions": {
+      "$ref": "#/$defs/compactStrings",
+      "description": "Active decisions and constraints governing this work."
+    },
+    "blockers": {
+      "$ref": "#/$defs/compactStrings",
+      "description": "Concrete unresolved blockers or pending inputs."
+    },
+    "do_not_repeat": {
+      "$ref": "#/$defs/compactStrings",
+      "description": "Boundary of dead ends, superseded paths, or resolved work not to repeat."
+    },
+    "identities": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Material source, repository, or runtime identities with observed freshness.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domain", "reference", "observed_at", "freshness"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Factual domain (for example, source, deployment, runtime, artifact)."
+          },
+          "reference": {
+            "type": ["string", "null"],
+            "maxLength": 1024,
+            "description": "Exact revision, commit SHA, path, or object identifier."
+          },
+          "observed_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "RFC 3339 timestamp when this identity was observed."
+          },
+          "freshness": {
+            "description": "Freshness classification of the observed identity.",
+            "enum": ["STABLE", "REVISION_BOUND", "RUNTIME_SNAPSHOT", "VOLATILE", "UNKNOWN"]
+          }
+        }
+      }
+    },
+    "capability_requirements": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Execution capabilities required by the current work and their availability.",
+      "items": {"$ref": "#/$defs/capabilityRequirement"}
+    },
+    "active_handoffs": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Bounded execution handoffs targeting another environment or capability.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["handoff_id", "status", "capability_id", "target_environment_id"],
+        "properties": {
+          "handoff_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Unique identifier for this handoff."
+          },
+          "status": {
+            "description": "Lifecycle status of the handoff.",
+            "enum": ["DRAFT", "PREFLIGHT_BLOCKED", "READY", "EXECUTED", "SUPERSEDED"]
+          },
+          "capability_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Capability required to execute the handoff."
+          },
+          "target_environment_id": {
+            "type": ["string", "null"],
+            "maxLength": 128,
+            "description": "Target environment identifier, or null if not yet bound."
+          }
+        }
+      }
+    },
+    "freshness_policy": {
+      "$ref": "#/$defs/freshnessPolicy",
+      "description": "Optional machine-checked freshness dependencies required before material actions."
+    },
+    "evidence_refs": {
+      "$ref": "#/$defs/compactStrings",
+      "description": "Pointers to supporting evidence files, artifacts, or verification records."
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Single bounded next action for re-entry."
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Canonical authority reference owning this WorkContext."
+    }
+  },
+  "$defs": {
+    "compactStrings": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {"type": "string", "minLength": 1, "maxLength": 512},
+      "uniqueItems": true,
+      "description": "Bounded list of unique concise strings."
+    },
+    "actionId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+      "description": "Stable lowercase identifier for a material action."
+    },
+    "freshnessPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Machine-verifiable freshness requirements and reconciliation targets.",
+      "required": ["required_actions", "dependencies", "reconciliation_targets"],
+      "properties": {
+        "required_actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/actionId"},
+          "description": "Actions subject to freshness verification."
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {"$ref": "#/$defs/freshnessDependency"},
+          "description": "Exact revision or state dependencies that must match before acting."
+        },
+        "reconciliation_targets": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {"$ref": "#/$defs/reconciliationTarget"},
+          "description": "Targets that must be reconciled when dependencies drift."
+        }
+      }
+    },
+    "freshnessDependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A single exact-match freshness dependency bound to one or more material actions.",
+      "required": [
+        "dependency_id",
+        "authority",
+        "dependency_kind",
+        "logical_ref",
+        "expected_revision_or_state",
+        "comparison",
+        "material_actions"
+      ],
+      "properties": {
+        "dependency_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Unique identifier for this freshness dependency."
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Authoritative source checked for freshness."
+        },
+        "dependency_kind": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,127}$",
+          "description": "Uppercase kind token (for example, GIT_REF, FILE_SHA256, RUNTIME_VERSION)."
+        },
+        "logical_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Logical reference within the authority."
+        },
+        "expected_revision_or_state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Expected exact revision, hash, or state value."
+        },
+        "comparison": {
+          "const": "EXACT",
+          "description": "Comparison strategy (exact match only)."
+        },
+        "material_actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/actionId"},
+          "description": "Actions gated by this dependency."
+        }
+      }
+    },
+    "reconciliationTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Target that must be reconciled for the listed material actions.",
+      "required": ["target_id", "material_actions"],
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+          "description": "Identifier of the reconciliation target."
+        },
+        "material_actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/actionId"},
+          "description": "Actions requiring reconciliation of this target."
+        }
+      }
+    },
+    "capabilityRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A capability needed by the work item, its effect class, and current availability.",
+      "required": [
+        "capability_id",
+        "purpose",
+        "status",
+        "environment_id",
+        "provider_id",
+        "effect_class",
+        "freshness",
+        "blockers",
+        "evidence_ref"
+      ],
+      "properties": {
+        "capability_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+          "maxLength": 128,
+          "description": "Namespaced capability identifier (for example, git.read_remote)."
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Why this capability is required for the current work."
+        },
+        "status": {
+          "description": "Observed availability of the capability.",
+          "enum": [
+            "AVAILABLE",
+            "STALE",
+            "MISSING",
+            "EXECUTION_ENVIRONMENT_REQUIRED",
+            "NOT_IMPLEMENTED",
+            "BLOCKED"
+          ]
+        },
+        "environment_id": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Environment providing or expected to provide the capability."
+        },
+        "provider_id": {
+          "type": ["string", "null"],
+          "maxLength": 128,
+          "description": "Provider or tool backing the capability, or null."
+        },
+        "effect_class": {
+          "description": "Side-effect classification of executing the capability.",
+          "enum": ["READ_ONLY", "LOCAL_MUTATION", "REMOTE_MUTATION", "DEPLOY", "PRIVILEGE", "UNKNOWN"]
+        },
+        "freshness": {
+          "description": "Freshness classification of the capability status observation.",
+          "enum": ["STABLE", "REVISION_BOUND", "RUNTIME_SNAPSHOT", "VOLATILE", "UNKNOWN"]
+        },
+        "blockers": {
+          "$ref": "#/$defs/compactStrings",
+          "description": "Blockers preventing use of this capability."
+        },
+        "evidence_ref": {
+          "type": ["string", "null"],
+          "maxLength": 512,
+          "description": "Pointer to evidence supporting the observed capability status."
+        }
+      }
+    }
+  }
+}

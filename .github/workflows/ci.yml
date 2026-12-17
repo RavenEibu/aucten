@@ -1,0 +1,91 @@
+name: Aucten CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ci-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  python-suite:
+    name: Python ${{ matrix.python-version }} tests and gates
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Configure synthetic Git identity for test fixtures
+        run: |
+          git config --global user.name "Aucten CI"
+          git config --global user.email "ci@aucten.invalid"
+
+      - name: Install optional schema test dependency
+        run: python3 -m pip install --upgrade "jsonschema>=4.20"
+
+      - name: Run core and framework unit tests
+        run: python3 -m unittest discover -s tests -p "test_*.py"
+
+      - name: Run module unit tests
+        run: |
+          PYTHONPATH=. python3 -m unittest discover -s modules/knowledge/tests
+          PYTHONPATH=. python3 -m unittest discover -s modules/private-state/tests
+          PYTHONPATH=. python3 -m unittest discover -s modules/team/tests
+
+      - name: Run manifest, check, doctor, routing, and replay gates
+        run: |
+          python3 tools/manifest_check.py
+          ./tools/bin/aucten check .
+          ./tools/bin/aucten doctor .
+          ./tools/bin/aucten doctor examples/personal-gdrive
+          ./tools/bin/aucten doctor examples/team
+          ./tools/bin/aucten route --root examples/team --check
+          ./tools/bin/aucten replay
+
+      - name: Verify non-editable wheel installation (pipx / uv tool path)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/aucten-venv"
+          "$RUNNER_TEMP/aucten-venv/bin/python" -m pip install --upgrade pip setuptools
+          "$RUNNER_TEMP/aucten-venv/bin/python" -m pip install --no-deps --no-build-isolation .
+          AUCTEN_BIN="$RUNNER_TEMP/aucten-venv/bin/aucten"
+          export AUCTEN_HOME="$RUNNER_TEMP/aucten-home"
+          mkdir -p "$RUNNER_TEMP/smoke-cwd"
+          cd "$RUNNER_TEMP/smoke-cwd"
+          "$AUCTEN_BIN" start "$RUNNER_TEMP/demo-proj" --name "CI Demo" --owner "CI" --yes --no-sync
+          "$AUCTEN_BIN" ask "What is the current goal?"
+          "$AUCTEN_BIN" doctor "$RUNNER_TEMP/demo-proj" --home
+          "$AUCTEN_BIN" slice "$RUNNER_TEMP/demo-proj/AI_BOOTSTRAP.md" --outline
+          "$AUCTEN_BIN" replay
+
+  site-syntax:
+    name: Docs site JavaScript syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify site JS syntax
+        run: |
+          node --check site/js/docs-data.js
+          node --check site/js/app.js

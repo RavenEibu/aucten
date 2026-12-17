@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/learning-candidate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "candidate_id",
+    "lesson",
+    "sha256",
+    "origin",
+    "ownership_level",
+    "severity",
+    "nominated_by",
+    "at"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "lesson": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "origin": {
+      "enum": [
+        "AI_DETECTED",
+        "HUMAN_NOMINATED",
+        "JOINT_CONFIRMED",
+        "REAL_REGRESSION"
+      ]
+    },
+    "ownership_level": {
+      "enum": [
+        "PROJECT",
+        "DOMAIN_GENERAL",
+        "FRAMEWORK"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "HIGH",
+        "LOW"
+      ]
+    },
+    "nominated_by": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Framework History and Lineage
+
+This directory records sanitized historical milestones leading up to Aucten's extracted kit architecture. Current normative contracts live under `core/`, `contracts/`, `tools/`, and `modules/`.
+
+## Generation Lineage
+
+- **Generations 1–7 (Foundation and Control Plane):** Established manifest-first discovery (`deployment-v2.schema.json`), `WorkContext` canonical task state, append-first durable deltas, the semantic `framework-evolution` observation channel (separating observed upstream progress from explicit local adoption), the mechanical evidence-layer claim ceiling (`tools/evidence_claim_gate.py`), source/remote/mirror coherence preflight (`tools/source_coherence.py`), and exact-match WorkContext freshness gating (`tools/work_context_freshness.py`).
+- **Generation 8 (Progressive Context and Source-Bound Evidence):** Introduced phase-bounded context planning (`tools/phase_context_plan.py`), deterministic context routing (`tools/route_context.py`), bounded evidence contracts (`tools/evidence_contracts.py`), synthetic answer citation gating (`tools/synthetic_answer_citation_gate.py`), and reproducible context-budget probing (`tools/dev/context_budget_probe.py`).
+- **Generation 9 (Authority-First Workspace and Response Continuity):** Added authority-first operation routing and capability-driven executor selection (`tools/authority_workspace.py`, `core/AUTHORITY.md`) alongside mandatory response-boundary continuity with CAS and pinned readback (`tools/response_checkpoint.py`, `core/RESPONSE_CHECKPOINT.md`).
+- **Generation 10 (Unified Client and Predisplay Gate):** Delivered the `genx` client facade and predisplay/Gate-01 enforcement surface (`clients/genx/`), establishing the baseline cut into Aucten via `MANIFEST.toml`.
+- **Generation 11 (Adaptive Context Compiler and Monotonic Context Epochs):** Added the pure, non-authorizing adaptive context compiler (`tools/context_compiler.py`, `core/CONTEXT_COMPILER.md`) with contextual Rule Cards, strict vs. assisted fidelity verification, and non-advancing rules-only overflow recovery, plus the uint64 context epoch codec/verifier (`tools/context_epoch.py`) and optional `epoch` field in `contracts/work-context.schema.json`.
+
+## Multi-Seat to Cooperative Model Evolution
+
+Earlier generations explored a seat-first multi-user model (`multi-seat-seat-context`) where each contributor maintained an independent private seat cursor alongside shared project state. Operational experience showed that shared project/task work should default to a **cooperative model** (`modules/team/`) centered on accepted `WorkContext` and proposal branches, without requiring a private seat checkout for ordinary shared reads or proposals. The owner-private portion of the earlier seat design is retained as an optional adapter (`modules/private-state/`) for personal agendas and role preferences.

@@ -1,0 +1,48 @@
+# Ask a repository question
+
+Run `aucten init-home` and edit `$AUCTEN_HOME/config/knowledge.toml`. Give each repository a stable name for citations. Paths are relative to the home or absolute. Each directory has one configured name. Nested roots own their subtrees and apply their own visibility policy.
+
+```toml
+[roots.manual]
+path = "../manual"
+visibility = "shared"
+include = ["*.md", "specs/*.txt"]
+exclude = ["drafts/*"]
+
+[roots.notes]
+path = "../notes"
+visibility = "private"
+owner = "seat-a"
+```
+
+Set the owner to the requester's OS login. Aucten takes the identity from the OS account running the CLI. Session display names and model inputs cannot grant access. The built-in private root indexes `skills/`, `learning/applied/` and `library.md` under the home. Its owner defaults to the home directory owner on POSIX and the current login on Windows. Set the top-level `home_owner` to override it. Use an access-controlled home per seat. Anyone who can directly read the SQLite file can read its contents.
+
+```sh
+aucten index build
+aucten index stats
+aucten ask "How are references checked?" --budget 4096
+aucten ask "How are references checked?" --shared --json > pack.json
+aucten ask --shared --check answer.txt
+aucten ask --feedback miss "Where are the reference rules?"
+aucten index update
+```
+
+Pass the pack to your model of choice. Text and JSON work offline. Use `--shared` for an export, even when you own private roots. The shared pack omits private sources and chunks with explicit references into inaccessible roots. Unqualified paths and aliases resolve inside their own repository. Authors control what they publish in shared source prose.
+
+## Source selection and updates
+
+The gitignored `.aucten-state/index.sqlite` holds derived chunks, lexical postings and directed edges. Delete it and run `index build` to reconstruct it. Build and update commit atomically. Update checks file modification time and the Git tree, removes deleted paths and refreshes links when targets change. Apply refreshes paths in its commit. Learn refreshes the captured path, which stays outside retrieval while it is in the inbox. Either hook initializes a missing index. Indexing failures produce a warning and preserve the original action.
+
+Globs match case-sensitive root-relative paths, with `*` spanning directories. The default includes Markdown files. Hidden paths, symlinks, binary files and files over 2,000,000 bytes are skipped. Headings and blank lines delimit chunks. Long paragraphs split at line boundaries. Each chunk carries an inclusive one-based range, file mtime, base Git commit if available, visibility and a path-derived evidence class. Applied patches are generated material. Archived material is history.
+
+A committed citation looks like `manual:guide.md:L4-L6@<commit>`. Paths use percent encoding. Dirty, untracked and non-Git files use `@worktree-<sha256>` to identify the actual bytes. A changed or missing file or unreachable base commit marks an indexed result `STALE`. Review current source and refresh the index before citing it.
+
+## Retrieval and checking
+
+The default ranker uses SQLite FTS5 BM25. A build on SQLite without FTS5 selects the standard-library Python BM25 implementation. Ranking uses only eligible documents. Restricted searches build a temporary visible FTS corpus so private term frequencies cannot affect the order. For each of up to 20 lexical hits, expansion follows explicit outgoing references by one hop. Markdown links and file paths point to a document's first chunk. A line citation selects its containing chunk. Use a repo-qualified path for a cross-repository reference. Lesson stems and slash-prefixed skill names must resolve uniquely within their repository. Each expanded result records its source citation and the relation type `EXPLICIT`.
+
+The evidence budget charges one unit per UTF-8 byte of each serialized chunk, including citation and provenance. This conservative estimate works without a model tokenizer. The question, instructions and outer formatting are additional. A whole chunk must fit to enter the pack. A very small budget can yield zero chunks.
+
+Write one claim per sentence with its exact pack citation in square brackets before the final period. Use `UNKNOWN` alone when evidence is insufficient. Check reads the latest pack receipt for this OS login and audience, rechecks access and source bytes, and fails on missing, out-of-pack or stale citations. In concurrent sessions, check before issuing another question for the same audience. A successful check establishes citation coverage only. Interpretation, deployment and runtime claims require independent evidence.
+
+A failed answer or explicit miss records the question as a candidate through the deduplicating, secret-filtered learn command. The answer text stays out of the lesson. Use `/improve` to review and promote candidates. The optional local endpoint interface is `modules/knowledge/embeddings.py`. No command loads a provider or calls a model.

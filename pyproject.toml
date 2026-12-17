@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aucten"
+version = "0.11.0"
+description = "Your knowledge, rules, and learning system for any AI, any storage, and anyone."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Agustín Arce Martínez" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.20"]
+
+[project.scripts]
+aucten = "aucten.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge"}
+packages = ["aucten", "init", "dev", "modules.knowledge"]
+py-modules = [
+  "authority_workspace",
+  "bounded_discovery",
+  "context_compiler",
+  "context_doctor",
+  "context_epoch",
+  "context_lint",
+  "context_slice",
+  "ephemeral_workspace",
+  "eval_integrity",
+  "evidence_claim_gate",
+  "evidence_contracts",
+  "execution_plan",
+  "framework_evolution",
+  "handoff_preflight",
+  "manifest_check",
+  "onboarding",
+  "output_profile",
+  "peer_drift",
+  "phase_context_plan",
+  "privacy_project",
+  "replay_harness",
+  "response_checkpoint",
+  "route_context",
+  "source_coherence",
+  "storage_connector",
+  "synthetic_answer_citation_gate",
+  "task_threads",
+  "work_context_freshness",
+]

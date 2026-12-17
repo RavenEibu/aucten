@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""manifest_check: validate MANIFEST.toml and scan the tree for secrets or custom private markers.
+
+Usage:
+  python3 tools/manifest_check.py
+  AUCTEN_PRIVATE_MARKERS="host1|company" python3 tools/manifest_check.py
+  AUCTEN_PRIVATE_MARKERS_FILE="$HOME/.aucten/private-markers.txt" python3 tools/manifest_check.py
+
+Exit 0 when the manifest is well formed and no forbidden marker is found.
+"""
+import os
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DISPOSITIONS = {"candidate", "decided", "core", "module", "adapter", "dev-tool", "history", "deferred", "excluded"}
+LAYERS = {"core", "contracts", "module", "tools", "templates", "clients", "examples"}
+# Generic secret/credential patterns that must never appear in tracked kit files.
+BUILTIN_FORBIDDEN = (
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|ya29\.[A-Za-z0-9._-]{10,}|AKIA[0-9A-Z]{16})\b"),
+)
+SKIP = {"MANIFEST.toml", "manifest_check.py", ".git", "catalog", "__pycache__"}  # catalog = vendored third-party text
+
+
+def _load_custom_patterns():
+    """Load optional owner-local private markers from env or an out-of-repo file."""
+    patterns = []
+    raw_env = os.environ.get("AUCTEN_PRIVATE_MARKERS", "").strip()
+    if raw_env:
+        terms = [re.escape(t.strip()) for t in re.split(r"[\n,|]+", raw_env) if t.strip()]
+        if terms:
+            patterns.append(re.compile(r"\b(" + "|".join(terms) + r")\b", re.I))
+    markers_file = os.environ.get("AUCTEN_PRIVATE_MARKERS_FILE", "").strip()
+    if markers_file:
+        path = Path(markers_file).expanduser()
+        if path.is_file():
+            terms = [
+                re.escape(line.strip())
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
+            if terms:
+                patterns.append(re.compile(r"\b(" + "|".join(terms) + r")\b", re.I))
+    return patterns
+
+
+def main():
+    errors = []
+    m = tomllib.loads((ROOT / "MANIFEST.toml").read_text(encoding="utf-8"))
+    ids = set()
+    for s in m.get("surface", []):
+        sid = s.get("id", "?")
+        if sid in ids:
+            errors.append(f"duplicate surface id: {sid}")
+        ids.add(sid)
+        for key in ("layer", "source", "target", "disposition"):
+            if not s.get(key):
+                errors.append(f"{sid}: missing {key}")
+        if s.get("disposition") not in DISPOSITIONS:
+            errors.append(f"{sid}: unknown disposition {s.get('disposition')!r}")
+        if s.get("layer") not in LAYERS:
+            errors.append(f"{sid}: unknown layer {s.get('layer')!r}")
+        if s.get("disposition") != "excluded" and s.get("target") and not (ROOT / s["target"]).exists():
+            errors.append(f"{sid}: missing target on disk: {s['target']}")
+    gen10 = m.get("gen10", [])
+    if gen10:
+        if len(gen10) != 57:
+            errors.append(f"gen10: expected 57 surfaces, found {len(gen10)}")
+        for g in gen10:
+            if g.get("disposition") not in DISPOSITIONS:
+                errors.append(f"gen10 {g.get('path')}: unknown disposition {g.get('disposition')!r}")
+            if g.get("disposition") != "excluded" and not g.get("target"):
+                errors.append(f"gen10 {g.get('path')}: missing target")
+            elif g.get("disposition") != "excluded" and g.get("target") and not (ROOT / g["target"]).exists():
+                errors.append(f"gen10 {g.get('path')}: missing target on disk: {g['target']}")
+
+    custom_patterns = _load_custom_patterns()
+    for f in ROOT.rglob("*"):
+        if not f.is_file() or any(part in SKIP for part in f.relative_to(ROOT).parts):
+            continue
+        is_test = f.relative_to(ROOT).parts[:1] == ("tests",)
+        active_patterns = custom_patterns if is_test else [*BUILTIN_FORBIDDEN, *custom_patterns]
+        if not active_patterns:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if any(pat.search(line) for pat in active_patterns):
+                errors.append(f"private or secret marker: {f.relative_to(ROOT)}:{n}")
+    for e in errors:
+        print(e)
+    print(f"{'FAIL' if errors else 'OK'}: {len(ids)} surfaces, {len(m.get('gen10', []))} gen10 dispositions, {len(errors)} problems")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()

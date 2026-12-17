@@ -1,0 +1,21 @@
+# Copy into the local Git directory as aucten-team.toml and replace sample values.
+branch_prefix = "user/"
+target_branch = "main"
+remote = "origin"
+fetch_url = "https://forge.example/team/project.git"
+push_url = "https://forge.example/team/project.git"
+
+# GitHub uses its REST API root. For GitLab, use the API root ending in /api/v4.
+provider = "github"
+api_url = "https://api.forge.example"
+repository = "team/project"
+token_env = "AUCTEN_TEAM_TOKEN"
+reviewers = ["reviewer"]
+
+# Literal repository-relative file or directory prefixes.
+protected_paths = ["private-inputs"]
+governance_paths = ["policy", "AGENTS.md", "learning/accepted"]
+writable_paths = ["src", "docs", "tasks", "coordination", "learning/candidates"]
+receipt_dir = "coordination"
+task_root = "tasks"
+task_status_file = "current.md"

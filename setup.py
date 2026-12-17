@@ -1,0 +1,41 @@
+"""Collect kit assets into share/aucten for non-editable wheel, pipx, and uv tool installs."""
+from pathlib import Path
+from setuptools import setup
+
+ROOT = Path(__file__).resolve().parent
+ASSET_TREES = (
+    "core",
+    "contracts",
+    "templates",
+    "modules/skills-learning",
+    "modules/team/skills",
+    "tests/replay_fixtures",
+)
+EXTRA_FILES = (
+    "modules/private-state/reconcile.py",
+    "modules/private-state/acl_gateway.py",
+)
+
+
+def collect_data_files():
+    grouped = {}
+    for tree in ASSET_TREES:
+        base = ROOT / tree
+        if not base.is_dir():
+            continue
+        for file in sorted(base.rglob("*")):
+            if not file.is_file() or file.is_symlink() or "__pycache__" in file.parts:
+                continue
+            rel = file.relative_to(ROOT)
+            dest = (Path("share/aucten") / rel.parent).as_posix()
+            grouped.setdefault(dest, []).append(rel.as_posix())
+    for rel_str in EXTRA_FILES:
+        file = ROOT / rel_str
+        if file.is_file():
+            rel = file.relative_to(ROOT)
+            dest = (Path("share/aucten") / rel.parent).as_posix()
+            grouped.setdefault(dest, []).append(rel.as_posix())
+    return sorted(grouped.items())
+
+
+setup(data_files=collect_data_files())

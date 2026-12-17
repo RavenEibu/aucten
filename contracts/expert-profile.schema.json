@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/expert-profile.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "l3_specialist_binding",
+    "l4_authority",
+    "binding_grants_authority"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "l3_specialist_binding": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "l4_authority": {
+      "enum": [
+        "NONE",
+        "HUMAN_APPROVED"
+      ]
+    },
+    "binding_grants_authority": {
+      "const": false
+    }
+  }
+}

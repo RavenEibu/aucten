@@ -1,0 +1,9 @@
+"""CLI registration for doctor."""
+if __package__ == "aucten":
+    from context_doctor import configure
+else:
+    from ..context_doctor import configure
+
+
+def register(commands):
+    configure(commands.add_parser("doctor", help="diagnose context without repair"))

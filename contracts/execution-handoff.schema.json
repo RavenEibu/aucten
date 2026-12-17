@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aucten.invalid/contracts/execution-handoff.schema.json",
+  "title": "ExecutionHandoff",
+  "description": "Four-part execution handoff manifest (manifest metadata, verbatim payload files, copy-ready runner prompt, and expected return contract).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "handoff_id",
+    "failure_class",
+    "logical_environment_id",
+    "payload_files",
+    "runner_prompt",
+    "expected_return_contract"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema contract version."
+    },
+    "handoff_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+      "description": "Unique identifier for this handoff package."
+    },
+    "blocker_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+      "description": "Optional identifier of the originating BlockerPacket."
+    },
+    "failure_class": {
+      "description": "Originating failure class; only EXECUTION_ENVIRONMENT_REQUIRED and HUMAN_EVIDENCE_REQUIRED are handoffable.",
+      "enum": [
+        "QUERY_SHAPE_TOO_BROAD",
+        "EXECUTION_ENVIRONMENT_REQUIRED",
+        "HUMAN_EVIDENCE_REQUIRED",
+        "SAFETY_STOP"
+      ]
+    },
+    "logical_environment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+      "description": "Shared-safe logical identifier of the target environment (never a raw hostname, IP, or private filesystem path)."
+    },
+    "payload_files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "description": "Payload files included in the handoff directory; filenames must match disk entries verbatim.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["filename"],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Relative filename matching the on-disk entry verbatim."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Optional lowercase hex SHA-256 digest of the payload file."
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Role of this payload file in the handoff."
+          }
+        }
+      }
+    },
+    "runner_prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384,
+      "description": "Copy-ready runner prompt for the target environment or human operator."
+    },
+    "expected_return_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "required_fields"],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": ["json", "markdown", "text"],
+          "description": "Expected format of the returned result."
+        },
+        "required_fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": "Fields or sections that must be present in the returned result."
+        },
+        "schema_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Optional schema reference for validating the return payload."
+        },
+        "success_criteria": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Verifiable criteria for accepting the returned output."
+        }
+      }
+    }
+  }
+}

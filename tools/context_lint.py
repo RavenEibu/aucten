@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""Read-only mechanical checks for context repositories."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import tomllib
+from pathlib import Path
+from typing import Any, Iterable
+
+DECISION_STATES = {
+    "ACTIVE", "ACCEPTED", "PENDING", "DEFERRED", "SATISFIED",
+    "SUPERSEDED", "DEPRECATED", "DISCARDED",
+}
+ROOT_REQUIRED = {
+    "AI_BOOTSTRAP.md", "CONTEXT.toml",
+}
+ADAPTERS = {"AGENTS.md", "GEMINI.md", "CLAUDE.md"}
+TASK_FRONTMATTER = {"task", "title", "status", "snapshot"}
+TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".jsonl", ".toml", ".tsv"}
+
+# Context budgets are WARN-only maintenance signals. They are deliberately not
+# hard failures: safety and technical knowledge must never be deleted merely to
+# pass a size metric.
+ROOT_BOOTSTRAP_WARN_BYTES = 8_000
+PROJECT_README_WARN_BYTES = 10_000
+PROJECT_CONTEXT_WARN_BYTES = 12_000
+PROJECT_STARTUP_WARN_BYTES = 18_000
+TASK_WARN_BYTES = 14_000
+
+# Minimal semantic-retention markers for critical compact startup surfaces.
+# Deep policy may live elsewhere, but these guardrails must remain discoverable
+# from normal startup after future compaction.
+CRITICAL_MARKERS: dict[str, tuple[str, ...]] = {
+    "AI_BOOTSTRAP.md": (
+        "MODE = AUDIT",
+        "EVIDENCE != AUTHORIZATION",
+        "CONTEXT.toml",
+    ),
+}
+
+
+def issue(level: str, code: str, path: Path, message: str) -> dict[str, str]:
+    return {"level": level, "code": code, "path": str(path), "message": message}
+
+
+def iter_text_files(root: Path) -> Iterable[Path]:
+    skip_dirs = {".git", ".cache", "__pycache__"}
+    for p in root.rglob("*"):
+        if any(part in skip_dirs for part in p.parts):
+            continue
+        if not p.is_symlink() and p.is_file() and p.suffix.lower() in TEXT_SUFFIXES:
+            yield p
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def byte_size(path: Path) -> int:
+    return len(path.read_bytes())
+
+
+def parse_frontmatter(text: str) -> dict[str, str] | None:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    data: dict[str, str] = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return data
+        if not line.strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        data[k.strip()] = v.strip().strip("\"'")
+    return None
+
+
+def load_registry(root: Path) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
+    path = root / "CONTEXT.toml"
+    if not path.is_file():
+        return None, [issue("ERROR", "CONTEXT_REGISTRY_MISSING", path, "CONTEXT.toml is missing")]
+    try:
+        data = tomllib.loads(read(path))
+    except (tomllib.TOMLDecodeError, UnicodeError) as exc:
+        return None, [issue("ERROR", "CONTEXT_REGISTRY_PARSE", path, f"invalid TOML: {exc}")]
+    if not isinstance(data, dict):
+        return None, [issue("ERROR", "CONTEXT_REGISTRY_SHAPE", path, "registry root must be a TOML table")]
+    return data, []
+
+
+def check_required(root: Path) -> list[dict[str, str]]:
+    out = []
+    for name in sorted(ROOT_REQUIRED):
+        if not (root / name).is_file():
+            out.append(issue("ERROR", "ROOT_REQUIRED_MISSING", root / name, "required root file is missing"))
+    return out
+
+
+def check_projects(root: Path) -> list[dict[str, str]]:
+    out = []
+    projects = root / "projects"
+    if not projects.is_dir():
+        return []
+    for p in sorted(x for x in projects.iterdir() if x.is_dir()):
+        has_readme = (p / "README.md").is_file()
+        has_context = (p / "context.md").is_file()
+        if has_readme != has_context:
+            out.append(issue("ERROR", "PROJECT_STARTUP_PAIR", p, "project must have both README.md and context.md or neither"))
+    return out
+
+
+def check_registry(root: Path) -> list[dict[str, str]]:
+    registry, out = load_registry(root)
+    if registry is None:
+        return out
+
+    projects_obj = registry.get("projects")
+    if isinstance(projects_obj, list):
+        declared = set()
+        for project in projects_obj:
+            key = project.get("id") if isinstance(project, dict) else None
+            if not isinstance(key, str) or not key:
+                out.append(issue("ERROR", "CONTEXT_PROJECT_SHAPE", root / "CONTEXT.toml", "expected project id"))
+                continue
+            if key in declared:
+                out.append(issue("ERROR", "CONTEXT_PROJECT_DUPLICATE", root / "CONTEXT.toml", f"duplicate project: {key}"))
+            declared.add(key)
+        projects_obj = {p["id"]: p for p in projects_obj if isinstance(p, dict) and isinstance(p.get("id"), str)}
+        flat = True
+    else:
+        flat = False
+    if not isinstance(projects_obj, dict):
+        out.append(issue("ERROR", "CONTEXT_PROJECTS_MISSING", root / "CONTEXT.toml", "[projects] registry is missing"))
+        return out
+
+    projects_dir = root / "projects"
+    actual = {p.name for p in projects_dir.iterdir() if p.is_dir()} if projects_dir.is_dir() else set()
+    declared = set(projects_obj)
+    missing = sorted(actual - declared)
+    extra = sorted(declared - actual)
+    if missing and not flat:
+        out.append(issue("ERROR", "CONTEXT_PROJECT_UNREGISTERED", root / "CONTEXT.toml", "unregistered project directories: " + ", ".join(missing)))
+    if extra and not flat:
+        out.append(issue("ERROR", "CONTEXT_PROJECT_UNKNOWN", root / "CONTEXT.toml", "registry entries without project directories: " + ", ".join(extra)))
+
+    audit_registry_rel = registry.get("audit_registry")
+    if isinstance(audit_registry_rel, str):
+        audit_path = root / audit_registry_rel
+        if not audit_path.resolve().is_relative_to(root.resolve()) or not audit_path.is_file():
+            out.append(issue("ERROR", "CONTEXT_AUDIT_REGISTRY_MISSING", audit_path, "audit registry declared by CONTEXT.toml does not exist"))
+        else:
+            try:
+                audit_data = json.loads(read(audit_path))
+            except json.JSONDecodeError as exc:
+                out.append(issue("ERROR", "CONTEXT_AUDIT_REGISTRY_PARSE", audit_path, f"invalid JSON: {exc}"))
+            else:
+                audit_projects = audit_data.get("projects") if isinstance(audit_data, dict) else None
+                if not isinstance(audit_projects, dict):
+                    out.append(issue("ERROR", "CONTEXT_AUDIT_PROJECTS_MISSING", audit_path, "audit registry has no projects object"))
+                else:
+                    audit_declared = set(audit_projects)
+                    missing_audit = sorted(declared - audit_declared)
+                    extra_audit = sorted(audit_declared - declared)
+                    if missing_audit:
+                        out.append(issue("ERROR", "CONTEXT_AUDIT_PROJECT_UNREGISTERED", audit_path, "projects missing from audit registry: " + ", ".join(missing_audit)))
+                    if extra_audit:
+                        out.append(issue("ERROR", "CONTEXT_AUDIT_PROJECT_UNKNOWN", audit_path, "audit-only project keys missing from CONTEXT.toml: " + ", ".join(extra_audit)))
+    elif audit_registry_rel is not None:
+        out.append(issue("ERROR", "CONTEXT_AUDIT_REGISTRY_FIELD", root / "CONTEXT.toml", "audit_registry must be a path string"))
+
+    for project_id, meta in sorted(projects_obj.items()):
+        if not isinstance(meta, dict):
+            out.append(issue("ERROR", "CONTEXT_PROJECT_SHAPE", root / "CONTEXT.toml", f"projects.{project_id} must be a table"))
+            continue
+        startup = meta.get("startup")
+        if flat and startup is None:
+            startup = [meta[k] for k in ("readme", "context") if k in meta]
+        if not isinstance(startup, list) or not startup:
+            out.append(issue("ERROR", "CONTEXT_STARTUP_MISSING", root / "CONTEXT.toml", f"projects.{project_id}.startup must be a non-empty array"))
+        else:
+            seen: set[str] = set()
+            for rel in startup:
+                if not isinstance(rel, str):
+                    out.append(issue("ERROR", "CONTEXT_STARTUP_TYPE", root / "CONTEXT.toml", f"projects.{project_id}.startup contains a non-string value"))
+                    continue
+                if rel in seen:
+                    out.append(issue("ERROR", "CONTEXT_STARTUP_DUPLICATE", root / "CONTEXT.toml", f"projects.{project_id}.startup duplicates {rel}"))
+                seen.add(rel)
+                if not (root / rel).is_file():
+                    out.append(issue("ERROR", "CONTEXT_STARTUP_TARGET", root / rel, f"startup target for {project_id} does not exist"))
+
+        routes = meta.get("routes", {})
+        if not isinstance(routes, dict):
+            out.append(issue("ERROR", "CONTEXT_ROUTES_SHAPE", root / "CONTEXT.toml", f"projects.{project_id}.routes must be a table"))
+        else:
+            for route_name, rel in sorted(routes.items()):
+                if not isinstance(rel, str):
+                    out.append(issue("ERROR", "CONTEXT_ROUTE_TYPE", root / "CONTEXT.toml", f"projects.{project_id}.routes.{route_name} must be a string"))
+                    continue
+                if not (root / rel).exists():
+                    out.append(issue("ERROR", "CONTEXT_ROUTE_TARGET", root / rel, f"route projects.{project_id}.routes.{route_name} does not exist"))
+
+    sources = registry.get("sources", [])
+    if not isinstance(sources, list):
+        out.append(issue("ERROR", "CONTEXT_SOURCES_SHAPE", root / "CONTEXT.toml", "[[sources]] must parse as an array of tables"))
+    else:
+        ids: set[str] = set()
+        for idx, source in enumerate(sources):
+            if not isinstance(source, dict):
+                out.append(issue("ERROR", "CONTEXT_SOURCE_SHAPE", root / "CONTEXT.toml", f"sources[{idx}] is not a table"))
+                continue
+            sid = source.get("id")
+            if not isinstance(sid, str) or not sid:
+                out.append(issue("ERROR", "CONTEXT_SOURCE_ID", root / "CONTEXT.toml", f"sources[{idx}] has no stable id"))
+                continue
+            if sid in ids:
+                out.append(issue("ERROR", "CONTEXT_SOURCE_DUPLICATE", root / "CONTEXT.toml", f"duplicate source id: {sid}"))
+            ids.add(sid)
+            project = source.get("project")
+            if not isinstance(project, str) or project not in declared:
+                out.append(issue("ERROR", "CONTEXT_SOURCE_PROJECT", root / "CONTEXT.toml", f"source {sid} points to unknown project {project!r}"))
+
+    return out
+
+
+def check_structured_files(root: Path) -> list[dict[str, str]]:
+    registry, out = load_registry(root)
+    if registry is None:
+        return out
+    specs = registry.get("structured_files", [])
+    if not isinstance(specs, list):
+        return out + [issue("ERROR", "STRUCTURED_REGISTRY_SHAPE", root / "CONTEXT.toml", "[[structured_files]] must be an array of tables")]
+
+    declared_paths: set[str] = set()
+    for idx, spec in enumerate(specs):
+        if not isinstance(spec, dict):
+            out.append(issue("ERROR", "STRUCTURED_SPEC_SHAPE", root / "CONTEXT.toml", f"structured_files[{idx}] is not a table"))
+            continue
+        rel = spec.get("path")
+        fmt = spec.get("format")
+        authority = spec.get("authority")
+        if not isinstance(rel, str) or not rel:
+            out.append(issue("ERROR", "STRUCTURED_PATH_MISSING", root / "CONTEXT.toml", f"structured_files[{idx}] has no path"))
+            continue
+        if rel in declared_paths:
+            out.append(issue("ERROR", "STRUCTURED_PATH_DUPLICATE", root / "CONTEXT.toml", f"structured path declared twice: {rel}"))
+        declared_paths.add(rel)
+        path = root / rel
+        if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
+            out.append(issue("ERROR", "STRUCTURED_FILE_MISSING", path, "declared structured file does not exist"))
+            continue
+        if not isinstance(authority, str) or not (root / authority).is_file():
+            out.append(issue("ERROR", "STRUCTURED_AUTHORITY_MISSING", root / str(authority or ""), f"authority for {rel} does not exist"))
+
+        if fmt == "json":
+            try:
+                json.loads(read(path))
+            except json.JSONDecodeError as exc:
+                out.append(issue("ERROR", "STRUCTURED_JSON_PARSE", path, f"invalid JSON: {exc}"))
+        elif fmt == "jsonl":
+            seen_ids: set[str] = set()
+            for lineno, raw in enumerate(read(path).splitlines(), 1):
+                if not raw.strip():
+                    continue
+                try:
+                    obj = json.loads(raw)
+                except json.JSONDecodeError as exc:
+                    out.append(issue("ERROR", "STRUCTURED_JSONL_PARSE", path, f"line {lineno}: {exc}"))
+                    continue
+                if isinstance(obj, dict) and "id" in obj:
+                    rid = str(obj["id"])
+                    if rid in seen_ids:
+                        out.append(issue("ERROR", "STRUCTURED_JSONL_DUPLICATE_ID", path, f"duplicate id {rid!r} at line {lineno}"))
+                    seen_ids.add(rid)
+        elif fmt == "tsv":
+            primary_key = spec.get("primary_key")
+            if not isinstance(primary_key, list) or not primary_key or not all(isinstance(x, str) and x for x in primary_key):
+                out.append(issue("ERROR", "STRUCTURED_TSV_PK_SPEC", root / "CONTEXT.toml", f"{rel} must declare a non-empty primary_key"))
+                continue
+            rows = list(csv.reader(read(path).splitlines(), delimiter="\t"))
+            if not rows:
+                out.append(issue("ERROR", "STRUCTURED_TSV_EMPTY", path, "TSV must contain a header"))
+                continue
+            header = rows[0]
+            if not header or len(set(header)) != len(header) or any(not h for h in header):
+                out.append(issue("ERROR", "STRUCTURED_TSV_HEADER", path, "TSV header must contain unique non-empty column names"))
+                continue
+            missing_pk = [key for key in primary_key if key not in header]
+            if missing_pk:
+                out.append(issue("ERROR", "STRUCTURED_TSV_PK_COLUMN", path, "missing primary-key columns: " + ", ".join(missing_pk)))
+                continue
+            positions = [header.index(key) for key in primary_key]
+            seen_keys: set[tuple[str, ...]] = set()
+            for lineno, row in enumerate(rows[1:], 2):
+                if len(row) != len(header):
+                    out.append(issue("ERROR", "STRUCTURED_TSV_WIDTH", path, f"line {lineno} has {len(row)} columns; expected {len(header)}"))
+                    continue
+                key = tuple(row[pos] for pos in positions)
+                if any(not value for value in key):
+                    out.append(issue("ERROR", "STRUCTURED_TSV_EMPTY_PK", path, f"line {lineno} has an empty primary-key component"))
+                    continue
+                if key in seen_keys:
+                    out.append(issue("ERROR", "STRUCTURED_TSV_DUPLICATE_PK", path, f"duplicate primary key {key!r} at line {lineno}"))
+                seen_keys.add(key)
+        else:
+            out.append(issue("ERROR", "STRUCTURED_FORMAT_UNKNOWN", path, f"unsupported format {fmt!r}"))
+    return out
+
+
+def check_adapters(root: Path) -> list[dict[str, str]]:
+    out = []
+    for name in sorted(ADAPTERS):
+        p = root / name
+        if not p.exists():
+            continue
+        text = read(p)
+        if "AI_BOOTSTRAP.md" not in text:
+            out.append(issue("ERROR", "ADAPTER_NO_BOOTSTRAP", p, "adapter must point to AI_BOOTSTRAP.md"))
+        if len(text.splitlines()) > 80:
+            out.append(issue("WARN", "ADAPTER_TOO_LARGE", p, "adapter should remain a thin shim, not duplicate policy"))
+    return out
+
+
+def check_decisions(root: Path) -> list[dict[str, str]]:
+    out = []
+    for p in root.glob("projects/*/decisions.md"):
+        ids: set[str] = set()
+        lines = read(p).splitlines()
+        for i, line in enumerate(lines):
+            m = re.match(r"^##\s+(D\d{3,})\b", line)
+            if not m:
+                continue
+            did = m.group(1)
+            if did in ids:
+                out.append(issue("ERROR", "DUPLICATE_DECISION_ID", p, f"{did} is duplicated within this project decision file"))
+            else:
+                ids.add(did)
+            window = lines[i + 1:i + 9]
+            status_line = next((x for x in window if x.startswith("Status:") or x.startswith("**Status:**")), None)
+            if not status_line:
+                out.append(issue("ERROR", "DECISION_STATUS_MISSING", p, f"{did} has no Status line nearby"))
+                continue
+            raw = status_line.split(":", 1)[1].strip().strip("*")
+            base = raw.split("/", 1)[0].strip().split("—", 1)[0].strip()
+            if base not in DECISION_STATES:
+                out.append(issue("WARN", "DECISION_STATUS_UNKNOWN", p, f"{did} uses unrecognized base status {base!r}"))
+    return out
+
+
+def check_tasks(root: Path) -> list[dict[str, str]]:
+    out = []
+    for p in root.glob("projects/*/tasks/*.md"):
+        if p.name.lower() == "readme.md":
+            continue
+        fm = parse_frontmatter(read(p))
+        if fm is None:
+            out.append(issue("ERROR", "TASK_FRONTMATTER_MISSING", p, "task file must start with YAML-like frontmatter"))
+            continue
+        missing = sorted(TASK_FRONTMATTER - set(fm))
+        if missing:
+            out.append(issue("ERROR", "TASK_FRONTMATTER_FIELDS", p, "missing fields: " + ", ".join(missing)))
+    return out
+
+
+def check_links(root: Path) -> list[dict[str, str]]:
+    out = []
+    link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+    for p in root.rglob("*.md"):
+        if p.is_symlink() or any(part in {".git", ".cache"} for part in p.parts):
+            continue
+        rel_parts = p.relative_to(root).parts
+        # Skip vendored third-party inactive skill catalogs whose relative links target upstream repos.
+        if rel_parts[:3] == ("modules", "skills-learning", "catalog") or rel_parts[:1] == ("catalog",):
+            continue
+        for target in link_re.findall(read(p)):
+            target = target.strip().split("#", 1)[0]
+            if not target or re.match(r"^[a-z]+://", target, re.I) or target.startswith("mailto:"):
+                continue
+            target = target.strip("<>")
+            dest = (p.parent / target).resolve()
+            try:
+                dest.relative_to(root.resolve())
+            except ValueError:
+                out.append(issue("WARN", "LINK_OUTSIDE_ROOT", p, "link leaves repository"))
+                continue
+            if not dest.exists():
+                out.append(issue("WARN", "BROKEN_LOCAL_LINK", p, f"local link target does not exist: {target}"))
+    return out
+
+
+def check_context_budgets(root: Path) -> list[dict[str, str]]:
+    out = []
+    bootstrap = root / "AI_BOOTSTRAP.md"
+    if bootstrap.is_file() and byte_size(bootstrap) > ROOT_BOOTSTRAP_WARN_BYTES:
+        out.append(issue(
+            "WARN", "ROOT_BOOTSTRAP_BUDGET", bootstrap,
+            f"bootstrap is {byte_size(bootstrap)} bytes; target <= {ROOT_BOOTSTRAP_WARN_BYTES} for progressive loading",
+        ))
+
+    for capsule in (root / "context.md", root / "resume.md", root / "startup.md"):
+        if capsule.is_file() and byte_size(capsule) > PROJECT_CONTEXT_WARN_BYTES:
+            out.append(issue("WARN", "CAPSULE_BUDGET", capsule, f"capsule exceeds {PROJECT_CONTEXT_WARN_BYTES} bytes"))
+
+    projects = root / "projects"
+    if projects.is_dir():
+        for project in sorted(x for x in projects.iterdir() if x.is_dir()):
+            readme = project / "README.md"
+            context = project / "context.md"
+            if readme.is_file() and byte_size(readme) > PROJECT_README_WARN_BYTES:
+                out.append(issue(
+                    "WARN", "PROJECT_README_BUDGET", readme,
+                    f"README is {byte_size(readme)} bytes; consider moving deep knowledge to routed docs",
+                ))
+            if context.is_file() and byte_size(context) > PROJECT_CONTEXT_WARN_BYTES:
+                out.append(issue(
+                    "WARN", "PROJECT_CONTEXT_BUDGET", context,
+                    f"context is {byte_size(context)} bytes; keep it as a compressed current handoff",
+                ))
+            if readme.is_file() and context.is_file():
+                total = byte_size(readme) + byte_size(context)
+                if total > PROJECT_STARTUP_WARN_BYTES:
+                    out.append(issue(
+                        "WARN", "PROJECT_STARTUP_BUDGET", project,
+                        f"README+context startup is {total} bytes; target <= {PROJECT_STARTUP_WARN_BYTES}",
+                    ))
+
+    for task in root.glob("projects/*/tasks/*.md"):
+        if task.name.lower() in {"readme.md", "_template.md"}:
+            continue
+        if byte_size(task) > TASK_WARN_BYTES:
+            out.append(issue(
+                "WARN", "TASK_CONTEXT_BUDGET", task,
+                f"task is {byte_size(task)} bytes; consider moving dated/detail evidence to artifacts",
+            ))
+    return out
+
+
+def check_semantic_retention(root: Path) -> list[dict[str, str]]:
+    out = []
+    for rel, markers in CRITICAL_MARKERS.items():
+        p = root / rel
+        if not p.is_file():
+            out.append(issue("ERROR", "CRITICAL_CONTEXT_MISSING", p, "critical startup surface is missing"))
+            continue
+        text = read(p)
+        for marker in markers:
+            if marker not in text:
+                out.append(issue(
+                    "ERROR", "CRITICAL_MARKER_MISSING", p,
+                    f"critical progressive-context invariant missing: {marker!r}",
+                ))
+    return out
+
+
+def check_secrets(root: Path) -> list[dict[str, str]]:
+    out = []
+    assignment = re.compile(
+        r"(?i)\b(password|passwd|token|api[_-]?key|secret)\b\s*[:=]\s*[\"']?([^\s\"']{6,})"
+    )
+    uri = re.compile(r"(?i)\b(?:https?|mysql|postgres(?:ql)?|oracle)://[^\s/:@]+:[^\s/@]+@")
+    placeholders = {"<secret>", "<password>", "<token>", "changeme", "example", "redacted", "***"}
+    for p in iter_text_files(root):
+        text = read(p)
+        if "-----BEGIN " in text and "PRIVATE KEY-----" in text:
+            out.append(issue("ERROR", "PRIVATE_KEY_MATERIAL", p, "private key marker found in tracked text"))
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if uri.search(line):
+                out.append(issue("ERROR", "CREDENTIAL_URI", p, f"credential-like URI at line {lineno}"))
+            m = assignment.search(line)
+            if m:
+                val = m.group(2).rstrip(",;)").lower()
+                if val not in placeholders and not val.startswith("<") and not val.startswith("${"):
+                    out.append(issue("WARN", "SECRET_LIKE_ASSIGNMENT", p, f"secret-like assignment at line {lineno}; review manually"))
+    return out
+
+
+def main() -> int:
+    default_root = Path(__file__).resolve().parent.parent
+    ap = argparse.ArgumentParser(description="Mechanical lint for context.")
+    ap.add_argument("--root", type=Path, default=default_root)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    root = args.root.expanduser().resolve()
+
+    findings: list[dict[str, str]] = []
+    for fn in (
+        check_required,
+        check_projects,
+        check_registry,
+        check_structured_files,
+        check_adapters,
+        check_decisions,
+        check_tasks,
+        check_links,
+        check_context_budgets,
+        check_semantic_retention,
+        check_secrets,
+    ):
+        findings.extend(fn(root))
+
+    findings.sort(key=lambda x: (x["level"], x["path"], x["code"], x["message"]))
+    if args.json:
+        print(json.dumps({"root": str(root), "findings": findings}, indent=2, ensure_ascii=False))
+    else:
+        if not findings:
+            print("OK: no mechanical context lint findings")
+        for f in findings:
+            print(f"{f['level']} {f['code']} {f['path']}: {f['message']}")
+        if findings:
+            errors = sum(1 for f in findings if f["level"] == "ERROR")
+            warns = sum(1 for f in findings if f["level"] == "WARN")
+            print(f"Summary: {errors} error(s), {warns} warning(s)")
+    return 1 if any(f["level"] == "ERROR" for f in findings) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

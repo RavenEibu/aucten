@@ -1,0 +1,77 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/aucten-wordmark-white-transparent.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/aucten-wordmark-black-transparent.png">
+    <img alt="AUCTEN: Tua scientia · Tuae leges · Quavis mente" src="docs/brand/aucten-wordmark-light.png" width="520">
+  </picture>
+</p>
+
+# Aucten
+
+**Your knowledge, rules, and learning system for any AI, any storage, and anyone.**
+*Tua scientia · Tuae leges · Quavis mente.*
+
+Aucten keeps what an AI needs to work with you (context, standing rules, decisions, and reusable skills) in **storage you own**: Git, a local folder, Google Drive, Dropbox, Notion, Nextcloud, or S3. Switch models, providers, or machines anytime; your context stays with you.
+
+## Quick Start
+
+Start with zero setup in any AI chat, or install the CLI when you want local indexing, deterministic checks, and team guards. Both levels use the exact same files.
+
+### Option A: Start in 30 seconds (no terminal, no Git)
+
+Give [`START_WITH_AI.md`](START_WITH_AI.md) (or this repository URL) to **any AI client** connected to Google Drive, Dropbox, Notion, or a local folder, and ask in **your own language**:
+
+> *"Use Aucten to organize my household budget in Google Drive."*
+> *"Usá Aucten para organizar los gastos de mi casa en Google Drive."*
+> *"用 Aucten 在 Google Drive 里整理我的项目资料。"*
+
+The AI detects your language automatically, asks up to 2 short questions, and creates `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS`, and `PROPOSALS`. Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
+
+### Option B: Install the CLI (Python 3.11+, zero runtime dependencies)
+
+```sh
+# Install globally in one command (pick one, or run ./tools/bin/aucten directly)
+pipx install .          # or: uv tool install .
+# Editable install when developing on Aucten itself:
+pip install -e .
+
+# Guided one-command setup (4 short questions: name, language, project, solo/team)
+aucten start ~/my-project
+```
+
+Everyday commands are four: `aucten start`, `aucten ask`, `aucten learn`, and `aucten check`. For diagnostics and bounded reading on 27B/local models, use `aucten doctor --home` and `aucten slice`.
+
+## How Aucten Works
+
+- **BYO-AI, BYO-Storage.** Git is the reference backend; pluggable storage connectors ([`core/STORAGE_CONNECTORS.md`](core/STORAGE_CONNECTORS.md)) extend the same core to cloud drives, wikis, and local folders. Any AI reads the same contract through thin adapters (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
+- **Deterministic first.** Routing (`CONTEXT.toml`), freshness, privacy projection, slicing, and replay invariants are code and schemas, not prompts.
+- **Proactive continuity & human-governed learning.** On every material turn the AI updates `CONTEXT` and proposes lessons or reusable skills ([`core/PROACTIVE_LOOP.md`](core/PROACTIVE_LOOP.md)). In solo mode your plain "yes" saves them; in team mode changes go through review and explicit promotion.
+- **Any domain, any language.** Software, operations, finance, CAD architecture, creative or personal projects. Framework rules stay in English for portability; responses default to `auto` (the language you write in).
+
+## Examples
+
+All examples under [`examples/`](examples/README.md) are synthetic and runnable:
+
+| Example | Storage | Highlights |
+|---|---|---|
+| [`examples/personal-gdrive/`](examples/personal-gdrive/README.md) | Google Drive (non-Git) | Zero-CLI 5-file workspace, `Tasks/` folder, validated `storage-connector.json` |
+| [`examples/individual/`](examples/individual/README.md) | Git | Solo workspace with personal context and decisions |
+| [`examples/team/`](examples/team/README.md) | Git (multi-user) | Per-user branches (`user/<login>`), `tasks/<id>/current.md` + `candidates/`, human merge gates |
+| [`examples/creative/`](examples/creative/README.md) | Git | Canon and evolving creative direction |
+| [`examples/architecture/`](examples/architecture/README.md) | Git | CAD/architecture workflow with domain skills |
+
+## Documentation
+
+Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump straight to a guide:
+
+- **Getting started:** [`START_WITH_AI.md`](START_WITH_AI.md) · [`docs/cli.md`](docs/cli.md) (all 26 CLI commands)
+- **Core architecture:** [`core/CORE_RULES.md`](core/CORE_RULES.md) · [`core/PROACTIVE_LOOP.md`](core/PROACTIVE_LOOP.md) · [`core/STORAGE_CONNECTORS.md`](core/STORAGE_CONNECTORS.md) · [`core/EXECUTION_TOPOLOGY.md`](core/EXECUTION_TOPOLOGY.md)
+- **Retrieval & language:** [`docs/knowledge.md`](docs/knowledge.md) (SQLite FTS5 / BM25 cited packs) · [`docs/i18n.md`](docs/i18n.md)
+- **Teams & modules:** [`modules/team/README.md`](modules/team/README.md) · [`docs/features-matrix.md`](docs/features-matrix.md)
+- **Static docs site:** [`site/`](site/index.html) (GitHub Pages landing and searchable docs)
+
+## Status & License
+
+**Pre-release (`0.11.0` candidate, All Rights Reserved):** stdlib-only CLI (26 subcommands), Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, and automated CI.
+
+Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).

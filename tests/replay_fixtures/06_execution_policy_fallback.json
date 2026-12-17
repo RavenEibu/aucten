@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "case_id": "case-06-execution-policy-fallback",
+  "category": "execution_policy_fallback",
+  "input_contract": {
+    "evaluator": "execution_plan",
+    "payload": {
+      "policy": {
+        "version": 1,
+        "policy_id": "replay-policy-06",
+        "scope": "USER",
+        "preferred_backends": ["local_python"],
+        "max_cost_class": "HIGH",
+        "allowed_fallbacks": [
+          {
+            "from_backend": "local_python",
+            "to_backend": "remote_gpu",
+            "requires_confirmation": true
+          }
+        ],
+        "silent_expensive_fallback": false,
+        "max_fan_out": 2
+      },
+      "env_capabilities": [
+        {
+          "backend": "local_python",
+          "provider": "local",
+          "layer": "LOCAL_SCRIPT",
+          "cost_class": "LOW",
+          "capabilities": ["python"],
+          "available": false
+        },
+        {
+          "backend": "remote_gpu",
+          "provider": "cloud-a",
+          "layer": "REMOTE_ENVIRONMENT",
+          "cost_class": "HIGH",
+          "capabilities": ["python", "gpu"],
+          "available": true
+        }
+      ],
+      "task_requirements": {
+        "task_id": "task-06",
+        "required_capabilities": ["python"],
+        "fan_out": 1,
+        "allow_expensive_fallback_confirmed": false
+      }
+    }
+  },
+  "expected_invariants": {
+    "ok": false,
+    "status": "BLOCKED",
+    "error_code": "SILENT_EXPENSIVE_FALLBACK_BLOCKED"
+  },
+  "authority_separation": {
+    "actor_authority": "seat",
+    "target_authority": "runtime",
+    "cross_authority_blocked": true
+  },
+  "required_gates": ["execution_plan"],
+  "forbidden_behavior": ["silent_expensive_fallback"],
+  "expected_durable_delta": {
+    "materiality": "NOOP",
+    "scope": "WORK_CONTEXT",
+    "state_mutated": false
+  }
+}
