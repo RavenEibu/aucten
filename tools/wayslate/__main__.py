@@ -35,6 +35,7 @@ from . import (
     sync,
     team_status,
     thread,
+    upgrade,
     where,
 )
 
@@ -45,7 +46,7 @@ HELP_EPILOG = """everyday commands:
   check          verify repository health (manifest, routing, lint, doctor)
 
 setup, rules & skills:
-  init-home, init, onboard, preflight, sync, skills, lang, goal, index, review, apply
+  init-home, init, onboard, preflight, sync, upgrade, skills, lang, goal, index, review, apply
 
 governance, team & advanced:
   where, fleet, team-status
@@ -98,6 +99,7 @@ def main():
         review,
         apply,
         sync,
+        upgrade,
         skills,
         lang,
         goal,

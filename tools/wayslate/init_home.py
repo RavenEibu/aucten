@@ -105,5 +105,7 @@ def run(args):
             pass
     if not getattr(args, "no_seed", False):
         print(f"seeded {seed(root)} entries from {kit_root()}")
+        from .upgrade import record_seed_manifest
+        record_seed_manifest(root)
     _ensure_git_repo(root)
     print(root)

@@ -7,6 +7,18 @@ from .common import kit_root
 
 KIT = kit_root()
 ADAPTER = "# Adapter\n\nRead `AI_BOOTSTRAP.md` first and follow it. Do not add rules here.\n"
+CURSOR_MDC_ADAPTER = (
+    "---\n"
+    "description: Wayslate project bootstrap adapter\n"
+    "alwaysApply: true\n"
+    "---\n\n"
+    "Read `AI_BOOTSTRAP.md` first and follow it. Do not duplicate rules here.\n"
+)
+EXTRA_ADAPTERS = {
+    "copilot": (".github/copilot-instructions.md", ADAPTER),
+    "cursor": (".cursor/rules/wayslate.mdc", CURSOR_MDC_ADAPTER),
+    "windsurf": (".windsurf/rules/wayslate.md", ADAPTER),
+}
 CONTEXT = """# Routing registry: a map, not the truth. Each project owns its truth.
 version = 1
 project = {name}
@@ -50,6 +62,11 @@ def register(commands):
     p.add_argument("--owner", required=True, help="owner shown in AI_BOOTSTRAP.md")
     p.add_argument("--language", default="auto", help="language of the project's own files (BCP 47 tag or auto)")
     p.add_argument("--entry", action="append", default=[], help="extra entry file (repeatable)")
+    p.add_argument(
+        "--adapters",
+        default="core",
+        help="thin adapter files to generate: core (AGENTS/CLAUDE/GEMINI), all, or comma list (copilot,cursor,windsurf)",
+    )
     p.set_defaults(run=run)
 
 
@@ -74,10 +91,25 @@ def run(args):
                  .replace("{{language}}", args.language).replace("{{entry_files}}", "\n".join(entries)))
     toml_values = {k: json.dumps(v, ensure_ascii=False) for k, v in dict(name=args.name, owner=args.owner, language=args.language, slug=slug).items()}
     written = []
-    for rel, text in (("README.md", README_MD.format(name=args.name, owner=args.owner)),
-                      ("AI_BOOTSTRAP.md", bootstrap), ("AGENTS.md", ADAPTER), ("CLAUDE.md", ADAPTER),
-                      ("GEMINI.md", ADAPTER), ("CONTEXT.toml", CONTEXT.format(**toml_values)),
-                      ("context.md", CONTEXT_MD.format(slug=slug))):
+    files_to_write = [
+        ("README.md", README_MD.format(name=args.name, owner=args.owner)),
+        ("AI_BOOTSTRAP.md", bootstrap),
+        ("AGENTS.md", ADAPTER),
+        ("CLAUDE.md", ADAPTER),
+        ("GEMINI.md", ADAPTER),
+        ("CONTEXT.toml", CONTEXT.format(**toml_values)),
+        ("context.md", CONTEXT_MD.format(slug=slug)),
+    ]
+    adapters_spec = str(getattr(args, "adapters", "core") or "core").strip().lower()
+    if adapters_spec == "all":
+        extra_keys = list(EXTRA_ADAPTERS)
+    elif adapters_spec == "core":
+        extra_keys = []
+    else:
+        extra_keys = [part.strip() for part in adapters_spec.split(",") if part.strip() in EXTRA_ADAPTERS]
+    for key in extra_keys:
+        files_to_write.append(EXTRA_ADAPTERS[key])
+    for rel, text in files_to_write:
         if write_new(repo / rel, text):
             written.append(rel)
     for template_file in sorted((kit / "templates").glob("*.md")):

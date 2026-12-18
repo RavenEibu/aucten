@@ -33,6 +33,10 @@ def register(commands):
     retire = subcommands.add_parser("retire")
     retire.add_argument("name")
     retire.set_defaults(run=propose, activate=False)
+    install = subcommands.add_parser("install", help="import a third-party skill directory into a reviewable proposal")
+    install.add_argument("source", type=Path, help="local directory containing SKILL.md")
+    install.add_argument("--name", help="override installed skill slug")
+    install.set_defaults(run=install_external)
 
 
 def description(file):
@@ -154,3 +158,42 @@ def propose(args):
         atomic_write(path, patch)
     print(f"proposal: {path}")
     print(f"Apply with: wayslate apply {path.name}")
+
+
+def install_external(args):
+    """Validate and stage an external skill directory into a reviewable Git proposal."""
+    from .learn import has_secret
+
+    src = args.source.expanduser().resolve()
+    if not src.is_dir() or not (src / "SKILL.md").is_file():
+        raise ValueError("source must be a directory containing SKILL.md")
+    name = (args.name or src.name).strip().lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name):
+        raise ValueError("skill names must be 1-64 lowercase letters, digits, or hyphens and start with a letter or digit")
+
+    # Secret scan across all text files in the external skill before staging
+    for item in sorted(src.rglob("*")):
+        if not item.is_file() or item.is_symlink():
+            continue
+        try:
+            text = item.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if has_secret(text):
+            raise ValueError(f"rejected external skill: possible secret detected in {item.relative_to(src)}")
+
+    root = home()
+    with locked(root / ".wayslate-state" / "home.lock"):
+        destination = root / "skills" / name
+        if destination.exists() or destination.is_symlink():
+            raise ValueError(f"skill {name!r} already exists in {root / 'skills'}")
+        patch = build_patch(root, src, destination, move=False, rename=bool(args.name))
+        if not patch:
+            raise ValueError("external skill produced an empty proposal")
+        git(root, "apply", "--check", "-", input=patch)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        path = root / "learning" / "proposals" / f"{stamp}-install-{name}-{uuid4().hex[:8]}.patch"
+        atomic_write(path, patch)
+    print(f"proposal: {path}")
+    print(f"Apply with: wayslate apply {path.name}")
+    return 0

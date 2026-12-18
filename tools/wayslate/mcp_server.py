@@ -24,11 +24,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from . import ask, check, common, doctor, learn, replay, route, slice_cmd
+from . import ask, check, common, doctor, fleet, learn, replay, route, slice_cmd, team_status, where
 
-PROTOCOL_VERSION = "2024-11-05"
+PROTOCOL_VERSION = "2025-03-26"
 SERVER_NAME = "wayslate"
-SERVER_VERSION = "0.13.0"
+SERVER_VERSION = "0.14.0"
 
 _SAFE_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 _SUBCOMMAND_LOCK = threading.Lock()
@@ -248,7 +248,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "wayslate_skills_list",
-        "description": "List Wayslate's active skills (30) and optionally the inactive MIT catalog (99) with descriptions.",
+        "description": "List Wayslate's active skills and optionally the inactive MIT catalog with descriptions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -285,6 +285,36 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {},
+        },
+    },
+    {
+        "name": "wayslate_where",
+        "description": "Inspect the current host environment (hostname, OS, GPU, tools, runtime context) before host-dependent tasks.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+        },
+    },
+    {
+        "name": "wayslate_fleet",
+        "description": "Read the configured host/machine fleet inventory and capabilities.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "config": {"type": "string", "description": "Optional path to hosts.toml."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_team_status",
+        "description": "Inspect Git user/* branch drift and receipt status against main without mutating the worktree.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "Repository path (default: current directory)."},
+                "main": {"type": "string", "description": "Base branch name (default: main)."},
+                "include_remote": {"type": "boolean", "description": "Also inspect origin/user/* remote-tracking branches."},
+            },
         },
     },
 ]
@@ -423,6 +453,29 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     if name == "wayslate_replay":
         rc, out, err = _run_subcommand(replay, ["replay"])
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_where":
+        rc, out, err = _run_subcommand(where, ["where", "--json"])
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_fleet":
+        argv = ["fleet", "--json"]
+        if args.get("config"):
+            resolved_cfg = _resolve_allowed_path(str(args["config"]))
+            if resolved_cfg is None:
+                return _text_result(f"config outside allowed workspace roots: {args['config']}", is_error=True)
+            argv.extend(["--hosts", str(resolved_cfg)])
+        rc, out, err = _run_subcommand(fleet, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_team_status":
+        argv = ["team-status", "--repo", str(args.get("repo") or "."), "--json", "--no-fail-on-conflict"]
+        if args.get("main"):
+            argv.extend(["--main", str(args["main"])])
+        if args.get("include_remote"):
+            argv.append("--include-remote")
+        rc, out, err = _run_subcommand(team_status, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     return _text_result(f"unknown tool: {name}", is_error=True)
@@ -722,10 +775,125 @@ def serve_http(
     return 0
 
 
+MCP_CLIENTS = (
+    "claude-desktop",
+    "claude-code",
+    "cursor",
+    "windsurf",
+    "codex",
+    "vscode",
+    "copilot",
+    "opencode",
+    "zed",
+)
+
+
+def _client_config_spec(client: str, override: Path | None = None) -> tuple[Path, str, str]:
+    """Return (config_path, format 'json'|'toml', top_level_key) for a 2026 MCP client."""
+    name = client.strip().lower()
+    if name == "copilot":
+        name = "vscode"
+    home_dir = Path.home()
+    if name == "claude-desktop":
+        if sys.platform == "darwin":
+            path = home_dir / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
+        elif os.name == "nt":
+            appdata = Path(os.environ.get("APPDATA") or (home_dir / "AppData" / "Roaming"))
+            path = appdata / "Claude" / "claude_desktop_config.json"
+        else:
+            path = home_dir / ".config" / "Claude" / "claude_desktop_config.json"
+        fmt, key = "json", "mcpServers"
+    elif name == "claude-code":
+        path, fmt, key = home_dir / ".claude.json", "json", "mcpServers"
+    elif name == "cursor":
+        path, fmt, key = home_dir / ".cursor" / "mcp.json", "json", "mcpServers"
+    elif name == "windsurf":
+        path, fmt, key = home_dir / ".codeium" / "windsurf" / "mcp_config.json", "json", "mcpServers"
+    elif name == "codex":
+        codex_home = Path(os.environ.get("CODEX_HOME") or (home_dir / ".codex")).expanduser()
+        path, fmt, key = codex_home / "config.toml", "toml", "mcp_servers"
+    elif name == "vscode":
+        path, fmt, key = Path.cwd() / ".vscode" / "mcp.json", "json", "servers"
+    elif name == "opencode":
+        path, fmt, key = home_dir / ".config" / "opencode" / "opencode.json", "json", "mcp"
+    elif name == "zed":
+        path, fmt, key = home_dir / ".config" / "zed" / "settings.json", "json", "context_servers"
+    else:
+        raise ValueError(f"unsupported MCP client: {client!r}. Choose from: {', '.join(MCP_CLIENTS)}")
+    return (override.expanduser().resolve() if override else path), fmt, key
+
+
+def install_mcp_client(
+    client: str,
+    *,
+    uninstall: bool = False,
+    config_path: Path | None = None,
+    command: str = "wayslate",
+    dry_run: bool = False,
+) -> Path:
+    """Install or remove Wayslate's stdio MCP server entry in a client's config file."""
+    target, fmt, section_key = _client_config_spec(client, override=config_path)
+    name = client.strip().lower()
+    if fmt == "toml":
+        existing = target.read_text(encoding="utf-8") if target.is_file() else ""
+        # Remove any existing [mcp_servers.wayslate] block cleanly
+        cleaned = re.sub(
+            r"(?ms)^\[mcp_servers\.wayslate\]\n.*?(?=^\[|\Z)",
+            "",
+            existing,
+        ).rstrip()
+        if uninstall:
+            updated = (cleaned + "\n") if cleaned else ""
+        else:
+            block = f'\n\n[mcp_servers.wayslate]\ncommand = {json.dumps(command)}\nargs = ["mcp"]\n'
+            updated = (cleaned + block) if cleaned else block.lstrip("\n")
+        if dry_run:
+            print(f"[dry-run] {target}:\n{updated}")
+            return target
+        common.atomic_write(target, updated.encode("utf-8"))
+        action = "removed Wayslate from" if uninstall else "installed Wayslate in"
+        print(f"mcp: {action} {target} ({client})")
+        return target
+
+    data: dict[str, Any] = {}
+    if target.is_file():
+        raw = target.read_text(encoding="utf-8").strip()
+        if raw:
+            parsed = json.loads(raw)
+            if not isinstance(parsed, dict):
+                raise ValueError(f"{target} must contain a top-level JSON object")
+            data = parsed
+    section = data.setdefault(section_key, {})
+    if not isinstance(section, dict):
+        raise ValueError(f"{target} key {section_key!r} is not a JSON object")
+
+    if uninstall:
+        section.pop("wayslate", None)
+    else:
+        if name == "opencode":
+            entry: dict[str, Any] = {"type": "local", "command": [command, "mcp"]}
+        elif name == "zed":
+            entry = {"command": {"path": command, "args": ["mcp"]}}
+        elif name in ("vscode", "copilot"):
+            entry = {"type": "stdio", "command": command, "args": ["mcp"]}
+        else:
+            entry = {"command": command, "args": ["mcp"]}
+        section["wayslate"] = entry
+
+    rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if dry_run:
+        print(f"[dry-run] {target}:\n{rendered}")
+        return target
+    common.atomic_write(target, rendered.encode("utf-8"))
+    action = "removed Wayslate from" if uninstall else "installed Wayslate in"
+    print(f"mcp: {action} {target} ({client})")
+    return target
+
+
 def register(commands):
     parser = commands.add_parser(
         "mcp",
-        help="run Wayslate's stdlib MCP server (stdio by default, or --http host:port)",
+        help="run Wayslate's stdlib MCP server or install it into a client (Claude, Cursor, Codex, VS Code, Windsurf, OpenCode, Zed)",
     )
     parser.add_argument(
         "--http",
@@ -748,10 +916,55 @@ def register(commands):
         default=[],
         help="allow an explicit Origin header on HTTP requests (repeatable)",
     )
+    parser.add_argument(
+        "--install",
+        metavar="CLIENT",
+        choices=MCP_CLIENTS,
+        help=f"install Wayslate MCP config into client ({', '.join(MCP_CLIENTS)})",
+    )
+    parser.add_argument(
+        "--uninstall",
+        metavar="CLIENT",
+        choices=MCP_CLIENTS,
+        help="remove Wayslate MCP config from client",
+    )
+    parser.add_argument(
+        "--config-path",
+        type=Path,
+        help="override target config file path for --install / --uninstall",
+    )
+    parser.add_argument(
+        "--command",
+        default="wayslate",
+        help="executable command written into MCP client config (default: wayslate)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="preview --install / --uninstall without writing files",
+    )
     parser.set_defaults(run=run)
 
 
 def run(args):
+    if getattr(args, "install", None):
+        install_mcp_client(
+            args.install,
+            uninstall=False,
+            config_path=args.config_path,
+            command=args.command,
+            dry_run=args.dry_run,
+        )
+        return 0
+    if getattr(args, "uninstall", None):
+        install_mcp_client(
+            args.uninstall,
+            uninstall=True,
+            config_path=args.config_path,
+            command=args.command,
+            dry_run=args.dry_run,
+        )
+        return 0
     if args.http:
         return serve_http(args.http, args.token_env, args.allow_unauthenticated, getattr(args, "allow_origin", []))
     return serve_stdio()
