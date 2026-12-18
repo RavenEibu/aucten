@@ -15,10 +15,12 @@ import hashlib
 import json
 import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from jsonschema import Draft202012Validator, FormatChecker
+if TYPE_CHECKING:
+    from jsonschema import Draft202012Validator
 
 DEFAULT_DEPLOYMENT = "framework/deployment.json"
 DEPLOYMENT_SCHEMA = "framework/contracts/deployment.schema.json"
@@ -63,6 +65,8 @@ def safe_local_ref(root: Path, ref: str, *, must_exist: bool) -> Path:
 
 
 def load_validator(root: Path, schema_ref: str) -> Draft202012Validator:
+    from jsonschema import Draft202012Validator, FormatChecker
+
     schema = read_json(safe_local_ref(root, schema_ref, must_exist=True))
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
@@ -105,6 +109,7 @@ def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
 
 def append_event(path: Path, record: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    fsync_dir(path.parent.parent)
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     fd = os.open(path, flags, 0o600)
     try:
@@ -132,8 +137,40 @@ def load_runtime(root: Path, deployment_ref: str) -> tuple[dict[str, Any], Path,
     validate(state, load_validator(root, SEAT_SCHEMA), "seat context")
     if state["deployment_id"] != deployment["deployment_id"] or state["seat_id"] != active:
         raise SeatStateError("seat context identity does not match deployment")
-    event_dir = state_path.parent / "events"
+    event_dir = event_directory(state_path)
     return deployment, state_path, event_dir, state
+
+
+def event_directory(state_path: Path) -> Path:
+    events = state_path.parent / "events"
+    wal = state_path.parent / "wal"
+    for directory in (events, wal):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise SeatStateError(f"invalid event directory: {directory}")
+    has_events = any(events.glob("*.json"))
+    has_wal = any(wal.glob("*.json"))
+    if has_events and has_wal:
+        raise SeatStateError("both events and wal contain records")
+    if has_events:
+        return events
+    if state_path.parent.name == "seat" or wal.is_dir():
+        return wal
+    return events
+
+
+@contextmanager
+def state_lock(state_path: Path):
+    with state_path.with_name(f".{state_path.name}.lock").open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        yield
 
 
 def set_ref(values: list[str], value: str) -> list[str]:
@@ -232,7 +269,14 @@ def validate_delta_for_state(
 
 
 def recover(root: Path, deployment_ref: str = DEFAULT_DEPLOYMENT) -> dict[str, Any]:
-    deployment, state_path, event_dir, state = load_runtime(root, deployment_ref)
+    root = root.resolve()
+    _, state_path, _, _ = load_runtime(root, deployment_ref)
+    with state_lock(state_path):
+        return _recover(root, load_runtime(root, deployment_ref))
+
+
+def _recover(root, runtime):
+    deployment, state_path, event_dir, state = runtime
     if not event_dir.exists():
         return state
     seat_validator = load_validator(root, SEAT_SCHEMA)
@@ -244,7 +288,7 @@ def recover(root: Path, deployment_ref: str = DEFAULT_DEPLOYMENT) -> dict[str, A
             continue
         record = read_json(path)
         version = record.get("new_state_version")
-        if not isinstance(version, int) or version < 1:
+        if type(version) is not int or version < 1:
             raise SeatStateError(f"invalid event record version: {path}")
         records.append((version, path, record))
     records.sort(key=lambda item: (item[0], item[1].name))
@@ -255,6 +299,7 @@ def recover(root: Path, deployment_ref: str = DEFAULT_DEPLOYMENT) -> dict[str, A
             raise SeatStateError(f"multiple immutable events claim state version {version}")
         seen_versions.add(version)
 
+    initial_version = state["state_version"]
     for version, path, record in records:
         if version <= state["state_version"]:
             continue
@@ -268,14 +313,20 @@ def recover(root: Path, deployment_ref: str = DEFAULT_DEPLOYMENT) -> dict[str, A
         validate_delta_for_state(delta, deployment, state, delta_validator)
         if delta["base_state_version"] != state["state_version"]:
             raise SeatStateError(f"event base version mismatch during recovery: {path}")
+        if (record.get("record_version") != 1 or record.get("event_id") != delta["event_id"]
+                or record.get("base_state_version") != delta["base_state_version"]
+                or path != event_path(event_dir, version, delta["event_id"])
+                or delta["materiality"] != "MATERIAL"):
+            raise SeatStateError(f"invalid event record identity: {path}")
         if record.get("before_hash") != digest(state):
             raise SeatStateError(f"event before_hash mismatch during recovery: {path}")
         projected = apply_operations(state, delta)
         validate(projected, seat_validator, "recovered seat context")
         if record.get("after_hash") != digest(projected):
             raise SeatStateError(f"event after_hash mismatch during recovery: {path}")
-        atomic_write_json(state_path, projected)
         state = projected
+    if state["state_version"] != initial_version:
+        atomic_write_json(state_path, state)
     return state
 
 
@@ -287,8 +338,15 @@ def apply_delta(
     stop_after_event: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     root = root.resolve()
-    state = recover(root, deployment_ref)
-    deployment, state_path, event_dir, state = load_runtime(root, deployment_ref)
+    _, state_path, _, _ = load_runtime(root, deployment_ref)
+    with state_lock(state_path):
+        return _apply_delta(root, deployment_ref, delta, stop_after_event=stop_after_event)
+
+
+def _apply_delta(root, deployment_ref, delta, *, stop_after_event):
+    runtime = load_runtime(root, deployment_ref)
+    state = _recover(root, runtime)
+    deployment, state_path, event_dir, _ = runtime
     delta_validator = load_validator(root, DELTA_SCHEMA)
     seat_validator = load_validator(root, SEAT_SCHEMA)
     validate_delta_for_state(delta, deployment, state, delta_validator)

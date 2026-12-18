@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+- Route external-owner topics and surface matching specialist roles from `CONTEXT.toml`.
+- Add `wayslate where` for optional host probes and `wayslate fleet` for read-only Git inventory and registry coverage.
+- Add `wayslate team-status` for local branch drift and committed contributor receipts with monotonic epochs and two learning scopes.
+- Validate declared storage boundaries and write private seat transitions to an append-only WAL, with continued support for existing event logs.
+- Partition evidence into bounded, verified JSON chunks and check declared structured-index row counts.
+
 ## Unreleased (0.11.0 / Final Gen candidate)
 
 - **Core rules & user-evolved rules:** Added `core/CORE_RULES.md` universal baseline seeded to `$WAYSLATE_HOME/rules/core.md` alongside user-grown `$WAYSLATE_HOME/rules/user.md` and `rules/AGENTS.md` via `wayslate init-home`.

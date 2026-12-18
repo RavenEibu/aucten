@@ -27,6 +27,27 @@ The trusted adapter classifies the actual operation *before* any state write (`t
 
 Do not require an unrelated private repository checkout merely to read shared work, and do not require unrelated projects to be fresh when their content is unused.
 
+## Conflicting Sources (`CONFLICTING_SOURCE`)
+
+When two authoritative sources give different answers to the same question, mark the item `CONFLICTING_SOURCE` and keep the conflict visible. Never harmonize, average, or silently pick one.
+
+Classify each competing statement before comparing them:
+
+| Class | Meaning | How it may be used |
+| --- | --- | --- |
+| Source-confirmed fact | Read from the owning source, runtime, or test evidence, with a locator and revision | Current fact for what that source governs, at that revision |
+| User-confirmed decision | Explicitly accepted by the accountable human | Binding intent or constraint; does not prove that an implementation matches it |
+| Experimental note | Trial result, hypothesis, draft, or unreviewed observation | A lead to validate; never settles a conflict on its own |
+| Superseded record | Explicitly replaced by a newer accepted record | Provenance only; not a party to a current conflict |
+
+Rules:
+
+- Report every competing version with its source, revision or date, and class.
+- A newer timestamp, a longer document, or a preferred executor does not decide which version wins.
+- A difference in class can explain a conflict (for example, a decision not yet implemented) but does not erase it: report both sides.
+- Resolve only through the owner of the question: new source evidence or an explicit human decision. Record the resolution in the owning store and mark the losing record superseded.
+- While unresolved, block only the operations that depend on the disputed answer.
+
 ## Persistence and Recovery
 
 - Persist only on a material change to authoritative state — never on every message, tool call, or no-op check.
@@ -39,6 +60,24 @@ Do not require an unrelated private repository checkout merely to read shared wo
 ## Execution Role Preferences
 
 The framework reasons over *roles and required capabilities*, not vendor or model names. Operators may assign ordered preferred executors for roles in their private configuration. Eligibility requires independently verified capability, authorization, availability, and target constraints. Self-reported executor availability never grants access; when no executor is eligible, block only the affected operation.
+
+## Domain Specialist Routing (`[[specialists]]`)
+
+A project may optionally map task domains and intents to preferred specialist *roles* in `CONTEXT.toml`:
+
+```toml
+[[specialists]]
+id = "data-review"                  # stable, unique within the registry
+role = "data-reviewer"              # role name; not a vendor or model
+domains = ["database", "analytics"]
+intents = ["review", "diagnose"]
+```
+
+- The table is optional. Without it, or without a match, routing and authority are unchanged.
+- It states a preference about *who is well suited to work on a question*, never *what is true*. A specialist's output does not outrank project sources, decisions, or evidence.
+- It grants no capability, access, or approval, and relaxes no safety class.
+- Entries never name a provider, product, or model. Bind roles to concrete executors in private configuration (see Execution Role Preferences).
+- If several entries match and none is clearly more specific, report the candidates instead of guessing.
 
 ## Safety Classes
 

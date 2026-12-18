@@ -1,0 +1,1 @@
+"""Optional Git coordination helpers."""

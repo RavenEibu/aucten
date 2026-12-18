@@ -10,6 +10,9 @@ import tomllib
 from pathlib import Path
 from typing import Any, Iterable
 
+from route_context import extension_errors
+from structured_index_check import FORMATS, check_indexes
+
 DECISION_STATES = {
     "ACTIVE", "ACCEPTED", "PENDING", "DEFERRED", "SATISFIED",
     "SUPERSEDED", "DEPRECATED", "DISCARDED",
@@ -117,7 +120,11 @@ def check_registry(root: Path) -> list[dict[str, str]]:
     if registry is None:
         return out
 
+    out.extend(issue("ERROR", "CONTEXT_ROUTING_EXTENSION", root / "CONTEXT.toml", error)
+               for error in extension_errors(registry, root=root))
     projects_obj = registry.get("projects")
+    if "projects" not in registry and registry.get("topics"):
+        projects_obj = []
     if isinstance(projects_obj, list):
         declared = set()
         for project in projects_obj:
@@ -233,6 +240,9 @@ def check_structured_files(root: Path) -> list[dict[str, str]]:
     specs = registry.get("structured_files", [])
     if not isinstance(specs, list):
         return out + [issue("ERROR", "STRUCTURED_REGISTRY_SHAPE", root / "CONTEXT.toml", "[[structured_files]] must be an array of tables")]
+    for finding in check_indexes(root, registry):
+        if finding["error"]:
+            out.append(issue("ERROR", "STRUCTURED_INDEX_COUNT", root / finding["path"], finding["error"]))
 
     declared_paths: set[str] = set()
     for idx, spec in enumerate(specs):
@@ -248,7 +258,10 @@ def check_structured_files(root: Path) -> list[dict[str, str]]:
         if rel in declared_paths:
             out.append(issue("ERROR", "STRUCTURED_PATH_DUPLICATE", root / "CONTEXT.toml", f"structured path declared twice: {rel}"))
         declared_paths.add(rel)
+        has_row_count = bool({"row_count", "expected_rows"} & spec.keys())
         path = root / rel
+        if has_row_count and fmt is None:
+            fmt = FORMATS.get(path.suffix.lower())
         if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
             out.append(issue("ERROR", "STRUCTURED_FILE_MISSING", path, "declared structured file does not exist"))
             continue
@@ -305,7 +318,7 @@ def check_structured_files(root: Path) -> list[dict[str, str]]:
                 if key in seen_keys:
                     out.append(issue("ERROR", "STRUCTURED_TSV_DUPLICATE_PK", path, f"duplicate primary key {key!r} at line {lineno}"))
                 seen_keys.add(key)
-        else:
+        elif fmt not in ("csv", "markdown", "md") or not has_row_count:
             out.append(issue("ERROR", "STRUCTURED_FORMAT_UNKNOWN", path, f"unsupported format {fmt!r}"))
     return out
 

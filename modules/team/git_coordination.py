@@ -1,0 +1,219 @@
+"""Validate contributor receipts and classify the drift between local branches."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+from datetime import datetime
+from pathlib import Path, PurePosixPath
+
+from fleet_dashboard import local_git
+
+SCHEMA = "wayslate-user-receipt/v1"
+REQUIRED = {
+    "schema", "user_id", "epoch", "updated_at", "active_task", "branch",
+    "content_sha256", "no_self_referential_commit_hash",
+}
+TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:"
+    r"(?:[0-5][0-9]|60)(?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+def content_sha256(receipt):
+    payload = {key: value for key, value in receipt.items() if key != "content_sha256"}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _validate_scopes(scopes):
+    if not isinstance(scopes, dict) or scopes.keys() - {"domain", "framework"}:
+        raise ValueError("learning_scopes must contain only domain and framework scopes")
+    for name, scope in scopes.items():
+        if (not isinstance(scope, dict) or scope.keys() - {"auto_accept", "candidate_refs"}
+                or scope.get("auto_accept") is not False):
+            raise ValueError(f"learning_scopes.{name} must set auto_accept to false")
+        refs = scope.get("candidate_refs", [])
+        if (not isinstance(refs, list) or len(refs) > 16
+                or any(not isinstance(ref, str) or not 1 <= len(ref) <= 512 for ref in refs)
+                or len(set(refs)) != len(refs)):
+            raise ValueError(f"learning_scopes.{name}.candidate_refs must be at most 16 unique pointers")
+
+
+def learning_checkpoint(*, domain=(), framework=()):
+    if isinstance(domain, (str, bytes)) or isinstance(framework, (str, bytes)):
+        raise ValueError("learning candidates must be supplied as collections of pointers")
+    scopes = {name: {"auto_accept": False, "candidate_refs": list(refs)}
+              for name, refs in (("domain", domain), ("framework", framework))}
+    _validate_scopes(scopes)
+    return scopes
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+
+
+def validate_receipt(receipt, *, previous=None, containing_commit: str | None = None):
+    if (not isinstance(receipt, dict) or REQUIRED - receipt.keys()
+            or receipt.keys() - (REQUIRED | {"learning_scopes"})):
+        raise ValueError("receipt has missing or unexpected fields")
+    if receipt["schema"] != SCHEMA:
+        raise ValueError(f"receipt requires schema {SCHEMA}")
+    user = receipt["user_id"]
+    if not isinstance(user, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", user):
+        raise ValueError("invalid receipt user_id")
+    if type(receipt["epoch"]) is not int or receipt["epoch"] < 0:
+        raise ValueError("receipt epoch must be a non-negative integer")
+    timestamp = receipt["updated_at"]
+    if not isinstance(timestamp, str) or not TIMESTAMP.fullmatch(timestamp):
+        raise ValueError("receipt updated_at must be an RFC 3339 timestamp")
+    datetime.fromisoformat(timestamp[:10])
+    for key, low, high in (("active_task", 0, 128), ("branch", 1, 255)):
+        if not isinstance(receipt[key], str) or not low <= len(receipt[key]) <= high:
+            raise ValueError(f"invalid receipt {key}")
+    if receipt["no_self_referential_commit_hash"] is not True:
+        raise ValueError("no_self_referential_commit_hash must be true")
+    if "learning_scopes" in receipt:
+        _validate_scopes(receipt["learning_scopes"])
+    if receipt["content_sha256"] != content_sha256(receipt):
+        raise ValueError("receipt content_sha256 does not match its canonical content")
+    if containing_commit:
+        unsigned = {key: value for key, value in receipt.items() if key != "content_sha256"}
+        if any(containing_commit.lower() in value.lower() for value in _strings(unsigned)):
+            raise ValueError("receipt embeds its containing commit hash")
+    if previous is not None:
+        validate_receipt(previous)
+        if user != previous["user_id"]:
+            raise ValueError("receipt owner differs from previous receipt")
+        if receipt != previous and receipt["epoch"] <= previous["epoch"]:
+            raise ValueError("changed receipt requires a higher epoch")
+
+
+def make_receipt(*, user_id, epoch, updated_at, active_task, branch, learning_scopes=None,
+                 previous=None, containing_commit=None):
+    receipt = {"schema": SCHEMA, "user_id": user_id, "epoch": epoch, "updated_at": updated_at,
+               "active_task": active_task, "branch": branch, "no_self_referential_commit_hash": True}
+    if learning_scopes is not None:
+        receipt["learning_scopes"] = learning_scopes
+    receipt["content_sha256"] = content_sha256(receipt)
+    validate_receipt(receipt, previous=previous, containing_commit=containing_commit)
+    return receipt
+
+
+def _require(result, action):
+    if result.returncode:
+        raise ValueError(f"cannot {action}: {os.fsdecode(result.stderr).strip()}")
+    return result.stdout
+
+
+def _branch_head(repo, branch):
+    return _require(local_git(repo, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}"),
+                    f"resolve branch {branch!r}").decode("ascii").strip()
+
+
+def _changed_paths(repo, base, tip):
+    output = _require(local_git(repo, "diff", "--name-only", "--no-renames", "--no-ext-diff",
+                                "-z", base, tip, "--"), "read changed paths")
+    return {os.fsdecode(path) for path in output.split(b"\0") if path}
+
+
+def _merge_conflicts(repo, left, right):
+    # A disposable repository confines merged objects and uses built-in merge drivers.
+    # The current repo supplies existing objects through a read-only alternate.
+    objects = _require(local_git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects"),
+                       "locate Git objects").removesuffix(b"\n")
+    object_format = _require(local_git(repo, "rev-parse", "--show-object-format"),
+                             "identify Git object format").decode("ascii").strip()
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ATTR_NOSYSTEM="1",
+               GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
+    with tempfile.TemporaryDirectory() as directory:
+        prefix = ["git", "--no-optional-locks", "-C", directory]
+        created = subprocess.run(
+            [*prefix, "init", "--bare", "--template=", f"--object-format={object_format}", "-q"],
+            env=env, capture_output=True, check=False,
+        )
+        _require(created, "initialize temporary Git object store")
+        (Path(directory) / "objects" / "info" / "alternates").write_bytes(objects + b"\n")
+        result = subprocess.run([*prefix, "merge-tree", "--write-tree", left, right],
+                                env=env, capture_output=True, check=False)
+        if result.returncode == 1:
+            return True
+        _require(result, "compare branch trees")
+        return False
+
+
+def classify_drift(repo: Path, user_branch: str, *, main: str = "main"):
+    if not user_branch.startswith("user/") or user_branch == "user/":
+        raise ValueError("user branch must be under user/")
+    left, right = _branch_head(repo, main), _branch_head(repo, user_branch)
+    base_result = local_git(repo, "merge-base", left, right)
+    overlap = []
+    if base_result.returncode == 1:
+        base = None
+        classification = "CONFLICT"
+    else:
+        base = _require(base_result, "find merge base").decode("ascii").strip()
+        if base in (left, right):
+            classification = "CLEAN"
+        else:
+            overlap = sorted(_changed_paths(repo, base, left) & _changed_paths(repo, base, right))
+            if _merge_conflicts(repo, left, right):
+                classification = "CONFLICT"
+            else:
+                classification = "MATERIAL_OVERLAP" if overlap else "COMPATIBLE_PARALLEL"
+    return {"main": main, "branch": user_branch, "main_head": left, "user_head": right,
+            "merge_base": base, "classification": classification, "overlap": overlap}
+
+
+def user_branches(repo: Path):
+    output = _require(local_git(repo, "for-each-ref", "--format=%(refname:strip=2)",
+                                "refs/heads/user/"), "list user branches")
+    return sorted(os.fsdecode(output).splitlines())
+
+
+def branch_receipt(repo: Path, head: str, path: str, *, expected_branch: str | None = None):
+    relative = PurePosixPath(path)
+    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+        raise ValueError("receipt path must be relative to the Git worktree")
+    ref = str(relative)
+    history = _require(local_git(repo, "--literal-pathspecs", "log", "--first-parent",
+                                 "--format=%H", head, "--", ref),
+                       "find receipt history").decode("ascii").splitlines()
+    if not history:
+        raise ValueError(f"receipt {ref!r} is missing")
+    containing = history[0].strip()
+    blob_result = local_git(repo, "show", f"{head}:{ref}")
+    if blob_result.returncode != 0:
+        raise ValueError(f"receipt {ref!r} is missing at {head}")
+    receipt = json.loads(blob_result.stdout)
+    if expected_branch is not None and isinstance(receipt, dict) and receipt.get("branch") != expected_branch:
+        raise ValueError(f"receipt branch {receipt.get('branch')!r} does not match {expected_branch!r}")
+    shallow = local_git(repo, "rev-parse", "--is-shallow-repository")
+    if shallow.returncode == 0 and shallow.stdout.decode("ascii", errors="replace").strip() == "true":
+        raise ValueError("cannot verify monotonic receipt epoch in a shallow repository")
+    max_previous = None
+    for prior_commit in history[1:]:
+        prior_blob = local_git(repo, "show", f"{prior_commit.strip()}:{ref}")
+        if prior_blob.returncode != 0:
+            continue
+        prior_data = json.loads(prior_blob.stdout)
+        if not isinstance(prior_data, dict):
+            raise ValueError("previous receipt must be an object")
+        prior_epoch = prior_data.get("epoch")
+        if isinstance(prior_epoch, int) and not isinstance(prior_epoch, bool):
+            if max_previous is None or prior_epoch > max_previous["epoch"]:
+                max_previous = prior_data
+    validate_receipt(receipt, previous=max_previous, containing_commit=containing)
+    return {"containing_commit": containing, "receipt": receipt}

@@ -12,6 +12,7 @@ from . import (
     clean,
     discover,
     doctor,
+    fleet,
     goal,
     handoff,
     index,
@@ -32,7 +33,9 @@ from . import (
     slice_cmd,
     start,
     sync,
+    team_status,
     thread,
+    where,
 )
 
 HELP_EPILOG = """everyday commands:
@@ -45,6 +48,7 @@ setup, rules & skills:
   init-home, init, onboard, preflight, sync, skills, lang, goal, index, review, apply
 
 governance, team & advanced:
+  where, fleet, team-status
   mcp, route, slice, doctor, discover, privacy-check, plan, handoff-check, thread, clean, replay, route-log
 """
 
@@ -53,7 +57,7 @@ def _wayslate_version():
     try:
         return pkg_version("wayslate")
     except PackageNotFoundError:
-        return "0.12.0-pre"
+        return "0.13.0-pre"
 
 
 def main():
@@ -79,6 +83,9 @@ def main():
         onboard,
         preflight,
         route,
+        where,
+        fleet,
+        team_status,
         slice_cmd,
         doctor,
         discover,
