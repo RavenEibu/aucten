@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTOR
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md
 ```
 
-> Why 5 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 5 raw URLs directly lets any cloud AI read the core protocol and the directory of all 30 active skills on Turn 1.
+> Why 5 `raw.githubusercontent.com` URLs? Web chats (Gemini, ChatGPT, Claude) often cannot read `github.com` HTML pages and block recursive secondary links for security; pasting the 5 raw URLs directly lets any cloud AI read the core protocol and the directory of all 34 active skills on Turn 1.
 
 The AI detects your language automatically and creates domain-tailored `AI_BOOTSTRAP`, `RULES`, `CONTEXT`, `SKILLS` (with a starter skill), and `PROPOSALS` (with a staging queue). Tomorrow, in the same AI or a different one, point it to `AI_BOOTSTRAP`.
 
@@ -101,6 +101,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 ## Status & License
 
-**Release `0.14.0` (Apache-2.0):** stdlib-only CLI (8 everyday commands + `wayslate gov` group + `upgrade`, `where`, `fleet`, `team-status`), hardened MCP `2025-03-26` server with multi-client `--install` (Claude, Cursor, Windsurf, Codex, VS Code/Copilot, OpenCode, Zed), single-file `wayslate.pyz` zipapp, executable `local_fs` + `webdav` BYO-Storage drivers, CJK + optional Ollama/OpenAI-compatible hybrid embeddings, 31 active skills + 99-skill MIT catalog, zero-CLI cloud start, and 3-OS CI (`ubuntu`, `macos`, `windows`).
+**Release `0.14.1` (Apache-2.0):** stdlib-only CLI (8 everyday commands + `wayslate gov` group + `upgrade`, `where`, `fleet`, `team-status`), hardened MCP `2025-03-26` server with multi-client `--install` (Claude, Cursor, Windsurf, Codex, VS Code/Copilot, OpenCode, Zed), single-file `wayslate.pyz` zipapp, executable `local_fs` + `webdav` BYO-Storage drivers, CJK + optional Ollama/OpenAI-compatible hybrid embeddings, 34 active skills (including plain-language-by-default `explain-simply`, `client-questionnaire`, and `one-by-one-triage`) + 99-skill MIT catalog, `CONTEXT.toml` `[aliases]` normalization, zero-CLI cloud start, and 3-OS CI (`ubuntu`, `macos`, `windows`).
 
 Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Agustín Arce Martínez. See [`NOTICE.md`](NOTICE.md).

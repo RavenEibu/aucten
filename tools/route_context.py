@@ -41,6 +41,38 @@ def phrase_present(query: str, phrase: str) -> bool:
     return bool(p) and f" {p} " in q
 
 
+def expand_aliases(query: str, registry: dict[str, Any]) -> str:
+    """Single-pass expansion of optional CONTEXT.toml [aliases] without re-processing replacements."""
+    aliases = registry.get("aliases")
+    if not isinstance(aliases, dict) or not aliases:
+        return query
+    norm_q = normalize(query)
+    if not norm_q:
+        return query
+    mapping: dict[str, str] = {}
+    for raw_key, raw_target in aliases.items():
+        if not isinstance(raw_key, str) or not isinstance(raw_target, str):
+            continue
+        nk = normalize(raw_key)
+        nt = normalize(raw_target)
+        if nk and nt and nk not in mapping:
+            mapping[nk] = nt
+    if not mapping:
+        return query
+    keys = sorted(mapping, key=lambda k: (-len(k), k))
+    pattern = re.compile(r"(?<!\S)(?:" + "|".join(re.escape(k) for k in keys) + r")(?!\S)")
+    replaced = pattern.sub(lambda m: mapping[m.group(0)], norm_q)
+    return replaced if replaced != norm_q else query
+
+
+def query_variants(query: str, registry: dict[str, Any]) -> list[str]:
+    """Return distinct query variants (original and single-pass alias-expanded) to evaluate separately."""
+    expanded = expand_aliases(query, registry)
+    if normalize(expanded) != normalize(query):
+        return [query, expanded]
+    return [query]
+
+
 def load_registry(root: Path = ROOT) -> dict[str, Any]:
     registry_path = root / "CONTEXT.toml"
     try:
@@ -266,10 +298,61 @@ def extension_errors(registry: dict[str, Any], *, root: Path | None = None) -> l
             entry = item.get("entry")
             if not (_nonempty(entry) or (isinstance(entry, dict) and entry)):
                 errors.append(f"{prefix}.entry must be a non-empty string or table")
+    if "aliases" in registry:
+        aliases = registry["aliases"]
+        if not isinstance(aliases, dict):
+            errors.append("[aliases] must be a table of string-to-string mappings")
+        else:
+            seen_norm: dict[str, tuple[str, str]] = {}
+            for k, v in aliases.items():
+                if not _nonempty(k) or not _nonempty(v):
+                    errors.append(f"[aliases].{k} must map a non-empty term to a non-empty canonical term")
+                    continue
+                nk = normalize(k)
+                nt = normalize(v)
+                if not nk or not nt:
+                    errors.append(
+                        f"[aliases].{k} normalizes to empty ASCII token (unsupported key or target)"
+                    )
+                    continue
+                if nk in seen_norm and seen_norm[nk][1] != nt:
+                    prev_k, _ = seen_norm[nk]
+                    errors.append(
+                        f"[aliases].{k} collides with [aliases].{prev_k} after normalization with different targets"
+                    )
+                else:
+                    seen_norm[nk] = (k, nt)
     return errors
 
 
+def _task_matches_variants(meta: dict[str, Any], variants: list[str], *, root: Path = ROOT) -> list[str]:
+    seen: set[str] = set()
+    combined: list[str] = []
+    for variant in variants:
+        for rel in task_matches(meta, variant, root=root):
+            if rel not in seen:
+                seen.add(rel)
+                combined.append(rel)
+    return combined
+
+
+def _score_query_variants(
+    variants: list[str], project_id: str, meta: dict[str, Any], source_map: dict[str, list[str]]
+) -> tuple[int, list[dict[str, Any]]]:
+    best = 0
+    seen: dict[tuple[str, str], dict[str, Any]] = {}
+    for variant in variants:
+        score, matches = score_query(variant, project_id, meta, source_map)
+        best = max(best, score)
+        for m in matches:
+            key = (m["kind"], m["phrase"])
+            if key not in seen or m["score"] > seen[key]["score"]:
+                seen[key] = m
+    return best, sorted(seen.values(), key=lambda x: (-x["score"], x["phrase"]))
+
+
 def specialist_hints(registry: dict[str, Any], query: str) -> list[dict[str, Any]]:
+    variants = query_variants(query, registry)
     entries = registry.get("specialists", [])
     ranked = []
     for item in entries if isinstance(entries, list) else []:
@@ -277,8 +360,8 @@ def specialist_hints(registry: dict[str, Any], query: str) -> list[dict[str, Any
             _string_list(item.get(field)) for field in ("domains", "intents")
         ) or not all(_nonempty(item.get(field)) for field in ("id", "role")):
             continue
-        domains = [term for term in item["domains"] if phrase_present(query, term)]
-        intents = [term for term in item["intents"] if phrase_present(query, term)]
+        domains = [term for term in item["domains"] if any(phrase_present(v, term) for v in variants)]
+        intents = [term for term in item["intents"] if any(phrase_present(v, term) for v in variants)]
         rank = bool(domains) + bool(intents)
         if rank:
             hint = {field: item[field] for field in SPECIALIST_FIELDS}
@@ -324,6 +407,7 @@ def resolve_project(
     registry: dict[str, Any], query: str, *, root: Path = ROOT
 ) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
     projects = _routing_entries(registry)
+    variants = query_variants(query, registry)
     topic_ids = {row["id"] for row in registry.get("topics", [])}
 
     sources = source_hints(registry)
@@ -331,8 +415,8 @@ def resolve_project(
     for project_id, meta in projects.items():
         if not isinstance(meta, dict):
             continue
-        score, matches = score_query(query, project_id, meta, sources)
-        exact_tasks = [] if project_id in topic_ids else task_matches(meta, query, root=root)
+        score, matches = _score_query_variants(variants, project_id, meta, sources)
+        exact_tasks = [] if project_id in topic_ids else _task_matches_variants(meta, variants, root=root)
         if not score and not exact_tasks:
             continue
         best_kind_rank = max((KIND_RANK.get(match["kind"], 0) for match in matches), default=0)
@@ -419,7 +503,7 @@ def result_for(
         "project_status": meta.get("status"),
         "matched_by": matches,
         "startup": startup,
-        "task_matches": task_matches(meta, query, root=root),
+        "task_matches": _task_matches_variants(meta, query_variants(query, registry), root=root),
         "routes": routes,
         "sources": project_sources(registry, project_id),
         "routing_contract": registry.get("routing", "DISCOVERY_ROUTING.md"),
