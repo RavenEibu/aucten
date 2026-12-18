@@ -61,7 +61,7 @@ class EphemeralWorkspace(unittest.TestCase):
     def test_failed_readback_and_conflict(self):
         self.entry["disposition"] = "PROMOTE_THEN_DELETE"
         original = Path.read_bytes
-        with patch.object(Path, "read_bytes", lambda path: b"bad" if path == self.destination else original(path)):
+        with patch.object(Path, "read_bytes", lambda path: b"bad" if path.resolve() == self.destination.resolve() else original(path)):
             with self.assertRaisesRegex(ValueError, "changed"):
                 self.invoke()
         self.assertTrue(self.source.exists())

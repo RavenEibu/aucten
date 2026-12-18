@@ -186,7 +186,7 @@ def task_matches(meta: dict[str, Any], query: str, *, root: Path = ROOT) -> list
 
         exact = frontmatter_exact if frontmatter_exact else filename_fallback
         for path in choose_task_context(exact, task_id):
-            rel = str(path.relative_to(root))
+            rel = path.relative_to(root).as_posix()
             if rel not in matches:
                 matches.append(rel)
     return sorted(matches)

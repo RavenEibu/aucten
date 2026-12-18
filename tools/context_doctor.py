@@ -182,7 +182,7 @@ def check_storage_connectors(root, report):
 def _git_readonly(root, *args):
     try:
         proc = subprocess.run(
-            ["git", "--literal-pathspecs", "-C", str(root), *args],
+            ["git", "--no-optional-locks", "-c", "gc.auto=0", "--literal-pathspecs", "-C", str(root), *args],
             capture_output=True, text=True, check=False,
         )
     except FileNotFoundError:

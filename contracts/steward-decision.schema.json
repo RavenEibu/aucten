@@ -36,6 +36,7 @@
       "type": "string",
       "pattern": "\\S"
     },
+    "patch_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "decision": {
       "enum": [
         "ALREADY_SOLVED_UPSTREAM",

@@ -16,19 +16,23 @@ import io
 import json
 import os
 import re
+import socketserver
 import sys
 import tempfile
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-from . import ask, check, common, doctor, learn, replay, route, slice_cmd
+from . import ask, check, common, doctor, fleet, learn, replay, route, slice_cmd, team_status, where
 
-PROTOCOL_VERSION = "2024-11-05"
+PROTOCOL_VERSION = "2025-03-26"
 SERVER_NAME = "wayslate"
-SERVER_VERSION = "0.13.0"
+SERVER_VERSION = "0.14.0"
 
 _SAFE_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+_SUBCOMMAND_LOCK = threading.Lock()
 
 
 def _extract_skill_description(skill_md: Path) -> str:
@@ -53,6 +57,9 @@ def _extract_skill_description(skill_md: Path) -> str:
 def _iter_active_skills() -> list[tuple[str, Path, str]]:
     """Return sorted (name, skill_md_path, source_label) for all active skills."""
     found: dict[str, tuple[Path, str]] = {}
+    home_dir = common.home()
+    retired_dir = home_dir / "catalog" / "retired"
+    retired = {p.name for p in retired_dir.iterdir() if p.is_dir()} if retired_dir.is_dir() else set()
     kit = common.kit_root()
     for rel, label in (
         ("modules/skills-learning/skills", "kit-active"),
@@ -61,15 +68,17 @@ def _iter_active_skills() -> list[tuple[str, Path, str]]:
         base = kit / rel
         if base.is_dir():
             for child in sorted(base.iterdir()):
+                if child.name in retired:
+                    continue
                 md = child / "SKILL.md"
-                if child.is_dir() and md.is_file():
+                if child.is_dir() and md.is_file() and md.resolve().is_relative_to(base.resolve()):
                     found.setdefault(child.name, (md, label))
     # User home active skills override kit defaults when present
-    home_skills = common.home() / "skills"
+    home_skills = home_dir / "skills"
     if home_skills.is_dir():
         for child in sorted(home_skills.iterdir()):
             md = child / "SKILL.md"
-            if child.is_dir() and md.is_file():
+            if child.name not in retired and child.is_dir() and md.is_file() and md.resolve().is_relative_to(home_dir):
                 found[child.name] = (md, "home-active")
     return [(name, path, label) for name, (path, label) in sorted(found.items())]
 
@@ -83,35 +92,84 @@ def _iter_catalog_skills() -> list[tuple[str, Path]]:
             continue
         for md in sorted(root.rglob("SKILL.md")):
             rel = md.parent.relative_to(root).as_posix()
-            if rel not in seen:
+            if rel not in seen and md.resolve().is_relative_to(root.resolve()):
                 seen.add(rel)
                 found.append((rel, md))
     return found
 
 
-def _run_subcommand(module, argv: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
-    parser = argparse.ArgumentParser(prog="wayslate", add_help=False)
-    sub = parser.add_subparsers(required=True)
-    module.register(sub)
+def _allowed_path_roots() -> list[Path]:
+    """Return resolved root directories that MCP file-reading tools may access."""
+    roots: list[Path] = []
+    for candidate in (Path.cwd(), common.home(), common.kit_root()):
+        try:
+            resolved = candidate.expanduser().resolve()
+        except OSError:
+            continue
+        if resolved not in roots:
+            roots.append(resolved)
+    knowledge_cfg = common.read_config("knowledge").get("roots", {})
+    if isinstance(knowledge_cfg, dict):
+        home_dir = common.home()
+        for spec in knowledge_cfg.values():
+            if isinstance(spec, dict) and isinstance(spec.get("path"), str) and spec["path"].strip():
+                try:
+                    resolved = (home_dir / Path(spec["path"]).expanduser()).resolve()
+                except OSError:
+                    continue
+                if resolved not in roots:
+                    roots.append(resolved)
+    extra = os.environ.get("WAYSLATE_MCP_ALLOWED_ROOTS", "").strip()
+    if extra:
+        for item in extra.split(os.pathsep):
+            item = item.strip()
+            if not item:
+                continue
+            try:
+                resolved = Path(item).expanduser().resolve()
+            except OSError:
+                continue
+            if resolved not in roots:
+                roots.append(resolved)
+    return roots
+
+
+def _resolve_allowed_path(raw_path: str) -> Path | None:
     try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return (int(exc.code or 2), "", f"invalid arguments for {argv[0]}")
+        candidate = Path(raw_path).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    for root in _allowed_path_roots():
+        if candidate == root or candidate.is_relative_to(root):
+            return candidate
+    return None
+
+
+def _run_subcommand(module, argv: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
     out_buf = io.StringIO()
     err_buf = io.StringIO()
-    old_stdin = sys.stdin
-    try:
-        if stdin_text is not None:
-            sys.stdin = io.StringIO(stdin_text)
-        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
-            rc = args.run(args)
-        return (0 if rc is None else int(rc), out_buf.getvalue(), err_buf.getvalue())
-    except SystemExit as exc:
-        return (int(exc.code or 1), out_buf.getvalue(), err_buf.getvalue())
-    except Exception as exc:
-        return (1, out_buf.getvalue(), (err_buf.getvalue() + f"\n{exc}").strip())
-    finally:
-        sys.stdin = old_stdin
+    with _SUBCOMMAND_LOCK:
+        old_stdin = sys.stdin
+        try:
+            if stdin_text is not None:
+                sys.stdin = io.StringIO(stdin_text)
+            with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                parser = argparse.ArgumentParser(prog="wayslate", add_help=False)
+                sub = parser.add_subparsers(required=True)
+                module.register(sub)
+                try:
+                    args = parser.parse_args(argv)
+                except SystemExit as exc:
+                    err_msg = err_buf.getvalue().strip() or f"invalid arguments for {argv[0]}"
+                    return (int(exc.code or 2), "", err_msg)
+                rc = args.run(args)
+            return (0 if rc is None else int(rc), out_buf.getvalue(), err_buf.getvalue())
+        except SystemExit as exc:
+            return (int(exc.code or 1), out_buf.getvalue(), err_buf.getvalue())
+        except Exception as exc:
+            return (1, out_buf.getvalue(), (err_buf.getvalue() + f"\n{exc}").strip())
+        finally:
+            sys.stdin = old_stdin
 
 
 TOOLS: list[dict[str, Any]] = [
@@ -191,7 +249,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "wayslate_skills_list",
-        "description": "List Wayslate's active skills (30) and optionally the inactive MIT catalog (99) with descriptions.",
+        "description": "List Wayslate's active skills and optionally the inactive MIT catalog with descriptions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -230,6 +288,36 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {},
         },
     },
+    {
+        "name": "wayslate_where",
+        "description": "Inspect the current host environment (hostname, OS, GPU, tools, runtime context) before host-dependent tasks.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+        },
+    },
+    {
+        "name": "wayslate_fleet",
+        "description": "Read the configured host/machine fleet inventory and capabilities.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "config": {"type": "string", "description": "Optional path to hosts.toml."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_team_status",
+        "description": "Inspect Git user/* branch drift and receipt status against main without mutating the worktree.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "Repository path (default: current directory)."},
+                "main": {"type": "string", "description": "Base branch name (default: main)."},
+                "include_remote": {"type": "boolean", "description": "Also inspect origin/user/* remote-tracking branches."},
+            },
+        },
+    },
 ]
 
 
@@ -245,15 +333,24 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     if not isinstance(args, dict):
         return _text_result("arguments must be a JSON object", is_error=True)
 
+    path_key = {"wayslate_route": "root", "wayslate_check": "repo",
+                "wayslate_doctor": "repo", "wayslate_team_status": "repo"}.get(name)
+    if path_key:
+        resolved = _resolve_allowed_path(str(args.get(path_key) or "."))
+        if resolved is None:
+            return _text_result(f"{path_key} outside allowed workspace roots", is_error=True)
+        args = {**args, path_key: str(resolved)}
+
     if name == "wayslate_ask":
         q = str(args.get("question", "")).strip()
         if not q:
             return _text_result("question is required", is_error=True)
-        argv = ["ask", q]
+        argv = ["ask"]
         if args.get("budget"):
             argv.extend(["--budget", str(int(args["budget"]))])
         if args.get("shared"):
             argv.append("--shared")
+        argv.extend(["--", q])
         rc, out, err = _run_subcommand(ask, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -265,7 +362,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         tmp_path: Path | None = None
         try:
             if draft_path:
-                target = str(draft_path)
+                resolved_draft = _resolve_allowed_path(str(draft_path))
+                if resolved_draft is None:
+                    return _text_result(f"draft_path outside allowed workspace roots: {draft_path}", is_error=True)
+                target = str(resolved_draft)
             else:
                 with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as tf:
                     tf.write(str(draft_text))
@@ -285,7 +385,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         path = str(args.get("path", "")).strip()
         if not path:
             return _text_result("path is required", is_error=True)
-        argv = ["slice", path]
+        resolved = _resolve_allowed_path(path)
+        if resolved is None:
+            return _text_result(f"path outside allowed workspace roots: {path}", is_error=True)
+        argv = ["slice"]
         if args.get("outline"):
             argv.append("--outline")
         if args.get("section"):
@@ -294,6 +397,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
             argv.extend(["--lines", str(args["lines"])])
         if args.get("max_bytes"):
             argv.extend(["--max-bytes", str(int(args["max_bytes"]))])
+        argv.extend(["--", str(resolved)])
         rc, out, err = _run_subcommand(slice_cmd, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -312,14 +416,15 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_check":
-        argv = ["check", str(args.get("repo") or ".")]
+        argv = ["check", "--", str(args.get("repo") or ".")]
         rc, out, err = _run_subcommand(check, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_doctor":
-        argv = ["doctor", str(args.get("repo") or ".")]
+        argv = ["doctor"]
         if args.get("home"):
             argv.append("--home")
+        argv.extend(["--", str(args.get("repo") or ".")])
         rc, out, err = _run_subcommand(doctor, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -352,11 +457,34 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         note = str(args.get("note", "")).strip()
         if not slug or not note:
             return _text_result("slug and note are required", is_error=True)
-        rc, out, err = _run_subcommand(learn, ["learn", slug], stdin_text=note + "\n")
+        rc, out, err = _run_subcommand(learn, ["learn", "--", slug], stdin_text=note + "\n")
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_replay":
         rc, out, err = _run_subcommand(replay, ["replay"])
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_where":
+        rc, out, err = _run_subcommand(where, ["where", "--json"])
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_fleet":
+        argv = ["fleet", "--json"]
+        if args.get("config"):
+            resolved_cfg = _resolve_allowed_path(str(args["config"]))
+            if resolved_cfg is None:
+                return _text_result(f"config outside allowed workspace roots: {args['config']}", is_error=True)
+            argv.extend(["--hosts", str(resolved_cfg)])
+        rc, out, err = _run_subcommand(fleet, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_team_status":
+        argv = ["team-status", "--repo", str(args.get("repo") or "."), "--json", "--no-fail-on-conflict"]
+        if args.get("main"):
+            argv.extend(["--main", str(args["main"])])
+        if args.get("include_remote"):
+            argv.append("--include-remote")
+        rc, out, err = _run_subcommand(team_status, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     return _text_result(f"unknown tool: {name}", is_error=True)
@@ -466,23 +594,34 @@ def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
-def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
+class _FrameError(ValueError):
+    """Malformed Content-Length frame."""
+
+
+def _read_stdio_message(stream) -> tuple[Any, str]:
     """Read either a Content-Length framed or newline-delimited JSON-RPC message."""
     while True:
         raw_line = stream.readline()
         if not raw_line:
-            return None, "jsonl"
+            return None, "eof"
         stripped = raw_line.strip()
         if not stripped:
             continue
         if stripped.lower().startswith(b"content-length:"):
-            length = int(stripped.split(b":", 1)[1].strip())
-            while True:
-                hdr = stream.readline()
-                if not hdr or hdr in (b"\r\n", b"\n"):
-                    break
-            body = stream.read(length)
-            return json.loads(body.decode("utf-8")), "lsp"
+            try:
+                length = int(stripped.split(b":", 1)[1].strip())
+                if length < 0 or length > 10_000_000:
+                    raise ValueError("invalid Content-Length")
+                while True:
+                    hdr = stream.readline()
+                    if not hdr or hdr in (b"\r\n", b"\n"):
+                        break
+                body = stream.read(length)
+                if len(body) != length:
+                    raise ValueError("truncated Content-Length frame")
+                return json.loads(body.decode("utf-8")), "lsp"
+            except ValueError as exc:
+                raise _FrameError(str(exc)) from exc
         return json.loads(stripped.decode("utf-8")), "jsonl"
 
 
@@ -502,28 +641,43 @@ def serve_stdio() -> int:
     while True:
         try:
             msg, framing = _read_stdio_message(in_buf)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
             _write_stdio_message(
                 out_buf,
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
-                "jsonl",
+                "lsp" if isinstance(exc, _FrameError) else "jsonl",
             )
             continue
-        if msg is None:
+        if framing == "eof":
             return 0
         resp = handle_rpc(msg)
         if resp is not None:
             _write_stdio_message(out_buf, resp, framing)
 
 
-def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) -> int:
+def _normalize_host_header(raw_host: str) -> str:
+    match = re.fullmatch(r"(?:\[([0-9a-f:]+)\]|([a-z0-9.-]+))(?::([0-9]{1,5}))?", raw_host.strip().lower())
+    if not match or (match[3] and not 1 <= int(match[3]) <= 65535):
+        return ""
+    return match[1] or match[2]
+
+
+def serve_http(
+    bind: str,
+    token_env: str | None,
+    allow_unauthenticated: bool,
+    allow_origins: list[str] | None = None,
+) -> int:
     if ":" in bind:
         host, port_s = bind.rsplit(":", 1)
         port = int(port_s)
     else:
         host, port = "127.0.0.1", int(bind)
 
-    is_loopback = host in ("127.0.0.1", "localhost", "::1")
+    bind_host_norm = host.strip("[]").lower()
+    is_loopback = bind_host_norm in ("127.0.0.1", "localhost", "::1")
+    allowed_hosts = {"127.0.0.1", "localhost", "::1"} if is_loopback else {bind_host_norm, "127.0.0.1", "localhost", "::1"}
+    explicit_origins = {o.strip().rstrip("/").lower() for o in (allow_origins or []) if o.strip()}
     expected_token = os.environ.get(token_env, "").strip() if token_env else ""
     if token_env and not expected_token:
         raise ValueError(f"environment variable {token_env} is unset or empty")
@@ -537,6 +691,32 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
         def log_message(self, format, *args):  # noqa: A002
             return
 
+        def _check_host(self) -> bool:
+            raw_host = self.headers.get("Host", "")
+            if len(self.headers.get_all("Host", [])) != 1 or not raw_host:
+                return False
+            return _normalize_host_header(raw_host) in allowed_hosts
+
+        def _check_origin(self) -> bool:
+            if len(self.headers.get_all("Origin", [])) > 1:
+                return False
+            origin = self.headers.get("Origin", "").strip()
+            if not origin:
+                return True
+            try:
+                parsed = urlparse(origin)
+                if (parsed.scheme not in ("http", "https") or not _normalize_host_header(parsed.netloc)
+                        or parsed.path not in ("", "/") or parsed.query or parsed.fragment or parsed.params):
+                    return False
+                return (origin.rstrip("/").lower() in explicit_origins
+                        or parsed.hostname in ("127.0.0.1", "localhost", "::1"))
+            except ValueError:
+                return False
+
+        def _check_content_type(self) -> bool:
+            ctype = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            return len(self.headers.get_all("Content-Type", [])) == 1 and ctype == "application/json"
+
         def _check_auth(self) -> bool:
             if not expected_token:
                 return True
@@ -544,7 +724,7 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
             prefix = "Bearer "
             if not auth.startswith(prefix):
                 return False
-            return hmac.compare_digest(auth[len(prefix):].strip(), expected_token)
+            return hmac.compare_digest(auth[len(prefix):].strip().encode(), expected_token.encode())
 
         def _send_json(self, status: int, body: dict[str, Any]) -> None:
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -555,14 +735,26 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
             self.wfile.write(data)
 
         def do_GET(self):  # noqa: N802
+            if not self._check_host():
+                self._send_json(403, {"error": "forbidden host"})
+                return
             if self.path.rstrip("/") == "/health":
                 self._send_json(200, {"status": "ok", "server": SERVER_NAME, "version": SERVER_VERSION})
                 return
             self._send_json(404, {"error": "not found"})
 
         def do_POST(self):  # noqa: N802
+            if not self._check_host():
+                self._send_json(403, {"error": "forbidden host"})
+                return
+            if not self._check_origin():
+                self._send_json(403, {"error": "forbidden origin"})
+                return
             if not self._check_auth():
                 self._send_json(401, {"error": "unauthorized"})
+                return
+            if not self._check_content_type():
+                self._send_json(415, {"error": "Content-Type must be application/json"})
                 return
             if self.path.rstrip("/") not in ("", "/mcp"):
                 self._send_json(404, {"error": "not found"})
@@ -588,7 +780,17 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
                 return
             self._send_json(200, resp)
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    class _FastHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+
+        def server_bind(self):
+            # Skip slow reverse-DNS socket.getfqdn() lookups on macOS loopback binds.
+            socketserver.TCPServer.server_bind(self)
+            host_addr, port_num = self.server_address[:2]
+            self.server_name = str(host_addr)
+            self.server_port = int(port_num)
+
+    server = _FastHTTPServer((host, port), Handler)
     actual_host, actual_port = server.server_address[:2]
     print(f"wayslate mcp listening on http://{actual_host}:{actual_port}/mcp", file=sys.stderr, flush=True)
     try:
@@ -600,10 +802,96 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
     return 0
 
 
+MCP_CLIENTS = (
+    "claude-desktop",
+    "claude-code",
+    "cursor",
+    "windsurf",
+    "codex",
+    "vscode",
+    "copilot",
+    "opencode",
+    "zed",
+)
+
+
+def _client_config_spec(client: str, override: Path | None = None) -> tuple[Path, str, str]:
+    """Return (config_path, format 'json'|'toml', top_level_key) for a 2026 MCP client."""
+    name = client.strip().lower()
+    if name == "copilot":
+        name = "vscode"
+    home_dir = Path.home()
+    if name == "claude-desktop":
+        if sys.platform == "darwin":
+            path = home_dir / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
+        elif os.name == "nt":
+            appdata = Path(os.environ.get("APPDATA") or (home_dir / "AppData" / "Roaming"))
+            path = appdata / "Claude" / "claude_desktop_config.json"
+        else:
+            path = home_dir / ".config" / "Claude" / "claude_desktop_config.json"
+        fmt, key = "json", "mcpServers"
+    elif name == "claude-code":
+        path, fmt, key = home_dir / ".claude.json", "json", "mcpServers"
+    elif name == "cursor":
+        path, fmt, key = home_dir / ".cursor" / "mcp.json", "json", "mcpServers"
+    elif name == "windsurf":
+        path, fmt, key = home_dir / ".codeium" / "windsurf" / "mcp_config.json", "json", "mcpServers"
+    elif name == "codex":
+        codex_home = Path(os.environ.get("CODEX_HOME") or (home_dir / ".codex")).expanduser()
+        path, fmt, key = codex_home / "config.toml", "toml", "mcp_servers"
+    elif name == "vscode":
+        path, fmt, key = Path.cwd() / ".vscode" / "mcp.json", "json", "servers"
+    elif name == "opencode":
+        path, fmt, key = home_dir / ".config" / "opencode" / "opencode.json", "json", "mcp"
+    elif name == "zed":
+        path, fmt, key = home_dir / ".config" / "zed" / "settings.json", "json", "context_servers"
+    else:
+        raise ValueError(f"unsupported MCP client: {client!r}. Choose from: {', '.join(MCP_CLIENTS)}")
+    return (override.expanduser().resolve() if override else path), fmt, key
+
+
+def install_mcp_client(
+    client: str,
+    *,
+    uninstall: bool = False,
+    config_path: Path | None = None,
+    command: str = "wayslate",
+    dry_run: bool = False,
+) -> Path:
+    """Install or remove Wayslate's stdio MCP server entry in a client's config file."""
+    target, fmt, section_key = _client_config_spec(client, override=config_path)
+    name = client.strip().lower()
+    from .client_config import edit_json, edit_toml
+    raw = target.read_bytes().decode("utf-8") if target.is_file() else ""
+    if uninstall and not raw.strip():
+        return target
+    if fmt == "toml":
+        rendered = edit_toml(raw, command, uninstall)
+    else:
+        if name == "opencode":
+            entry: dict[str, Any] = {"type": "local", "command": [command, "mcp"]}
+        elif name == "zed":
+            entry = {"command": {"path": command, "args": ["mcp"]}}
+        elif name in ("vscode", "copilot"):
+            entry = {"type": "stdio", "command": command, "args": ["mcp"]}
+        else:
+            entry = {"command": command, "args": ["mcp"]}
+
+        rendered = edit_json(raw, section_key, None if uninstall else entry,
+                             jsonc=name in {"vscode", "copilot", "zed", "opencode"})
+    if dry_run:
+        print(f"[dry-run] {target}:\n{rendered}")
+        return target
+    common.atomic_write(target, rendered.encode("utf-8"))
+    action = "removed Wayslate from" if uninstall else "installed Wayslate in"
+    print(f"mcp: {action} {target} ({client})")
+    return target
+
+
 def register(commands):
     parser = commands.add_parser(
         "mcp",
-        help="run Wayslate's stdlib MCP server (stdio by default, or --http host:port)",
+        help="run Wayslate's stdlib MCP server or install it into a client (Claude, Cursor, Codex, VS Code, Windsurf, OpenCode, Zed)",
     )
     parser.add_argument(
         "--http",
@@ -620,10 +908,61 @@ def register(commands):
         action="store_true",
         help="explicitly allow non-loopback HTTP bind without a bearer token",
     )
+    parser.add_argument(
+        "--allow-origin",
+        action="append",
+        default=[],
+        help="allow an explicit Origin header on HTTP requests (repeatable)",
+    )
+    parser.add_argument(
+        "--install",
+        metavar="CLIENT",
+        choices=MCP_CLIENTS,
+        help=f"install Wayslate MCP config into client ({', '.join(MCP_CLIENTS)})",
+    )
+    parser.add_argument(
+        "--uninstall",
+        metavar="CLIENT",
+        choices=MCP_CLIENTS,
+        help="remove Wayslate MCP config from client",
+    )
+    parser.add_argument(
+        "--config-path",
+        type=Path,
+        help="override target config file path for --install / --uninstall",
+    )
+    parser.add_argument(
+        "--command",
+        default="wayslate",
+        help="executable command written into MCP client config (default: wayslate)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="preview --install / --uninstall without writing files",
+    )
     parser.set_defaults(run=run)
 
 
 def run(args):
+    if getattr(args, "install", None):
+        install_mcp_client(
+            args.install,
+            uninstall=False,
+            config_path=args.config_path,
+            command=args.command,
+            dry_run=args.dry_run,
+        )
+        return 0
+    if getattr(args, "uninstall", None):
+        install_mcp_client(
+            args.uninstall,
+            uninstall=True,
+            config_path=args.config_path,
+            command=args.command,
+            dry_run=args.dry_run,
+        )
+        return 0
     if args.http:
-        return serve_http(args.http, args.token_env, args.allow_unauthenticated)
+        return serve_http(args.http, args.token_env, args.allow_unauthenticated, getattr(args, "allow_origin", []))
     return serve_stdio()

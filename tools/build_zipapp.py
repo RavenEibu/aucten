@@ -26,10 +26,13 @@ ASSET_TREES = (
     "tests/replay_fixtures",
 )
 EXTRA_ASSETS = (
+    "LICENSE",
+    "NOTICE.md",
     "START_WITH_AI.md",
     "SKILLS_INDEX.md",
     "modules/private-state/reconcile.py",
     "modules/private-state/acl_gateway.py",
+    "modules/private-state/seat_state.py",
 )
 
 

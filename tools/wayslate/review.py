@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 from datetime import datetime, timezone
 
 from .common import atomic_write, author, home, locked
@@ -21,6 +22,7 @@ def register(commands):
     decide = sub.add_parser("decide")
     decide.add_argument("candidate_id")
     decide.add_argument("decision", choices=schema("steward-decision")["properties"]["decision"]["enum"])
+    decide.add_argument("--patch", type=Path, help="bind this decision to the exact proposal bytes")
     decide.add_argument("--reason", required=True)
     sub.add_parser("history").add_argument("candidate_id")
 
@@ -75,9 +77,15 @@ def review(args):
     if args.action == "history":
         return chain
     number = len(chain["decisions"]) + 1
+    binding = {}
+    if getattr(args, "patch", None):
+        proposal = args.patch.expanduser()
+        if not proposal.is_file():
+            proposal = learning / "proposals" / proposal
+        binding["patch_sha256"] = hashlib.sha256(proposal.read_bytes()).hexdigest()
     return record(root / args.candidate_id / f"receipt-{number:08d}.json", "steward-decision",
                   candidate_id=args.candidate_id, sequence=number, decision=args.decision,
-                  reason=args.reason, steward=author())
+                  reason=args.reason, steward=author(), **binding)
 
 
 def run(args):

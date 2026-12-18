@@ -16,6 +16,18 @@ except ModuleNotFoundError:
     from synthetic_answer_citation_gate import MAX_BYTES, _read
 
 from .relations import rebuild_edges
+from .secrets import has_secret
+
+DEFAULT_EXCLUDED_DIRS = frozenset({
+    "node_modules",
+    "venv",
+    "dist",
+    "build",
+    "target",
+    "vendor",
+    "__pycache__",
+    "site-packages",
+})
 
 
 @dataclass(frozen=True)
@@ -61,21 +73,24 @@ def roots(home, config, login):
 
 
 def signature(sources):
-    return json.dumps([vars(r) for r in sources], default=str, sort_keys=True)
+    return json.dumps({"index_policy": 2, "roots": [vars(r) for r in sources]}, default=str, sort_keys=True)
 
 
 @contextmanager
-def database(home):
+def database(home, *, readonly=False):
     directory = home / ".wayslate-state"
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    try:
-        with (directory / ".gitignore").open("x") as ignore:
-            ignore.write("*\n")
-    except FileExistsError:
-        pass
     path = directory / "index.sqlite"
-    os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
-    db = sqlite3.connect(path)
+    if readonly:
+        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    else:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            with (directory / ".gitignore").open("x") as ignore:
+                ignore.write("*\n")
+        except FileExistsError:
+            pass
+        os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
+        db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     try:
         with db:
@@ -85,17 +100,33 @@ def database(home):
 
 
 def sections(lines):
+    """Split text into chunks while keeping Markdown headings attached to their body."""
     start = None
+    last_nonblank = None
     size = 0
+    heading_only = False
     for n, line in enumerate(lines, 1):
-        if start and (not line.strip() or line.startswith("#") or size >= 1200):
-            yield start, n - 1, "".join(lines[start-1:n-1]).rstrip("\r\n")
-            start, size = None, 0
-        if line.strip():
-            start = start or n
-            size += len(line)
+        stripped = line.strip()
+        if not stripped:
+            # Blank line: if we only have heading lines buffered so far, keep the
+            # heading attached to the immediately following paragraph instead of
+            # emitting an orphaned heading chunk.
+            if start and not heading_only:
+                yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
+                start, last_nonblank, size, heading_only = None, None, 0, False
+            continue
+        if start and ((line.startswith("#") and not heading_only) or size >= 1200):
+            yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
+            start, last_nonblank, size, heading_only = None, None, 0, False
+        if start is None:
+            start = n
+            heading_only = line.startswith("#")
+        elif not line.startswith("#"):
+            heading_only = False
+        last_nonblank = n
+        size += len(line)
     if start:
-        yield start, len(lines), "".join(lines[start-1:]).rstrip("\r\n")
+        yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
 
 
 def evidence(path):
@@ -135,8 +166,13 @@ def files(root, boundaries):
     if not root.path.is_dir():
         raise ValueError("configured source directory unavailable")
     for directory, dirs, names in os.walk(root.path):
-        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and Path(directory, d) not in boundaries and
-                         (root.name != "home" or Path(directory) != root.path or d in ("skills", "learning")))
+        dirs[:] = sorted(
+            d for d in dirs
+            if not d.startswith(".")
+            and d not in DEFAULT_EXCLUDED_DIRS
+            and Path(directory, d) not in boundaries
+            and (root.name != "home" or Path(directory) != root.path or d in ("skills", "learning"))
+        )
         for name in sorted(names):
             file = Path(directory, name)
             path = file.relative_to(root.path).as_posix()
@@ -191,7 +227,10 @@ def update(db, sources, full=False, home_paths=None):
         candidates = files(root, boundaries)
         if partial:
             candidates = ((p, root.path / p) for p in sorted(touched[root.name]) if root.accepts(p)
-                          and not any(part.startswith(".") for part in Path(p).parts)
+                          and not any(part.startswith(".") or part in DEFAULT_EXCLUDED_DIRS
+                                      for part in Path(p).parts[:-1])
+                          and not Path(p).name.startswith(".")
+                          and (root.path / p).resolve() == root.path / p
                           and (root.path / p).is_file() and not (root.path / p).is_symlink())
         for path, file in candidates:
             key = root.name, path
@@ -221,6 +260,8 @@ def update(db, sources, full=False, home_paths=None):
                               f"blob {len(raw)}\0".encode() + raw).hexdigest()
             revision = head if oid == blobs.get(path) else "worktree-" + digest
             for start, end, body in sections(lines):
+                if has_secret(body):
+                    continue
                 cur = db.execute("INSERT INTO chunks VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?)",
                                  (*key, start, end, body, revision, head, stat.st_mtime_ns,
                                   digest, evidence(path), root.visibility, blob))

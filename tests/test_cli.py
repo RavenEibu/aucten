@@ -47,7 +47,8 @@ class CLI(unittest.TestCase):
         self.git("config", "user.name", "Wayslate Test")
         self.git("config", "user.email", "test@example.invalid")
         self.git("add", "-A")
-        self.git("commit", "-qm", "Initial home")
+        if self.git("status", "--porcelain"):
+            self.git("commit", "-qm", "Initial home")
 
     def test_secret_values_are_rejected_without_echoing_matches(self):
         samples = (
@@ -151,7 +152,7 @@ class CLI(unittest.TestCase):
             self.assertTrue((self.root / source).exists())
             self.assertFalse((self.root / destination).exists())
             self.git("apply", "--check", str(patch))
-            self.cli("apply", patch.name)
+            self.cli("apply", "--yes", patch.name)
             self.assertTrue((self.root / "learning/applied" / patch.name).exists())
             self.assertFalse(patch.exists())
             self.assertIn("name: renamed", (self.root / destination / "SKILL.md").read_text())
@@ -169,7 +170,7 @@ class CLI(unittest.TestCase):
         self.git("add", str(patch))
         self.git("commit", "-qm", "Track proposal")
         self.write("other/untouched.txt", "existing untracked work")
-        self.cli("apply", str(patch))
+        self.cli("apply", "--yes", str(patch))
         committed = set(self.git("ls-tree", "-r", "--name-only", "HEAD").splitlines())
         self.assertTrue({"other/one.txt", "config/new.toml", "learning/applied/change.patch"} <= committed)
         self.assertNotIn("learning/proposals/change.patch", committed)
@@ -183,14 +184,14 @@ class CLI(unittest.TestCase):
         head = self.git("rev-parse", "HEAD")
         self.git("config", "commit.gpgSign", "true")
         self.git("config", "gpg.program", str(self.directory / "missing-signer"))
-        self.cli("apply", patch.name, code=128)
+        self.cli("apply", "--yes", patch.name, code=128)
         self.assertEqual(self.git("rev-parse", "HEAD"), head)
         self.assertEqual(self.git("status", "--porcelain", "--untracked-files=no"), "")
         self.assertTrue(patch.is_file())
         self.assertFalse((self.root / "skills/example").exists())
         self.assertFalse((self.root / "learning/applied" / patch.name).exists())
         self.git("config", "commit.gpgSign", "false")
-        self.cli("apply", patch.name)
+        self.cli("apply", "--yes", patch.name)
         self.assertTrue((self.root / "skills/example/SKILL.md").is_file())
 
     def test_usage_and_route_log(self):

@@ -16,12 +16,22 @@ concurrency:
 
 jobs:
   python-suite:
-    name: Python ${{ matrix.python-version }} tests and gates
-    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }}) tests and gates
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,38 +42,48 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Configure synthetic Git identity for test fixtures
+        shell: bash
         run: |
           git config --global user.name "Wayslate CI"
           git config --global user.email "ci@wayslate.invalid"
 
       - name: Install optional schema test dependency
-        run: python3 -m pip install --upgrade "jsonschema>=4.20"
+        shell: bash
+        run: python -m pip install --upgrade "jsonschema>=4.20"
 
       - name: Run core and framework unit tests
-        run: python3 -m unittest discover -s tests -p "test_*.py"
+        shell: bash
+        run: python -m unittest discover -s tests -p "test_*.py"
 
       - name: Run module unit tests
+        shell: bash
         run: |
-          PYTHONPATH=. python3 -m unittest discover -s modules/knowledge/tests
-          PYTHONPATH=. python3 -m unittest discover -s modules/private-state/tests
-          PYTHONPATH=. python3 -m unittest discover -s modules/team/tests
+          PYTHONPATH=. python -m unittest discover -s modules/knowledge/tests
+          PYTHONPATH=. python -m unittest discover -s modules/private-state/tests
+          PYTHONPATH=. python -m unittest discover -s modules/team/tests
 
       - name: Run manifest, check, doctor, routing, and replay gates
+        shell: bash
         run: |
-          python3 tools/manifest_check.py
-          ./tools/bin/wayslate check .
-          ./tools/bin/wayslate doctor .
-          ./tools/bin/wayslate doctor examples/personal-gdrive
-          ./tools/bin/wayslate doctor examples/team
-          ./tools/bin/wayslate route --root examples/team --check
-          ./tools/bin/wayslate replay
+          python tools/manifest_check.py
+          PYTHONPATH=tools python -m wayslate check .
+          PYTHONPATH=tools python -m wayslate doctor .
+          PYTHONPATH=tools python -m wayslate doctor examples/personal-gdrive
+          PYTHONPATH=tools python -m wayslate doctor examples/team
+          PYTHONPATH=tools python -m wayslate route --root examples/team --check
+          PYTHONPATH=tools python -m wayslate replay
 
       - name: Verify non-editable wheel installation (pipx / uv tool path)
+        shell: bash
         run: |
-          python3 -m venv "$RUNNER_TEMP/wayslate-venv"
-          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --upgrade pip setuptools
-          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --no-deps --no-build-isolation .
-          WAYSLATE_BIN="$RUNNER_TEMP/wayslate-venv/bin/wayslate"
+          python -m venv "$RUNNER_TEMP/wayslate-venv"
+          bin="$RUNNER_TEMP/wayslate-venv/bin"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            bin="$RUNNER_TEMP/wayslate-venv/Scripts"
+          fi
+          "$bin/python" -m pip install --upgrade pip setuptools
+          "$bin/python" -m pip install --no-deps --no-build-isolation .
+          WAYSLATE_BIN="$bin/wayslate"
           export WAYSLATE_HOME="$RUNNER_TEMP/wayslate-home"
           mkdir -p "$RUNNER_TEMP/smoke-cwd"
           cd "$RUNNER_TEMP/smoke-cwd"

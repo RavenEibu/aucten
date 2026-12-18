@@ -94,11 +94,13 @@ class Knowledge(unittest.TestCase):
         answer.write_text(f"An atlas [{ref}].")
         (self.public / "map.md").write_text("Changed.")
         self.cli("ask", "--shared", "--check", answer, code=1)
+        # --check is strictly read-only by default
+        self.assertEqual(list((self.home / "learning/inbox").glob("*.md")), [])
         self.cli("ask", "--feedback", "miss", "Missing reference?")
         inbox = list((self.home / "learning/inbox").glob("*.md"))
-        self.assertEqual(len(inbox), 2)
+        self.assertEqual(len(inbox), 1)
         self.cli("ask", "--feedback", "miss", "password=example", code=3)
-        self.assertEqual(len(list((self.home / "learning/inbox").glob("*.md"))), 2)
+        self.assertEqual(len(list((self.home / "learning/inbox").glob("*.md"))), 1)
 
     def test_revocation_before_update(self):
         cfg = self.home / "config/knowledge.toml"
@@ -136,7 +138,7 @@ class Knowledge(unittest.TestCase):
         library.write_text("Before edits.\n")
         self.env["HOME"] = str(self.home.parent / "account")
         self.env["CODEX_HOME"] = str(self.home.parent / "account/codex")
-        self.cli("apply", patch_file)
+        self.cli("apply", "--yes", patch_file)
         self.assertEqual(self.ask("applying")["chunks"][0]["path"], "library.md")
         (self.home / ".wayslate-state/index.sqlite").unlink()
         result = subprocess.run([sys.executable, "-m", "wayslate", "learn", "fixture"],

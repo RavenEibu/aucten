@@ -4,8 +4,10 @@ Everything runs against temp fixtures; no network is contacted (sockets are
 blocked in the offline tests) and nothing outside the temp dirs is mutated.
 """
 import json
+import os
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -227,6 +229,19 @@ def _git(repo, *args):
     ).stdout.strip()
 
 
+def _rmtree(path: Path) -> None:
+    if not path.exists():
+        return
+    def _on_err(func, target, _exc):
+        os.chmod(target, stat.S_IWRITE | stat.S_IREAD)
+        func(target)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=_on_err)
+    else:
+        shutil.rmtree(path, onerror=_on_err)
+
+
 class LocalGitDivergenceTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -246,6 +261,7 @@ class LocalGitDivergenceTests(unittest.TestCase):
                        stderr=subprocess.DEVNULL)
 
     def tearDown(self):
+        _rmtree(Path(self.temp.name))
         self.temp.cleanup()
 
     def test_offline_unpublished_commit_and_dirty_work_are_reported_not_lost(self):
@@ -253,7 +269,7 @@ class LocalGitDivergenceTests(unittest.TestCase):
         _git(self.repo, "add", "b.txt")
         _git(self.repo, "commit", "-q", "-m", "offline work")
         (self.repo / "scratch.txt").write_text("wip\n")
-        shutil.rmtree(self.remote)  # connection lost: remote unreachable
+        _rmtree(self.remote)  # connection lost: remote unreachable
         item = local_state.inspect_repo(self.repo, verify_remote=False)
         self.assertEqual(item["freshness"], "OFFLINE_LAST_KNOWN")
         self.assertTrue(item["dirty"])
@@ -262,7 +278,7 @@ class LocalGitDivergenceTests(unittest.TestCase):
         self.assertTrue((self.repo / "scratch.txt").exists())
 
     def test_unreachable_remote_is_pending_validation_not_verified(self):
-        shutil.rmtree(self.remote)
+        _rmtree(self.remote)
         item = local_state.inspect_repo(self.repo, verify_remote=True)
         self.assertEqual(item["freshness"], "PENDING_VALIDATION")
         self.assertIn("remote_check_error", item)

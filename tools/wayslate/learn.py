@@ -7,16 +7,7 @@ from datetime import datetime, timezone
 
 from .common import atomic_write, author, commit, git, git_root, home, locked
 
-SECRET = re.compile(
-    r"""\b(?:password|passwd|pwd|(?:access[_-]?)?token|secret|api[_-]?key|access[_-]?key)"""
-    r"""["']?[ \t]*[:=][ \t]*(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|`[^`\r\n]{4,}`|[^\s"'`]{4,})"""
-    r"|BEGIN (?:[A-Z0-9-]+ )*PRIVATE KEY"
-    r"|\b(?:glpat|glrt|gldt|ghp|gho|ghs|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_.-]{12,}"
-    r"|\bsk-[A-Za-z0-9_-]{16,}"
-    r"|\bAKIA[0-9A-Z]{16}"
-    r"|\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*",
-    re.IGNORECASE,
-)
+from modules.knowledge.secrets import SECRET, has_secret
 
 
 def register(commands):

@@ -83,10 +83,21 @@ def load_config(path: Path, *, optional: bool = False):
 
 
 def detect_gpu():
-    return (
-        any(Path("/dev").glob("nvidia[0-9]*"))
-        or any((card / "device").exists() for card in Path("/sys/class/drm").glob("card[0-9]*"))
-    )
+    """Detect compute-capable GPUs rather than generic display DRM cards."""
+    if any(Path("/dev").glob("nvidia[0-9]*")):
+        return True
+    if executable := shutil.which("nvidia-smi"):
+        try:
+            result = subprocess.run([executable, "-L"], capture_output=True, timeout=3)
+            if result.returncode == 0 and any(line.startswith(b"GPU ") for line in result.stdout.splitlines()):
+                return True
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    if Path("/dev/kfd").exists():
+        return True
+    if platform.system() == "Darwin" and platform.machine() == "arm64":
+        return True
+    return False
 
 
 def interface_names():

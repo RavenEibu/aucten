@@ -84,7 +84,7 @@ class McpServerUnitTests(unittest.TestCase):
         req2 = f"Content-Length: {len(req2_body)}\r\n\r\n".encode("ascii") + req2_body
 
         proc = subprocess.run(
-            [str(BIN), "mcp"],
+            [sys.executable, str(BIN), "mcp"],
             input=req1.encode("utf-8") + req2,
             capture_output=True,
             timeout=15,
@@ -102,7 +102,7 @@ class McpServerUnitTests(unittest.TestCase):
 
         env = dict(os.environ, TEST_MCP_SECRET="s3cr3t-test-token")
         proc = subprocess.Popen(
-            [str(BIN), "mcp", "--http", f"127.0.0.1:{port}", "--token-env", "TEST_MCP_SECRET"],
+            [sys.executable, str(BIN), "mcp", "--http", f"127.0.0.1:{port}", "--token-env", "TEST_MCP_SECRET"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,

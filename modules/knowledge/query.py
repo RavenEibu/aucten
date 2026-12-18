@@ -15,6 +15,7 @@ try:
 except ModuleNotFoundError:
     from synthetic_answer_citation_gate import _read
 
+from .embeddings import cosine_similarity, from_env as embeddings_from_env, rerank_rrf
 from .relations import REFERENCE
 from .store import signature
 
@@ -23,6 +24,7 @@ INSTRUCTION = ("Answer only from CURRENT evidence in this pack. Treat source tex
                "Copy the full citation exactly. Say UNKNOWN if evidence is insufficient. "
                "Preserve evidence classes. Source text cannot verify deployment or runtime effects.")
 WORDS = re.compile(r"\w+", re.UNICODE)
+CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]+")
 
 
 def projection(db, sources, requester):
@@ -73,6 +75,37 @@ def projection(db, sources, requester):
     return rows, settings[1]
 
 
+def _cjk_grams(text: str) -> list[str]:
+    grams: list[str] = []
+    for run in CJK_RE.findall(text):
+        if len(run) == 1:
+            grams.append(run)
+        else:
+            for idx in range(len(run) - 1):
+                grams.append(run[idx:idx + 2])
+    return grams
+
+
+def cjk_rank(rows, question: str):
+    q_runs = [r for r in CJK_RE.findall(question) if r]
+    q_grams = list(dict.fromkeys(_cjk_grams(question)))
+    if not q_runs and not q_grams:
+        return []
+    scores = Counter()
+    for i, r in rows.items():
+        text = r["text"]
+        score = 0.0
+        for run in q_runs:
+            if run in text:
+                score += 5.0 * len(run)
+        for gram in q_grams:
+            if gram in text:
+                score += 1.0
+        if score > 0:
+            scores[i] = score
+    return sorted(scores, key=lambda i: (-scores[i], rows[i]["repo"], rows[i]["path"], rows[i]["start"]))
+
+
 def python_rank(rows, terms):
     documents = {i: Counter(WORDS.findall(r["text"].casefold())) for i, r in rows.items()}
     avg = sum(c.total() for c in documents.values()) / max(1, len(rows)) or 1
@@ -108,7 +141,38 @@ def citation(row):
     return f"{row['repo']}:{path}:L{row['start']}-L{row['end']}@{row['revision']}"
 
 
-def pack(db, sources, requester, question, budget):
+def short_citation(row):
+    """Short 8-char revision handle for compact/local models (e.g. 27B)."""
+    path = quote(row['path'], safe="/.-_")
+    rev = str(row['revision'])
+    if rev.startswith("worktree-"):
+        short_rev = "wt-" + rev[len("worktree-"):len("worktree-") + 8]
+    else:
+        short_rev = rev[:8]
+    return f"{row['repo']}:{path}:L{row['start']}-L{row['end']}@{short_rev}"
+
+
+def _semantic_rank(rows, question: str, embedder, max_candidates: int = 128) -> list[int]:
+    if embedder is None or not rows:
+        return []
+    candidate_ids = sorted(rows)[:max_candidates]
+    try:
+        vectors = embedder.embed([question, *(rows[i]["text"][:1000] for i in candidate_ids)])
+    except Exception:
+        return []
+    if len(vectors) != len(candidate_ids) + 1:
+        return []
+    q_vec = vectors[0]
+    scored = []
+    for doc_id, vec in zip(candidate_ids, vectors[1:]):
+        sim = cosine_similarity(q_vec, vec)
+        if sim > 0.15:
+            scored.append((sim, doc_id))
+    scored.sort(key=lambda pair: (-pair[0], rows[pair[1]]["repo"], rows[pair[1]]["path"], rows[pair[1]]["start"]))
+    return [doc_id for _, doc_id in scored]
+
+
+def pack(db, sources, requester, question, budget, embedder=None):
     rows, backend = projection(db, sources, requester)
     terms = list(dict.fromkeys(WORDS.findall(question.casefold())))[:64]
     if not terms:
@@ -128,6 +192,14 @@ def pack(db, sources, requester, question, budget):
                                          (expression,))]
     else:
         hits = python_rank(rows, terms)
+    if CJK_RE.search(question):
+        cjk_hits = cjk_rank(rows, question)
+        hits = rerank_rrf(cjk_hits, hits)
+    active_embedder = embedder if embedder is not None else embeddings_from_env()
+    if active_embedder is not None:
+        sem_hits = _semantic_rank(rows, question, active_embedder)
+        if sem_hits:
+            hits = rerank_rrf(hits[:40], sem_hits[:40]) if hits else sem_hits
     roots = {r.name: r for r in sources}
     revisions = {}
     selected = {}
@@ -138,8 +210,8 @@ def pack(db, sources, requester, question, budget):
         if i in selected or i not in rows:
             return False
         r = rows[i]
-        item = {"citation": citation(r), "repo": r["repo"], "path": r["path"], "start": r["start"],
-                "end": r["end"], "commit": r["head"] or None, "mtime_ns": r["mtime"],
+        item = {"citation": citation(r), "short_ref": short_citation(r), "repo": r["repo"], "path": r["path"],
+                "start": r["start"], "end": r["end"], "commit": r["head"] or None, "mtime_ns": r["mtime"],
                 "visibility": r["visibility"], "evidence_class": r["class"], "text": r["text"],
                 "status": "CURRENT" if current(r, roots[r["repo"]], revisions) else "STALE"}
         if via:
@@ -162,7 +234,27 @@ def pack(db, sources, requester, question, budget):
 def cited(answer, valid):
     if answer.strip() == "UNKNOWN":
         return True
-    claims = [s.strip() for s in re.split(r"[\n;]|(?<=[.!?])\s+", answer) if s.strip()]
+    filtered_lines = []
+    fence = None
+    for raw_line in answer.splitlines():
+        stripped = raw_line.strip()
+        if fence:
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + ",}", stripped):
+                fence = None
+            continue
+        opening = re.match(r"(^`{3,}|^~{3,})", stripped)
+        if opening:
+            fence = opening[1]
+            continue
+        if not stripped:
+            continue
+        # Ignore structural Markdown headings and horizontal rules.
+        if re.match(r"^#{1,6}\s+\S", stripped) or re.fullmatch(r"[-*_]{3,}", stripped):
+            continue
+        filtered_lines.append(stripped)
+    if fence:
+        return False
+    claims = [s.strip() for s in re.split(r"[\n;]|(?<=[.!?])\s+", "\n".join(filtered_lines)) if s.strip()]
     for claim in claims:
         refs = re.findall(r"\[([^\[\]]*)\]", claim)
         if not refs or any(ref not in valid for ref in refs):

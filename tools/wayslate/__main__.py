@@ -35,21 +35,25 @@ from . import (
     sync,
     team_status,
     thread,
+    upgrade,
     where,
 )
 
-HELP_EPILOG = """everyday commands:
+HELP_EPILOG = """core everyday commands (8):
   start          guided one-command setup for a new user and project
   ask            query your repositories and assemble a cited context pack
   learn          capture a verified lesson (human-approved before becoming a rule)
+  apply          preview, confirm, and commit an approved proposal patch
   check          verify repository health (manifest, routing, lint, doctor)
+  skills         list, activate, retire, or install skills
+  goal           manage long-running stop-hook goals
+  mcp            run the stdlib MCP server or install it into your AI client
 
-setup, rules & skills:
-  init-home, init, onboard, preflight, sync, skills, lang, goal, index, review, apply
+setup, sync & team:
+  upgrade, sync, index, init-home, init, lang, review, where, fleet, team-status, route, slice, doctor
 
-governance, team & advanced:
-  where, fleet, team-status
-  mcp, route, slice, doctor, discover, privacy-check, plan, handoff-check, thread, clean, replay, route-log
+governance & advanced (also grouped under `wayslate gov <cmd>`):
+  gov plan | thread | handoff-check | preflight | onboard | privacy-check | discover | clean | replay | route-log
 """
 
 
@@ -57,7 +61,14 @@ def _wayslate_version():
     try:
         return pkg_version("wayslate")
     except PackageNotFoundError:
-        return "0.13.0-pre"
+        return "0.14.0"
+
+
+def _register_gov_group(commands):
+    gov = commands.add_parser("gov", help="governance and advanced deterministic checks")
+    gov_sub = gov.add_subparsers(required=True, metavar="<gov-command>")
+    for mod in (plan, thread, handoff, preflight, onboard, privacy, discover, clean, replay, route_log):
+        mod.register(gov_sub)
 
 
 def main():
@@ -77,17 +88,26 @@ def main():
         start,
         ask,
         learn,
+        apply,
         check,
+        skills,
+        goal,
+        mcp_server,
+        upgrade,
+        sync,
+        index,
         init_home,
         init_project,
-        onboard,
-        preflight,
-        route,
+        lang,
+        review,
         where,
         fleet,
         team_status,
+        route,
         slice_cmd,
         doctor,
+        onboard,
+        preflight,
         discover,
         privacy,
         plan,
@@ -95,17 +115,10 @@ def main():
         thread,
         clean,
         replay,
-        review,
-        apply,
-        sync,
-        skills,
-        lang,
-        goal,
         route_log,
-        index,
-        mcp_server,
     ):
         command.register(commands)
+    _register_gov_group(commands)
     args = parser.parse_args()
     try:
         return args.run(args)

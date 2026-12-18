@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wayslate"
-version = "0.13.0"
+version = "0.14.0"
 description = "Your knowledge, rules, and learning system for any AI, any storage, and anyone."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary - All Rights Reserved (Apache-2.0 planned at public release; see NOTICE.md)" }
+license = { file = "LICENSE" }
 authors = [
   { name = "Agustín Arce Martínez", email = "arcemartinez.agustin@gmail.com" },
 ]
@@ -17,7 +17,7 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: Other/Proprietary License",
+  "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -42,39 +42,5 @@ dev = ["jsonschema>=4.20"]
 wayslate = "wayslate.__main__:main"
 
 [tool.setuptools]
-package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge", "modules.team" = "modules/team"}
-packages = ["wayslate", "init", "dev", "modules.knowledge", "modules.team"]
-py-modules = [
-  "authority_workspace",
-  "bounded_discovery",
-  "context_compiler",
-  "context_doctor",
-  "context_epoch",
-  "context_lint",
-  "context_slice",
-  "ephemeral_workspace",
-  "eval_integrity",
-  "evidence_claim_gate",
-  "evidence_contracts",
-  "execution_plan",
-  "fleet_dashboard",
-  "framework_evolution",
-  "handoff_preflight",
-  "host_awareness",
-  "manifest_check",
-  "onboarding",
-  "output_profile",
-  "partition_evidence",
-  "peer_drift",
-  "phase_context_plan",
-  "privacy_project",
-  "replay_harness",
-  "response_checkpoint",
-  "route_context",
-  "source_coherence",
-  "storage_connector",
-  "structured_index_check",
-  "synthetic_answer_citation_gate",
-  "task_threads",
-  "work_context_freshness",
-]
+package-dir = {"" = "tools"}
+packages = ["wayslate"]

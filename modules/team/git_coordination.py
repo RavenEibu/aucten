@@ -118,6 +118,10 @@ def _require(result, action):
 
 
 def _branch_head(repo, branch):
+    for ref in (f"refs/heads/{branch}^{{commit}}", f"refs/remotes/{branch}^{{commit}}"):
+        res = local_git(repo, "rev-parse", "--verify", ref)
+        if res.returncode == 0:
+            return res.stdout.decode("ascii").strip()
     return _require(local_git(repo, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}"),
                     f"resolve branch {branch!r}").decode("ascii").strip()
 
@@ -155,7 +159,8 @@ def _merge_conflicts(repo, left, right):
 
 
 def classify_drift(repo: Path, user_branch: str, *, main: str = "main"):
-    if not user_branch.startswith("user/") or user_branch == "user/":
+    logical = user_branch.split("/", 1)[1] if "/" in user_branch and not user_branch.startswith("user/") else user_branch
+    if not logical.startswith("user/") or logical == "user/":
         raise ValueError("user branch must be under user/")
     left, right = _branch_head(repo, main), _branch_head(repo, user_branch)
     base_result = local_git(repo, "merge-base", left, right)
@@ -177,10 +182,18 @@ def classify_drift(repo: Path, user_branch: str, *, main: str = "main"):
             "merge_base": base, "classification": classification, "overlap": overlap}
 
 
-def user_branches(repo: Path):
+def user_branches(repo: Path, *, include_remote: bool = False, remote: str = "origin"):
     output = _require(local_git(repo, "for-each-ref", "--format=%(refname:strip=2)",
                                 "refs/heads/user/"), "list user branches")
-    return sorted(os.fsdecode(output).splitlines())
+    local = set(os.fsdecode(output).splitlines())
+    if include_remote:
+        output = _require(local_git(repo, "for-each-ref", "--format=%(refname:strip=2)",
+                                    f"refs/remotes/{remote}/user/"), "list remote user branches")
+        for ref in os.fsdecode(output).splitlines():
+            short = ref.removeprefix(f"{remote}/")
+            if short not in local or _branch_head(repo, short) != _branch_head(repo, ref):
+                local.add(ref)
+    return sorted(local)
 
 
 def branch_receipt(repo: Path, head: str, path: str, *, expected_branch: str | None = None):
