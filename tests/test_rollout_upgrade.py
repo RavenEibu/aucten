@@ -334,6 +334,28 @@ class TestRolloutUpgrade(unittest.TestCase):
         self.assertIn("`demo`", md)
         self.assertIn("Rebuild index.", md)
 
+    def test_passive_workspace_update_check_detects_older_and_current(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old_repo = root / "old-consumer"
+            _make_consumer_repo(old_repo, version="0.12.0")
+            info_old = rollout_upgrade.check_workspace_update(old_repo, kit_root=ROOT, online=False)
+            self.assertEqual(info_old["status"], "UPDATE_AVAILABLE")
+            self.assertTrue(info_old["update_available"])
+            self.assertIn("notice", info_old)
+
+            new_repo = root / "current-consumer"
+            _make_consumer_repo(new_repo, version="0.15.0")
+            info_new = rollout_upgrade.check_workspace_update(new_repo, kit_root=ROOT, online=False)
+            self.assertEqual(info_new["status"], "UP_TO_DATE")
+            self.assertFalse(info_new["update_available"])
+
+            empty_repo = root / "no-lock"
+            empty_repo.mkdir()
+            info_none = rollout_upgrade.check_workspace_update(empty_repo, kit_root=ROOT, online=False)
+            self.assertEqual(info_none["status"], "NO_FRAMEWORK_LOCK")
+            self.assertFalse(info_none["update_available"])
+
 
 if __name__ == "__main__":
     unittest.main()

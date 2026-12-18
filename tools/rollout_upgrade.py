@@ -22,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -294,6 +296,82 @@ def detect_installed_version(repo_dir: Path) -> dict[str, Any]:
             pass
 
     return {"version": "", "commit": "", "ref": "", "source": ""}
+
+
+def fetch_upstream_version(
+    upstream_repo: str = "RavenEibu/wayslate",
+    branch: str = "main",
+    *,
+    timeout: float = 3.0,
+) -> str | None:
+    """Best-effort HTTPS check for latest Wayslate version in pyproject.toml. Never raises."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", upstream_repo) or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch):
+        return None
+    url = f"https://raw.githubusercontent.com/{upstream_repo}/{branch}/pyproject.toml"
+    req = urllib.request.Request(url, headers={"User-Agent": "wayslate-update-check"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if getattr(resp, "status", 200) != 200:
+                return None
+            raw = resp.read(32768).decode("utf-8", errors="replace")
+        data = tomllib.loads(raw)
+        ver = str(data.get("project", {}).get("version", "")).strip()
+        return ver if parse_semver(ver) else None
+    except (OSError, urllib.error.URLError, ValueError):
+        return None
+
+
+def check_workspace_update(
+    repo_dir: Path,
+    *,
+    kit_root: Path = KIT_ROOT,
+    online: bool = False,
+    timeout: float = 3.0,
+) -> dict[str, Any]:
+    """Non-blocking passive update check for a single consumer workspace."""
+    detected = detect_installed_version(repo_dir)
+    installed = detected.get("version", "")
+    if not installed or not parse_semver(installed):
+        return {
+            "repo": str(repo_dir),
+            "status": "NO_FRAMEWORK_LOCK",
+            "update_available": False,
+            "installed_version": installed,
+            "latest_version": "",
+            "source": detected.get("source", ""),
+        }
+
+    local_target = resolve_target_release(kit_root)
+    latest = local_target["version"]
+    latest_source = "local_kit"
+
+    if online:
+        lock_data = detected.get("lock_data") if isinstance(detected.get("lock_data"), dict) else {}
+        upstream_repo = str(lock_data.get("upstream_repository") or "RavenEibu/wayslate").strip()
+        upstream_branch = str(lock_data.get("upstream_branch") or "main").strip()
+        remote_ver = fetch_upstream_version(upstream_repo, upstream_branch, timeout=timeout)
+        if remote_ver and (parse_semver(remote_ver) or (0,)) >= (parse_semver(latest) or (0,)):
+            latest = remote_ver
+            latest_source = f"upstream:{upstream_repo}@{upstream_branch}"
+
+    inst_key = parse_semver(installed)
+    lat_key = parse_semver(latest)
+    update_available = bool(inst_key and lat_key and lat_key > inst_key)
+    result: dict[str, Any] = {
+        "repo": str(repo_dir),
+        "status": "UPDATE_AVAILABLE" if update_available else "UP_TO_DATE",
+        "update_available": update_available,
+        "installed_version": installed,
+        "latest_version": latest,
+        "source": detected.get("source", ""),
+        "latest_source": latest_source,
+    }
+    if update_available:
+        result["notice"] = (
+            f"Wayslate {latest} is available (this workspace is on {installed}). "
+            "Ask your AI to update or run `wayslate rollout`."
+        )
+    return result
 
 
 def _update_lock_data(
@@ -916,7 +994,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         prog="rollout_upgrade.py",
         description="Propagate a Wayslate release across registered consumer repositories.",
     )
-    p.add_argument("--registry", type=Path, required=True, help="Path to adoption registry JSON")
+    p.add_argument("--registry", type=Path, help="Path to adoption registry JSON")
+    p.add_argument("--check-update", type=Path, nargs="?", const=Path("."), help="Run a non-blocking passive update check on a single workspace")
+    p.add_argument("--online", action="store_true", help="With --check-update, also query upstream Wayslate over HTTPS (3s timeout, silent if offline)")
     p.add_argument("--projects", type=Path, help="Optional projects.toml to resolve local repository paths")
     p.add_argument("--workspace-root", type=Path, help="Optional root directory containing local repository checkouts")
     p.add_argument("--target-version", help="Target Wayslate version (defaults to pyproject.toml)")
@@ -932,6 +1012,17 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    if args.check_update is not None:
+        info = check_workspace_update(args.check_update.expanduser().resolve(), online=args.online)
+        if args.json:
+            print(json.dumps(info, indent=2, ensure_ascii=False))
+        elif info["update_available"]:
+            print(info["notice"])
+        else:
+            print(f"{info['status']}: {info['installed_version'] or 'none'} (latest: {info['latest_version'] or '-'})")
+        return 0
+    if not args.registry:
+        raise SystemExit("error: --registry is required unless --check-update is used")
     report = run_rollout(
         args.registry.expanduser().resolve(),
         projects_toml=args.projects.expanduser().resolve() if args.projects else None,

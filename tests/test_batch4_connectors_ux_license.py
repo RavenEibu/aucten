@@ -182,7 +182,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
         self.assertIn("Apache License, Version 2.0", (ROOT / "NOTICE.md").read_text(encoding="utf-8"))
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         version = pyproject["project"]["version"]
-        self.assertRegex(version, r"^0\.14\.\d+$")
+        self.assertRegex(version, r"^0\.(?:1[4-9]|[2-9]\d)\.\d+$")
         self.assertEqual(pyproject["project"]["license"], {"file": "LICENSE"})
         self.assertIsInstance(host_awareness.detect_gpu(), bool)
 

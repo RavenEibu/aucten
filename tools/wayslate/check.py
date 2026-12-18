@@ -8,12 +8,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .common import _archive, tools_dir
+from .common import _archive, kit_root, tools_dir
 
 
 def register(commands):
     p = commands.add_parser("check", help="run read-only repository checks (routing, lint, doctor, manifest)")
     p.add_argument("repo", nargs="?", type=Path, default=Path.cwd(), help="repository root to check")
+    p.add_argument("--check-updates", action="store_true", help="also check upstream Wayslate over HTTPS for newer releases (non-blocking)")
     p.add_argument("--json", action="store_true", help="emit JSON report")
     p.set_defaults(run=run)
 
@@ -52,7 +53,24 @@ def run(args):
     checks.append(_run_tool(bundled_tools / "context_doctor.py", [str(repo), "--json"], repo))
 
     all_ok = all(item["ok"] for item in checks)
+    update_info = None
+    try:
+        td = str(bundled_tools)
+        if td not in sys.path:
+            sys.path.insert(0, td)
+        import rollout_upgrade  # noqa: PLC0415
+
+        update_info = rollout_upgrade.check_workspace_update(
+            repo,
+            kit_root=kit_root(),
+            online=bool(getattr(args, "check_updates", False)),
+        )
+    except Exception:
+        update_info = None
+
     report = {"repo": str(repo), "status": "PASS" if all_ok else "FAIL", "checks": checks}
+    if update_info and update_info.get("status") != "NO_FRAMEWORK_LOCK":
+        report["update"] = update_info
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -60,4 +78,6 @@ def run(args):
         for item in checks:
             mark = "OK" if item["ok"] else "FAIL"
             print(f"- {item['script']}: {mark} (exit {item['exit_code']})")
+        if update_info and update_info.get("update_available"):
+            print(f"NOTE: {update_info['notice']}")
     return 0 if all_ok else 1

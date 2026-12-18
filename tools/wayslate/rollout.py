@@ -12,9 +12,11 @@ from .common import kit_root
 def register(commands):
     p = commands.add_parser(
         "rollout",
-        help="propagate a Wayslate release to registered consumer repositories",
+        help="propagate a Wayslate release to registered consumer repositories or check a workspace for updates",
     )
-    p.add_argument("--registry", type=Path, required=True, help="adoption registry JSON path")
+    p.add_argument("--registry", type=Path, help="adoption registry JSON path")
+    p.add_argument("--check-update", type=Path, nargs="?", const=Path("."), help="non-blocking passive update check on a single workspace")
+    p.add_argument("--online", action="store_true", help="with --check-update, also query upstream Wayslate over HTTPS")
     p.add_argument("--projects", type=Path, help="optional projects.toml for local checkout resolution")
     p.add_argument("--workspace-root", type=Path, help="optional root directory with local checkouts")
     p.add_argument("--target-version", help="target Wayslate version (defaults to installed kit version)")
@@ -29,6 +31,21 @@ def register(commands):
 
 
 def run(args):
+    if args.check_update is not None:
+        info = rollout_upgrade.check_workspace_update(
+            args.check_update.expanduser().resolve(),
+            kit_root=kit_root(),
+            online=args.online,
+        )
+        if args.json:
+            print(json.dumps(info, indent=2, ensure_ascii=False))
+        elif info["update_available"]:
+            print(info["notice"])
+        else:
+            print(f"{info['status']}: {info['installed_version'] or 'none'} (latest: {info['latest_version'] or '-'})")
+        return 0
+    if not args.registry:
+        raise ValueError("--registry is required unless --check-update is used")
     report = rollout_upgrade.run_rollout(
         args.registry.expanduser().resolve(),
         kit_root=kit_root(),

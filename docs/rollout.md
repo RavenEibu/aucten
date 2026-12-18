@@ -8,7 +8,8 @@ The rollout mechanism is **tool- and AI-agnostic**:
 
 ## 1. Trigger and Safety Model
 
-- **Release-triggered, never scheduled:** Run a rollout when a new Wayslate version is published, not on a recurring timer.
+- **Passive update detection (default for every user):** When opening a consumer workspace, `wayslate check` (or `wayslate rollout --check-update [REPO] [--online]`, and any AI following `core/PROACTIVE_LOOP.md`) compares `framework/upstream.lock.json` (or `CONTEXT.toml` `[framework]`) against the latest Wayslate version. If a newer release exists, it prints a one-line notice in plain language. If offline, it stays silent and never blocks work.
+- **Release-triggered rollout, never scheduled:** Run a fleet rollout when a new Wayslate version is published, not on a recurring timer.
 - **Strict allowlist:** Only repositories explicitly listed in the adoption registry with `"status": "active"` and `"excluded": false` are eligible. Unlisted repositories are never opened or modified.
 - **Defense-in-depth exclusions:** Global `policy.exclude_scopes` (for example `["work", "corporate"]`) and `policy.exclude_patterns` provide a second fail-closed barrier.
 - **Framework surfaces only:** The updater touches only `framework/upstream.lock.json` (or `upstream.lock.json`), the `[framework]` table of `CONTEXT.toml`, and kit-managed files whose SHA-256 matches the lockfile. Consumer-owned files (`context.md`, `decisions.md`, `seat/`, `topics/`, local rules) are never overwritten.
