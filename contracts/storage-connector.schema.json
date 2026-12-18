@@ -87,6 +87,17 @@
       ],
       "default": "propose_only"
     },
+    "storage_boundary": {
+      "type": "string",
+      "enum": [
+        "CLOUD_ONLY",
+        "LOCAL_ONLY",
+        "NO_REMOVABLE_MEDIA",
+        "UNRESTRICTED"
+      ],
+      "default": "UNRESTRICTED",
+      "description": "Optional declarative physical/storage boundary policy. CLOUD_ONLY: content is persisted only in the remote backend (no local cache, mirror, or downloaded copy; transient in-memory processing allowed). LOCAL_ONLY: content is persisted only on the local device (no upload or sync to a remote service). NO_REMOVABLE_MEDIA: local fixed disks and remote backends are allowed, removable media is not. UNRESTRICTED or omitted: no boundary declared. Declarative only, not enforcement or data-loss prevention; it does not govern what is sent to a model for inference. Tooling that detects a conflict must fail closed."
+    },
     "freshness_token_kind": {
       "type": "string",
       "enum": [

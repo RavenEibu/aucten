@@ -21,6 +21,11 @@ TASK_ID_RE = re.compile(r"(?<!\d)#?(\d{4,})(?!\d)")
 DATED_NAME_RE = re.compile(r"(?:19|20)\d{2}-\d{2}-\d{2}")
 CANONICAL_TASK_KEYS = {"task", "title", "status", "snapshot"}
 KIND_RANK = {"label": 1, "alias": 2, "source": 3, "project_id": 4}
+SPECIALIST_FIELDS = ("id", "role", "domains", "intents")
+
+
+class AmbiguousTopicRoute(LookupError):
+    """A topic ties another registry entry at the strongest match rank."""
 
 
 def normalize(value: str) -> str:
@@ -204,13 +209,122 @@ def _projects_map(registry: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], 
     return None
 
 
+def _nonempty(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _string_list(value: Any) -> bool:
+    return isinstance(value, list) and all(_nonempty(item) for item in value)
+
+
+def extension_errors(registry: dict[str, Any], *, root: Path | None = None) -> list[str]:
+    """Validate optional routing tables without changing legacy project validation."""
+    parsed = _projects_map(registry)
+    project_ids = set(parsed[0]) if parsed else set()
+    errors = []
+    for table in ("topics", "specialists"):
+        entries = registry.get(table, [])
+        if not isinstance(entries, list):
+            errors.append(f"[[{table}]] must be an array of tables")
+            continue
+        seen = set(project_ids) if table == "topics" else set()
+        for index, item in enumerate(entries):
+            prefix = f"{table}[{index}]"
+            if not isinstance(item, dict):
+                errors.append(f"{prefix} must be a table")
+                continue
+            identifier = item.get("id")
+            if not _nonempty(identifier):
+                errors.append(f"{prefix}.id must be a non-empty string")
+            elif identifier in seen:
+                errors.append(f"{prefix}.id duplicates {identifier!r}")
+            else:
+                seen.add(identifier)
+            if table == "specialists":
+                if item.keys() - set(SPECIALIST_FIELDS):
+                    errors.append(f"{prefix} contains unsupported fields")
+                if not _nonempty(item.get("role")):
+                    errors.append(f"{prefix}.role must be a non-empty string")
+                for field in ("domains", "intents"):
+                    if not _string_list(item.get(field)):
+                        errors.append(f"{prefix}.{field} must be an array of non-empty strings")
+                continue
+            if not _nonempty(item.get("label")):
+                errors.append(f"{prefix}.label must be a non-empty string")
+            if not _string_list(item.get("aliases", [])):
+                errors.append(f"{prefix}.aliases must be an array of non-empty strings")
+            card = item.get("card")
+            if not _nonempty(card) or Path(card).anchor or ".." in Path(card).parts:
+                errors.append(f"{prefix}.card must be a repository-relative file path")
+            elif root is not None:
+                target = (root / card).resolve()
+                if not target.is_relative_to(root.resolve()) or not target.is_file():
+                    errors.append(f"{prefix}.card does not resolve to a local file: {card}")
+            truth = item.get("truth")
+            if not (_nonempty(truth) or (_string_list(truth) and truth)):
+                errors.append(f"{prefix}.truth must contain at least one owner pointer")
+            entry = item.get("entry")
+            if not (_nonempty(entry) or (isinstance(entry, dict) and entry)):
+                errors.append(f"{prefix}.entry must be a non-empty string or table")
+    return errors
+
+
+def specialist_hints(registry: dict[str, Any], query: str) -> list[dict[str, Any]]:
+    entries = registry.get("specialists", [])
+    ranked = []
+    for item in entries if isinstance(entries, list) else []:
+        if not isinstance(item, dict) or not all(
+            _string_list(item.get(field)) for field in ("domains", "intents")
+        ) or not all(_nonempty(item.get(field)) for field in ("id", "role")):
+            continue
+        domains = [term for term in item["domains"] if phrase_present(query, term)]
+        intents = [term for term in item["intents"] if phrase_present(query, term)]
+        rank = bool(domains) + bool(intents)
+        if rank:
+            hint = {field: item[field] for field in SPECIALIST_FIELDS}
+            ranked.append((rank, {**hint, "matched_domains": domains, "matched_intents": intents}))
+    best = max((rank for rank, _ in ranked), default=0)
+    return sorted((item for rank, item in ranked if rank == best), key=lambda item: item["id"])
+
+
+def _duplicate_projects(registry: dict[str, Any]) -> bool:
+    entries = registry.get("projects")
+    if not isinstance(entries, list):
+        return False
+    ids = [item["id"] for item in entries if isinstance(item, dict) and _nonempty(item.get("id"))]
+    return len(ids) != len(set(ids))
+
+
+def _routing_entries(registry: dict[str, Any]) -> dict[str, Any]:
+    errors = extension_errors(registry)
+    if _duplicate_projects(registry):
+        errors.append("duplicate project id in [[projects]]")
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    parsed = _projects_map(registry)
+    if parsed is None and ("projects" in registry or not registry.get("topics")):
+        raise RuntimeError("CONTEXT.toml has no [projects] registry")
+    return {**(parsed[0] if parsed else {}), **{row["id"]: row for row in registry.get("topics", [])}}
+
+
+def _is_topic(registry: dict[str, Any], identifier: str) -> bool:
+    return any(row["id"] == identifier for row in registry.get("topics", []))
+
+
+def unresolved_result(registry: dict[str, Any], query: str, error: Exception) -> dict[str, Any]:
+    status = "AMBIGUOUS" if isinstance(error, AmbiguousTopicRoute) else "UNRESOLVED"
+    result = {"status": status, "error": str(error)}
+    hints = specialist_hints(registry, query)
+    if hints:
+        result["specialists"] = hints
+    return result
+
+
 def resolve_project(
     registry: dict[str, Any], query: str, *, root: Path = ROOT
 ) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
-    parsed = _projects_map(registry)
-    if parsed is None:
-        raise RuntimeError("CONTEXT.toml has no [projects] registry")
-    projects, _ = parsed
+    projects = _routing_entries(registry)
+    topic_ids = {row["id"] for row in registry.get("topics", [])}
 
     sources = source_hints(registry)
     candidates: list[dict[str, Any]] = []
@@ -218,7 +332,7 @@ def resolve_project(
         if not isinstance(meta, dict):
             continue
         score, matches = score_query(query, project_id, meta, sources)
-        exact_tasks = task_matches(meta, query, root=root)
+        exact_tasks = [] if project_id in topic_ids else task_matches(meta, query, root=root)
         if not score and not exact_tasks:
             continue
         best_kind_rank = max((KIND_RANK.get(match["kind"], 0) for match in matches), default=0)
@@ -233,7 +347,7 @@ def resolve_project(
         })
 
     if not candidates:
-        raise LookupError("UNKNOWN: query did not match a registered project id, label, alias, source or exact task")
+        raise LookupError("UNKNOWN: query did not match a registered project or topic id, label, alias, source or exact task")
 
     best_task_rank = max(candidate["task_rank"] for candidate in candidates)
     task_candidates = [candidate for candidate in candidates if candidate["task_rank"] == best_task_rank]
@@ -248,6 +362,8 @@ def resolve_project(
     strong = [candidate for candidate in candidates if candidate["kind_rank"] == best_kind_rank]
     if len(strong) > 1:
         names = ", ".join(sorted(candidate["project_id"] for candidate in strong))
+        if any(candidate["project_id"] in topic_ids for candidate in strong):
+            raise AmbiguousTopicRoute(f"AMBIGUOUS: request names multiple equally authoritative routes: {names}")
         raise LookupError(f"AMBIGUOUS: request names multiple equally authoritative projects: {names}")
 
     chosen = strong[0]
@@ -255,10 +371,12 @@ def resolve_project(
 
 
 def explicit_project(registry: dict[str, Any], project_id: str) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
-    parsed = _projects_map(registry)
-    if parsed is None or project_id not in parsed[0]:
+    if _projects_map(registry) is None and not registry.get("topics"):
         raise LookupError(f"UNKNOWN: project {project_id!r} is not registered")
-    meta = parsed[0][project_id]
+    entries = _routing_entries(registry)
+    if project_id not in entries:
+        raise LookupError(f"UNKNOWN: project {project_id!r} is not registered")
+    meta = entries[project_id]
     if not isinstance(meta, dict):
         raise RuntimeError(f"invalid registry shape for project {project_id}")
     return project_id, meta, [{"kind": "explicit", "phrase": project_id, "score": 999}]
@@ -276,6 +394,20 @@ def result_for(
     registry: dict[str, Any], project_id: str, meta: dict[str, Any],
     matches: list[dict[str, Any]], query: str, *, root: Path = ROOT,
 ) -> dict[str, Any]:
+    hints = specialist_hints(registry, query)
+    extra = {"specialists": hints} if hints else {}
+    if _is_topic(registry, project_id):
+        return {
+            "status": "RESOLVED",
+            "kind": "topic",
+            "topic": project_id,
+            "label": meta["label"],
+            "card": meta["card"],
+            "truth": meta["truth"],
+            "entry": meta["entry"],
+            "matched_by": matches,
+            **extra,
+        }
     routes = meta.get("routes", {}) if isinstance(meta.get("routes", {}), dict) else {}
     startup = meta.get("startup", []) if isinstance(meta.get("startup", []), list) else []
     if not startup:
@@ -291,19 +423,24 @@ def result_for(
         "routes": routes,
         "sources": project_sources(registry, project_id),
         "routing_contract": registry.get("routing", "DISCOVERY_ROUTING.md"),
+        **extra,
     }
 
 
 def check_registry(registry: dict[str, Any], *, root: Path = ROOT) -> list[str]:
-    errors: list[str] = []
+    errors = extension_errors(registry, root=root)
     parsed = _projects_map(registry)
     if parsed is None:
-        return ["missing [projects] registry"]
+        if "projects" in registry or not registry.get("topics"):
+            errors.append("missing [projects] registry")
+        return errors
     projects, is_compact = parsed
 
     if is_compact:
-        if not projects:
-            return ["[[projects]] must declare at least one project with an id"]
+        if not projects and not registry.get("topics"):
+            errors.append("[[projects]] must declare at least one project with an id")
+        if _duplicate_projects(registry):
+            errors.append("duplicate project id in [[projects]]")
         for project_id, meta in projects.items():
             for field in ("readme", "context"):
                 rel = meta.get(field)
@@ -356,7 +493,22 @@ def check_registry(registry: dict[str, Any], *, root: Path = ROOT) -> list[str]:
     return errors
 
 
+def print_specialists(result: dict[str, Any], *, stream=None) -> None:
+    for hint in result.get("specialists", []):
+        print(f"SPECIALIST={hint['id']} ({hint['role']})", file=stream)
+
+
 def print_human(result: dict[str, Any]) -> None:
+    if result.get("kind") == "topic":
+        print("KIND=topic")
+        print(f"TOPIC={result['topic']}")
+        print(f"LABEL={result['label']}")
+        for field in ("card", "truth", "entry"):
+            value = result[field]
+            rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+            print(f"{field.upper()}={rendered}")
+        print_specialists(result)
+        return
     print(f"PROJECT={result['project']}")
     print(f"LABEL={result.get('label') or ''}")
     print(f"STATUS={result.get('project_status') or ''}")
@@ -372,6 +524,8 @@ def print_human(result: dict[str, Any]) -> None:
         canonical = source.get("canonical")
         suffix = " canonical" if canonical is True else ""
         print(f"SOURCE_{str(sid).upper().replace('-', '_')}={repository}{suffix}")
+
+    print_specialists(result)
 
 
 def main() -> int:
@@ -413,14 +567,16 @@ def main() -> int:
             project_id, meta, matches = resolve_project(registry, query, root=args.root)
         result = result_for(registry, project_id, meta, matches, query, root=args.root)
     except (LookupError, RuntimeError) as exc:
+        result = unresolved_result(registry, query, exc)
         if args.json:
-            print(json.dumps({"status": "UNRESOLVED", "error": str(exc)}, indent=2))
+            print(json.dumps(result, indent=2))
         else:
             print(str(exc), file=sys.stderr)
+            print_specialists(result, stream=sys.stderr)
         return 3
 
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
     else:
         print_human(result)
     return 0

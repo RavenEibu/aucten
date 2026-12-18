@@ -62,12 +62,15 @@ def build_zipapp(output: Path) -> Path:
                 continue
             shutil.copy2(py_file, stage / py_file.name)
 
-        # 2. modules/knowledge package
-        knowledge_src = ROOT / "modules" / "knowledge"
-        if knowledge_src.is_dir():
-            (stage / "modules").mkdir(exist_ok=True)
-            (stage / "modules" / "__init__.py").write_text("", encoding="utf-8")
-            _copy_tree(knowledge_src, stage / "modules" / "knowledge")
+        # 2. Runtime modules
+        modules = stage / "modules"
+        modules.mkdir()
+        (modules / "__init__.py").write_text("", encoding="utf-8")
+        _copy_tree(ROOT / "modules" / "knowledge", modules / "knowledge")
+        team = modules / "team"
+        team.mkdir()
+        for name in ("__init__.py", "git_coordination.py"):
+            shutil.copy2(ROOT / "modules" / "team" / name, team / name)
 
         # 3. Bundled kit assets under share/wayslate/
         share_root = stage / "share" / "wayslate"

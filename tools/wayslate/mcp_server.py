@@ -26,7 +26,7 @@ from . import ask, check, common, doctor, learn, replay, route, slice_cmd
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "wayslate"
-SERVER_VERSION = "0.12.0"
+SERVER_VERSION = "0.13.0"
 
 _SAFE_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 

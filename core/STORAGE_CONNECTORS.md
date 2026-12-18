@@ -33,6 +33,19 @@ Every storage connector implements six minimal, deterministic operations so Ways
 | `commit_approved(proposal_id, expected_revision)` | Apply a human-approved change with compare-and-swap on `expected_revision` and read back the new revision token. | `CLAIM_STRENGTH <= EVIDENCE_STRENGTH`. |
 | `sync_cache(local_cache_dir)` | Optional read-only mirror into `.wayslate-state/` so `wayslate index build` and `wayslate ask` run offline with deterministic BM25/FTS5 citations. | Derived index stays rebuildable and disposable. |
 
+### Storage boundary policy
+
+The optional `storage_boundary` field declares where content handled by a connector may physically reside:
+
+| Value | Content may be persisted | Conflicts to reject |
+|---|---|---|
+| `CLOUD_ONLY` | Only in the remote backend; transient in-memory processing is allowed | `local_cache_dir`, `capabilities.offline_cache: true`, `local_fs` or `obsidian_vault` backends |
+| `LOCAL_ONLY` | Only on the local device; no upload or sync to a remote service | Hosted backends, remote `root_locator` or push targets |
+| `NO_REMOVABLE_MEDIA` | Local fixed disks and remote backends; never removable media | Root or cache paths on removable devices |
+| `UNRESTRICTED` | No boundary declared (same as omitting the field) | None |
+
+The field is a declarative policy, not an enforcement mechanism or data-loss prevention. Tooling that detects a conflict with the declared value must fail closed; absence of a detected conflict does not prove compliance. It governs storage only: what may be sent to a model for inference is a separate decision (see `PRIVACY_PROJECTION.md`).
+
 ## 2. Example: Personal Finance on Google Drive
 
 Many personal workflows live outside Git, such as **personal finance** stored on **Google Drive**:

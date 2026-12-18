@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wayslate"
-version = "0.12.0"
+version = "0.13.0"
 description = "Your knowledge, rules, and learning system for any AI, any storage, and anyone."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,8 +42,8 @@ dev = ["jsonschema>=4.20"]
 wayslate = "wayslate.__main__:main"
 
 [tool.setuptools]
-package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge"}
-packages = ["wayslate", "init", "dev", "modules.knowledge"]
+package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge", "modules.team" = "modules/team"}
+packages = ["wayslate", "init", "dev", "modules.knowledge", "modules.team"]
 py-modules = [
   "authority_workspace",
   "bounded_discovery",
@@ -57,11 +57,14 @@ py-modules = [
   "evidence_claim_gate",
   "evidence_contracts",
   "execution_plan",
+  "fleet_dashboard",
   "framework_evolution",
   "handoff_preflight",
+  "host_awareness",
   "manifest_check",
   "onboarding",
   "output_profile",
+  "partition_evidence",
   "peer_drift",
   "phase_context_plan",
   "privacy_project",
@@ -70,6 +73,7 @@ py-modules = [
   "route_context",
   "source_coherence",
   "storage_connector",
+  "structured_index_check",
   "synthetic_answer_citation_gate",
   "task_threads",
   "work_context_freshness",

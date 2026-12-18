@@ -57,14 +57,16 @@ def run(args):
             project_id, meta, matches = rc.resolve_project(registry, query, root=root)
         result = rc.result_for(registry, project_id, meta, matches, query, root=root)
     except (LookupError, RuntimeError) as exc:
+        result = rc.unresolved_result(registry, query, exc)
         if args.json:
-            print(json.dumps({"status": "UNRESOLVED", "error": str(exc)}, indent=2))
+            print(json.dumps(result, indent=2))
         else:
             print(str(exc), file=sys.stderr)
+            rc.print_specialists(result, stream=sys.stderr)
         return 3
 
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, default=str))
     else:
         rc.print_human(result)
     return 0

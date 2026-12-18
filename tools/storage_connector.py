@@ -7,7 +7,8 @@ import re
 import sys
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import unquote, urlsplit
 
 FORBIDDEN_SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"ya29\.[A-Za-z0-9._-]{10,}"),
@@ -51,7 +52,114 @@ def detect_inline_secrets(manifest: Any) -> list[str]:
     return hits
 
 
-def validate_schema(manifest: Any, schema: dict[str, Any] | None = None) -> list[str]:
+def _local_backend(backend: Any) -> bool:
+    return backend in ("git", "local_fs", "obsidian_vault", "custom_connector")
+
+
+def _locator_path(locator: str) -> Path | None:
+    if locator.startswith(("//", "\\\\")):
+        return None
+    if re.match(r"^[A-Za-z]:[\\/]", locator):
+        return Path(locator).expanduser()
+    if locator.lower().startswith("file:"):
+        parsed = urlsplit(locator)
+        if parsed.netloc and parsed.netloc.lower() != "localhost":
+            return None
+        filename = unquote(parsed.path)
+        if os.name == "nt" and re.match(r"^/[A-Za-z]:", filename):
+            filename = filename[1:]
+        return Path(filename).expanduser() if filename else None
+    if re.match(r"^[^/\\:]+:", locator):
+        return None
+    return Path(locator).expanduser()
+
+
+def _linux_removable(device: Path, seen: set[Path]) -> bool:
+    device = device.resolve()
+    if device in seen:
+        return False
+    seen.add(device)
+    flag = device / "removable"
+    if flag.is_file() and flag.read_text(encoding="utf-8", errors="ignore").strip() == "1":
+        return True
+    if (device / "partition").is_file() and _linux_removable(device.parent, seen):
+        return True
+    return any(_linux_removable(child, seen) for child in (device / "slaves").glob("*"))
+
+
+def is_removable_media(path: Path) -> bool:
+    """Detect removable filesystem devices where the operating system exposes them."""
+    candidate = path.resolve()
+    if os.name == "nt":
+        import ctypes
+
+        return bool(candidate.anchor) and ctypes.windll.kernel32.GetDriveTypeW(candidate.anchor) == 2
+    if sys.platform.startswith("linux"):
+        for parent in (candidate, *candidate.parents):
+            try:
+                device = parent.stat().st_dev
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            return _linux_removable(Path("/sys/dev/block") / f"{os.major(device)}:{os.minor(device)}", set())
+    return False
+
+
+def validate_storage_boundary(
+    manifest: dict[str, Any], *, removable_detector: Callable[[Path], bool] = is_removable_media,
+    push_target: str | None = None,
+) -> list[str]:
+    boundary = manifest.get("storage_boundary", "UNRESTRICTED")
+    if boundary not in ("UNRESTRICTED", "CLOUD_ONLY", "LOCAL_ONLY", "NO_REMOVABLE_MEDIA"):
+        return [f"invalid storage_boundary: {boundary!r}"]
+    backend = manifest.get("backend_type")
+    capabilities = manifest.get("capabilities")
+    root = manifest.get("root_locator")
+    mounted_locally = _local_backend(backend)
+    if boundary == "CLOUD_ONLY":
+        errors = []
+        if backend in ("local_fs", "obsidian_vault"):
+            errors.append("CLOUD_ONLY forbids local storage backends")
+        elif mounted_locally and isinstance(root, str) and root and _locator_path(root) is not None:
+            errors.append("CLOUD_ONLY forbids a local root_locator")
+        if "local_cache_dir" in manifest:
+            errors.append("CLOUD_ONLY forbids local_cache_dir")
+        if isinstance(capabilities, dict) and capabilities.get("offline_cache") is True:
+            errors.append("CLOUD_ONLY forbids capabilities.offline_cache")
+        return errors
+    if boundary == "LOCAL_ONLY":
+        errors = []
+        if not mounted_locally:
+            errors.append("LOCAL_ONLY forbids hosted backends")
+        if isinstance(root, str) and _locator_path(root) is None:
+            errors.append("LOCAL_ONLY forbids a remote root_locator")
+        if any((push_target, manifest.get("push_target"), manifest.get("push_targets"))):
+            errors.append("LOCAL_ONLY forbids push targets")
+        return errors
+    if boundary == "NO_REMOVABLE_MEDIA":
+        paths = []
+        if mounted_locally and isinstance(root, str) and root:
+            local_root = _locator_path(root)
+            if local_root is not None:
+                paths.append(("root_locator", local_root))
+        cache_dir = manifest.get("local_cache_dir")
+        if isinstance(cache_dir, str) and cache_dir:
+            paths.append(("local_cache_dir", Path(cache_dir).expanduser()))
+        errors = []
+        for field, path in paths:
+            try:
+                if removable_detector(path):
+                    errors.append(f"NO_REMOVABLE_MEDIA forbids {field} on removable media")
+            except OSError as exc:
+                errors.append(f"NO_REMOVABLE_MEDIA could not inspect {field}: {exc}")
+        return errors
+    return []
+
+
+def validate_schema(
+    manifest: Any, schema: dict[str, Any] | None = None, *,
+    removable_detector: Callable[[Path], bool] = is_removable_media,
+    push_target: str | None = None,
+) -> list[str]:
     """Validate a storage connector manifest against storage-connector.schema.json."""
     if schema is None:
         schema = load_schema()
@@ -156,9 +264,16 @@ def validate_schema(manifest: Any, schema: dict[str, Any] | None = None) -> list
                 if "read_only" in m and not isinstance(m["read_only"], bool):
                     errors.append(f"mounts[{idx}] read_only must be boolean")
 
-    return errors
+    return errors + validate_storage_boundary(
+        manifest, removable_detector=removable_detector, push_target=push_target,
+    )
 
 
-def validate_connector_manifest(manifest: Any, schema: dict[str, Any] | None = None) -> list[str]:
+def validate_connector_manifest(
+    manifest: Any, schema: dict[str, Any] | None = None, *,
+    removable_detector: Callable[[Path], bool] = is_removable_media,
+    push_target: str | None = None,
+) -> list[str]:
     """Validate schema rules and secret hygiene for a storage connector manifest."""
-    return validate_schema(manifest, schema) + detect_inline_secrets(manifest)
+    return validate_schema(manifest, schema, removable_detector=removable_detector,
+                           push_target=push_target) + detect_inline_secrets(manifest)

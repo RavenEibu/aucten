@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayslate.invalid/contracts/hosts.schema.json",
+  "title": "HostAwareness",
+  "description": "Optional user-configured host/environment awareness, written as hosts.toml or the equivalent JSON. Every host, interface, and capability name is user-defined; the kit ships none. It is private, user-local configuration and does not belong in shared project repositories. Probe results are volatile observations, and neither a listed peer nor a reachable one grants access or authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema"],
+  "properties": {
+    "schema": {
+      "const": "wayslate-hosts/v1",
+      "description": "Contract identifier."
+    },
+    "local_probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "description": "Facts to observe about the current host. Omitted or false means do not probe.",
+      "properties": {
+        "hostname": {
+          "type": "boolean",
+          "description": "Report the local hostname."
+        },
+        "os": {
+          "type": "boolean",
+          "description": "Report the operating system."
+        },
+        "gpu": {
+          "type": "boolean",
+          "description": "Report whether a GPU is detectable."
+        },
+        "vpn_interfaces": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "Network interface names whose presence indicates a VPN connection.",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,63}$"
+          }
+        }
+      }
+    },
+    "peers": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "Other hosts the user wants to be aware of. Names must be unique.",
+      "items": {
+        "$ref": "#/$defs/peer"
+      }
+    }
+  },
+  "$defs": {
+    "peer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "reachability"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "description": "User-chosen peer name."
+        },
+        "reachability": {
+          "$ref": "#/$defs/reachability"
+        },
+        "capabilities": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "description": "User-declared capability labels. Declarations, not verified facts.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "reachability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "address"],
+      "description": "Declarative reachability probe. Arbitrary commands are intentionally not supported.",
+      "properties": {
+        "method": {
+          "enum": ["tcp", "icmp"],
+          "description": "tcp: open a connection to address:port (port required). icmp: echo request to address."
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9:][A-Za-z0-9._:%-]{0,252}$",
+          "description": "Hostname or IP address. Cannot start with '-'."
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 10000,
+          "default": 1000
+        }
+      },
+      "if": {
+        "properties": {
+          "method": {
+            "const": "tcp"
+          }
+        }
+      },
+      "then": {
+        "required": ["port"]
+      }
+    }
+  }
+}

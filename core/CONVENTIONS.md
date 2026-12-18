@@ -39,6 +39,39 @@ Not every project needs every file or directory.
 
 For resumable tasks, use `templates/task-context.md`. Keep external file/artifact identity separate using `templates/task-artifacts.md` so a missing file on another workstation is reported as unavailable rather than forgotten. Artifact indexes record identity and provenance, never artifact bytes; large binaries, logs, and sensitive files stay outside the context repository.
 
+## Context registry: projects and external-owner topics
+
+`CONTEXT.toml` routes a request to the owner of the answer. It is a map, not the truth.
+
+- `[[projects]]` registers work whose state this repository owns.
+- `[[topics]]` (optional) registers subjects whose state is owned **elsewhere**, so a hub repository can route to the external owner without copying its state.
+
+```toml
+[[topics]]
+id = "release-process"                       # stable; unique across projects and topics
+label = "Release process"
+aliases = ["releases", "shipping"]
+card = "topics/release-process.md"           # short local routing card
+truth = ["git:example-org/release-handbook"] # external owner(s); non-secret pointers
+entry = "AI_BOOTSTRAP.md"                    # first file to read, relative to the external owner root
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable topic identifier |
+| `label` | Human-readable name |
+| `aliases` | Routing hints only; they create no authority |
+| `card` | Repository-relative path to a short card: scope, when to go to the owner, how to reach it |
+| `truth` | Array of non-secret pointers to the external source(s) of truth |
+| `entry` | Entry file inside the external owner, relative to its root |
+
+Rules:
+
+- A card holds routing information only, never current state, decisions, or task progress.
+- Resolution follows the same precedence as projects; equally strong matches are `AMBIGUOUS`.
+- After resolving a topic, read the card, then `entry` at the external owner. A pointer grants no access.
+- If the external owner is unreachable, report it as unavailable. Do not answer from the card as if it were current truth.
+
 ## Context economy
 
 Normal project startup loads only:
@@ -67,6 +100,24 @@ Do not store:
 ## Resume and learning
 
 Current facts have one canonical owner; supersede outdated facts rather than appending forever. Agents capture reusable lessons as **candidates** with evidence pointers; humans review and approve what becomes canonical. Keep raw artifacts outside startup, indexed with hashes and pointers.
+
+## Branch and PR budget
+
+Branches and pull requests are delivery units, not memory units. Before creating one, confirm that a distinct delivery needs it.
+
+```text
+NEW_CHAT         != NEW_BRANCH
+CHECKPOINT       != NEW_PR
+EVIDENCE_CAPTURE != NEW_BRANCH
+FETCH            != PULL
+```
+
+- A new chat or session resumes the existing working branch for the same delivery.
+- A checkpoint updates the current branch and its open pull request, if any.
+- Evidence is recorded in the owning task on the current branch.
+- Fetching updates remote-tracking refs for inspection; it does not authorize merging, rebasing, or otherwise changing the local branch or worktree.
+
+Create an additional branch or pull request only for a separately approved delivery with a named owner and retirement condition.
 
 ## Evidence rule
 
