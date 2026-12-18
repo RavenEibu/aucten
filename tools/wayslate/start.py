@@ -3,6 +3,7 @@ import argparse
 import getpass
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,6 +28,142 @@ BANNER = r"""
 """
 
 
+CODE_MARKER_FILES = (
+    "pyproject.toml",
+    "setup.py",
+    "requirements.txt",
+    "package.json",
+    "Cargo.toml",
+    "go.mod",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "Makefile",
+    "CMakeLists.txt",
+    "composer.json",
+    "Gemfile",
+    "tsconfig.json",
+)
+CODE_MARKER_DIRS = ("src", "app", "cmd", "pkg", "lib")
+CODE_MARKER_SUFFIXES = (".sln", ".csproj")
+CODE_SOURCE_SUFFIXES = (".py", ".ts", ".tsx", ".js", ".jsx", ".rs", ".go", ".java", ".c", ".cpp", ".cs", ".rb")
+
+
+def detect_code_repository(path: Path) -> list[str]:
+    """Return code-project markers found at the top level of path (empty for personal/non-code folders)."""
+    if not path.is_dir():
+        return []
+    strong: list[str] = []
+    for name in CODE_MARKER_FILES:
+        if (path / name).is_file():
+            strong.append(name)
+    if (path / ".github" / "workflows").is_dir():
+        strong.append(".github/workflows/")
+    has_git = (path / ".git").exists()
+    top_source_files: list[str] = []
+    try:
+        for item in sorted(path.iterdir()):
+            if not item.is_file():
+                continue
+            suf = item.suffix.lower()
+            if suf in CODE_MARKER_SUFFIXES:
+                strong.append(item.name)
+            elif suf in CODE_SOURCE_SUFFIXES:
+                top_source_files.append(item.name)
+    except OSError:
+        pass
+    if top_source_files and (has_git or len(top_source_files) >= 2):
+        strong.extend(top_source_files[:2])
+
+    ambiguous_dirs = [f"{name}/" for name in CODE_MARKER_DIRS if (path / name).is_dir()]
+    if strong:
+        return strong + ambiguous_dirs
+    if has_git and ambiguous_dirs:
+        return ambiguous_dirs
+    return []
+
+
+def companion_context_path(repo: Path) -> Path:
+    """Return the sibling <repo>-context path; reject filesystem roots."""
+    resolved = repo.expanduser().resolve()
+    if resolved.parent == resolved or not resolved.name:
+        raise ValueError(f"cannot derive companion context path for filesystem root: {resolved}")
+    if resolved.name.lower().endswith("-context"):
+        return resolved
+    return resolved.parent / f"{resolved.name}-context"
+
+
+def _registered_project_ids(data: dict) -> list[str]:
+    projects = data.get("projects")
+    if isinstance(projects, list):
+        return [p["id"] for p in projects if isinstance(p, dict) and isinstance(p.get("id"), str) and p["id"].strip()]
+    if isinstance(projects, dict):
+        return [k for k in projects if isinstance(k, str) and k.strip()]
+    return []
+
+
+def _link_code_source(context_dir: Path, slug: str, code_repo: Path) -> bool:
+    """Safely append a portable [[sources]] entry in CONTEXT.toml after validating TOML in memory."""
+    toml_path = context_dir / "CONTEXT.toml"
+    if not toml_path.is_file():
+        return False
+    text = toml_path.read_text(encoding="utf-8")
+    try:
+        data = tomllib.loads(text)
+    except ValueError:
+        return False
+
+    # Do not corrupt a CONTEXT.toml that already defines `sources = [...]` inline.
+    if re.search(r"(?m)^\s*sources\s*=", text):
+        return False
+
+    registered_ids = _registered_project_ids(data)
+    if not registered_ids:
+        return False
+    target_project = slug if slug in registered_ids else registered_ids[0]
+
+    try:
+        rel_path = os.path.relpath(code_repo, context_dir)
+    except ValueError:
+        rel_path = code_repo.as_posix()
+
+    existing_sources = data.get("sources", [])
+    if not isinstance(existing_sources, list):
+        return False
+    used_ids: set[str] = set()
+    for existing in existing_sources:
+        if not isinstance(existing, dict):
+            continue
+        eid = existing.get("id")
+        if isinstance(eid, str) and eid.strip():
+            used_ids.add(eid.strip())
+        if existing.get("repository") == code_repo.name and existing.get("path") == rel_path:
+            return False
+
+    base_id = f"{target_project}-code"
+    source_id = base_id
+    counter = 2
+    while source_id in used_ids:
+        source_id = f"{base_id}-{counter}"
+        counter += 1
+
+    block = (
+        "\n[[sources]]\n"
+        f"id = {json.dumps(source_id, ensure_ascii=False)}\n"
+        f"project = {json.dumps(target_project, ensure_ascii=False)}\n"
+        f"repository = {json.dumps(code_repo.name, ensure_ascii=False)}\n"
+        f"path = {json.dumps(rel_path, ensure_ascii=False)}\n"
+        'role = "code_repository"\n'
+    )
+    candidate = text.rstrip() + "\n" + block
+    try:
+        tomllib.loads(candidate)
+    except ValueError:
+        return False
+    toml_path.write_text(candidate, encoding="utf-8")
+    return True
+
+
 def register(commands):
     p = commands.add_parser("start", help="guided one-command setup for a new user and project")
     p.add_argument("repo", nargs="?", type=Path, default=Path.cwd(), help="project folder to initialize (default: current directory)")
@@ -34,6 +171,13 @@ def register(commands):
     p.add_argument("--owner", help="your name or login")
     p.add_argument("--language", help="preferred language (default: auto; or BCP 47 tag such as en, es, zh, ja)")
     p.add_argument("--mode", choices=("solo", "team"), help="working style: solo or team")
+    p.add_argument(
+        "--layout",
+        choices=("auto", "companion", "inline"),
+        default="auto",
+        help="context layout: auto (separate <project>-context for code repos, inline for personal/non-code), companion, or inline",
+    )
+    p.add_argument("--context-repo", type=Path, help="explicit path for companion context workspace (implies --layout companion)")
     p.add_argument("--yes", action="store_true", help="accept defaults without prompting")
     p.add_argument("--no-sync", action="store_true", help="skip linking skills into AI provider directories")
     p.add_argument("--minimal", action="store_true", help="lean solo setup (omit deployment.json and extra templates/)")
@@ -158,8 +302,14 @@ def run(args):
     default_owner = getpass.getuser()
     default_name = repo.name or "My Project"
 
+    code_markers = detect_code_repository(repo)
+    explicit_context_repo = getattr(args, "context_repo", None)
+    requested_layout = getattr(args, "layout", "auto") or "auto"
+    if explicit_context_repo is not None:
+        requested_layout = "companion"
+
     print(BANNER)
-    print("Welcome to Wayslate. Answer up to 4 short questions (press Enter for defaults).\n")
+    print("Welcome to Wayslate. Answer up to 5 short questions (press Enter for defaults).\n")
 
     owner = args.owner or _prompt("1/4 Your name", default_owner, non_interactive)
     language = args.language or _prompt("2/4 Language (auto detects what you write; or e.g. en, es, zh)", "auto", non_interactive)
@@ -168,6 +318,43 @@ def run(args):
     if mode not in ("solo", "team"):
         mode = "solo"
     slug = init_project.slugify(name)
+
+    use_companion = False
+    code_repo: Path | None = None
+    if requested_layout == "companion":
+        use_companion = True
+    elif (
+        requested_layout == "auto"
+        and code_markers
+        and repo.parent != repo
+        and not repo.name.lower().endswith("-context")
+        and not (repo / "AI_BOOTSTRAP.md").exists()
+    ):
+        suggested = companion_context_path(repo)
+        if non_interactive:
+            use_companion = True
+        else:
+            markers_preview = ", ".join(code_markers[:3])
+            choice = _prompt(
+                f"5/5 Code project detected ({markers_preview}). Keep context separate in {suggested}? (companion or inline)",
+                "companion",
+                non_interactive,
+            ).lower()
+            use_companion = choice not in ("inline", "in-place", "inside", "no", "n")
+
+    if use_companion:
+        code_repo = repo
+        if explicit_context_repo is not None:
+            target_dir = explicit_context_repo.expanduser().resolve()
+        else:
+            target_dir = companion_context_path(repo)
+        if target_dir == code_repo or target_dir.is_relative_to(code_repo):
+            raise ValueError(
+                f"companion context directory ({target_dir}) must be separate from and outside the code repository ({code_repo}); "
+                "pass --context-repo PATH or use --layout inline"
+            )
+    else:
+        target_dir = repo
 
     print("\nSetting up Wayslate...")
     init_home.run(argparse.Namespace(no_seed=False))
@@ -182,11 +369,13 @@ def run(args):
             print("Note: some provider skill links already existed and were kept untouched.")
 
     minimal = getattr(args, "minimal", False)
-    init_project.run(argparse.Namespace(repo=repo, name=name, owner=owner, language=language, entry=[], adapters="core", minimal=minimal))
-    if not minimal and _write_deployment(repo, slug, owner, language, mode):
-        print(f"deployment: wrote {repo / 'deployment.json'} ({mode})")
+    init_project.run(argparse.Namespace(repo=target_dir, name=name, owner=owner, language=language, entry=[], adapters="core", minimal=minimal))
+    if code_repo is not None and code_repo != target_dir:
+        _link_code_source(target_dir, slug, code_repo)
+    if not minimal and _write_deployment(target_dir, slug, owner, language, mode):
+        print(f"deployment: wrote {target_dir / 'deployment.json'} ({mode})")
 
-    registered_key = _register_knowledge_root(home_dir, slug, repo)
+    registered_key = _register_knowledge_root(home_dir, slug, target_dir)
     if registered_key:
         config_changed.append("config/knowledge.toml")
         print(f"knowledge: registered {registered_key} in {home_dir / 'config' / 'knowledge.toml'}")
@@ -198,12 +387,15 @@ def run(args):
     if index_rc != 0:
         print("Note: knowledge index build reported a warning; run `wayslate index build` later.", file=sys.stderr)
 
-    check_rc = check_cmd.run(argparse.Namespace(repo=repo, json=False))
+    check_rc = check_cmd.run(argparse.Namespace(repo=target_dir, json=False))
 
     print("\nReady.")
     print(f"  Core rules (universal): {home_dir / 'rules' / 'core.md'}")
     print(f"  Your rules (grows with you): {home_dir / 'rules' / 'user.md'}")
-    print(f"  Project entry point: {repo / 'AI_BOOTSTRAP.md'}")
+    if code_repo is not None and code_repo != target_dir:
+        print(f"  Code repository (kept clean): {code_repo}")
+        print(f"  Companion context workspace: {target_dir}")
+    print(f"  Project entry point: {target_dir / 'AI_BOOTSTRAP.md'}")
     print("\nNext step: open any AI client (web chat, OpenCode, Copilot, OpenRouter, or a local model) in this folder and start working.")
     print('Try: wayslate ask "What is the current goal?"')
     return 0 if check_rc == 0 else check_rc

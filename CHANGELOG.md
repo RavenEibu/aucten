@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0
+
+- **Companion `<project>-context` layout for code repositories (`wayslate start`, `START_WITH_AI.md`):**
+  - `wayslate start [REPO]` now detects code repositories (`pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`, `Makefile`, `src/`, `.github/workflows/`, etc.) and recommends/uses a separate sibling `<project>-context` workspace by default (`--layout auto|companion|inline`, `--context-repo PATH`), linking the code repository via `[[sources]]` in `CONTEXT.toml` while keeping the code repository clean.
+  - Personal and non-code workspaces (empty folders, notes, Google Drive, Notion) stay in a single inline workspace by default.
+  - Updated `START_WITH_AI.md`, `docs/cli.md`, and `site/` so cloud and zero-CLI AI chats follow the same `<project>-context` vs. inline convention.
+
 ## 0.15.0
 
 - **Passive update detection (default for all users):**
