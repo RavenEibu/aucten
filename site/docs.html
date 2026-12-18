@@ -22,46 +22,40 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="docs">
-  <!-- GLOBAL STICKY BAR -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-controls="docsSidebar" aria-expanded="false" aria-label="Toggle sidebar">MENU</button>
-      <a class="brand-link" href="index.html">
-        <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="Wayslate emblem">
-        <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="Wayslate emblem">
+  <a class="skip" href="#docContent">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand-link" aria-label="Wayslate home" href="index.html">
+        <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="">
+        <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="">
         <span>WAYSLATE</span>
       </a>
-      <span class="ver-tag">0.16.1</span>
-      <nav class="topbar-nav" aria-label="Primary">
-        <a class="nav-link" href="index.html#quickstart">Start</a>
-        <a class="nav-link" href="index.html#demos">Demos</a>
-        <a class="nav-link active" href="docs.html#start-with-ai">Docs</a>
-        <a class="nav-link" href="docs.html#execution-modes">Modes</a>
-        <a class="nav-link" href="docs.html#storage-overview">Storage</a>
-        <a class="nav-link" href="docs.html#cli-reference">CLI</a>
-        <a class="nav-link" href="docs.html#brand">Identity</a>
+      <button type="button" id="siteMenu" aria-expanded="false" aria-controls="siteNav">Menu</button>
+      <nav id="siteNav" aria-label="Primary">
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#demos">Examples</a>
+        <a href="index.html#quickstart">Get started</a>
+        <a href="docs.html#start-with-ai">Docs</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="enterprise.html">For companies</a>
+        <a href="https://github.com/RavenEibu/wayslate">GitHub ↗</a>
       </nav>
-    </div>
-    <div class="topbar-right">
-      <button type="button" class="search-trigger" id="openSearch" aria-label="Search documentation">
-        <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <circle cx="7" cy="7" r="4.8"/>
-          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2"/>
-        </svg>
-        <span class="search-label">Search docs</span>
-        <kbd>Ctrl K</kbd>
-      </button>
-      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">DARK</button>
-      <a class="icon-btn" href="https://github.com/RavenEibu/wayslate" target="_blank" rel="noopener">GitHub</a>
+      <div class="tools">
+        <button type="button" id="openSearch" aria-label="Search documentation" title="Search docs (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        <button type="button" id="themeToggle" aria-label="Toggle theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"/></svg></button>
+      </div>
     </div>
   </header>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- GHOSTTY-STYLE 3-COLUMN DOCS SHELL -->
+  <div class="guide-bar">
+    <button type="button" id="menuToggle" aria-controls="docsSidebar" aria-expanded="false">Docs index</button>
+    <span>Wayslate 0.16.1</span>
+  </div>
   <div class="docs-shell">
     <nav class="sidebar" id="docsSidebar" aria-label="Documentation"></nav>
 
-    <main class="doc-main" id="docContent">
+    <main class="doc-main" id="docContent" tabindex="-1">
       <noscript>
         <h1>Wayslate Documentation</h1>
         <p class="doc-lead">JavaScript is disabled in this browser. Read the full Markdown manual directly in the repository:</p>
@@ -79,6 +73,27 @@
       <ul class="toc-list" id="docToc"></ul>
     </nav>
   </div>
+
+  <footer id="support-enterprise">
+    <div class="wrap">
+      <a href="docs.html#brand" aria-label="Wayslate identity">
+        <img class="logo-light" src="assets/brand/wayslate-wordmark-black-transparent.png" alt="Wayslate">
+        <img class="logo-dark" src="assets/brand/wayslate-wordmark-white-transparent.png" alt="Wayslate">
+      </a>
+      <div>
+        <p>Support independent development</p>
+        <nav aria-label="Support and source">
+          <a href="docs.html#start-with-ai">Docs</a>
+          <a href="index.html#privacy">Privacy</a>
+          <a href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi</a>
+          <a href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito</a>
+          <a href="enterprise.html">For companies</a>
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/LICENSE">Apache 2.0</a>
+          <a href="https://github.com/RavenEibu/wayslate" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
 
   <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
   <dialog class="search-dialog" id="searchModal" aria-label="Search Wayslate documentation">

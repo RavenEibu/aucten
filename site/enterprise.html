@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayslate for companies | Deployment and licensing</title>
+  <meta name="description" content="Use Wayslate in your organization. Learn about shared workspaces, private data, Apache 2.0 and commercial support.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("wayslate_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+          return;
+        }
+      } catch {}
+      const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="enterprise">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand-link" aria-label="Wayslate home" href="index.html">
+        <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="">
+        <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="">
+        <span>WAYSLATE</span>
+      </a>
+      <button type="button" id="siteMenu" aria-expanded="false" aria-controls="siteNav">Menu</button>
+      <nav id="siteNav" aria-label="Primary">
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#demos">Examples</a>
+        <a href="index.html#quickstart">Get started</a>
+        <a href="docs.html#start-with-ai">Docs</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="enterprise.html">For companies</a>
+        <a href="https://github.com/RavenEibu/wayslate">GitHub ↗</a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="openSearch" aria-label="Search documentation" title="Search docs (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        <button type="button" id="themeToggle" aria-label="Toggle theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="wrap company">
+    <h1>Wayslate for companies</h1>
+    <p>Give your team shared project rules and a way to review changes, even when people use different AI tools.</p>
+    <section>
+      <h2>Shared work</h2>
+      <div>
+        <p>Keep each task’s drafts separate. Review a proposed change against the exact revision before adopting it as a team rule. Keep personal preferences outside the shared workspace.</p>
+        <a href="docs.html#team-mode">Read the team guide →</a>
+      </div>
+    </section>
+    <section>
+      <h2>Data and deployment</h2>
+      <div>
+        <p>Choose where files live and which models may process them. Use local tools for offline search and checks, or connect services approved by your organization. Review their access and retention settings before sharing data.</p>
+        <a href="docs.html#execution-modes">Compare deployment options →</a>
+      </div>
+    </section>
+    <section>
+      <h2>Commercial use</h2>
+      <div>
+        <p>The Apache License 2.0 allows commercial use of Wayslate under its terms. You can use it in your organization without buying a separate license. If you redistribute it, follow the license and notice requirements.</p>
+        <p>The license reserves trademark rights, with limited exceptions for attribution. Check the project notice before using the Wayslate name or artwork.</p>
+        <nav aria-label="License documents">
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/LICENSE">License ↗</a>
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/NOTICE.md">Brand notice ↗</a>
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices ↗</a>
+        </nav>
+      </div>
+    </section>
+    <section>
+      <h2>Talk to the maintainer</h2>
+      <div>
+        <p>For help planning a rollout, building a custom connector or discussing separate commercial terms, contact the maintainer.</p>
+        <a href="mailto:arcemartinez.agustin@gmail.com?subject=Wayslate%20Enterprise%20Inquiry">Contact for enterprise inquiries →</a>
+      </div>
+    </section>
+    <a href="index.html">← Back to Wayslate</a>
+  </main>
+
+  <footer id="support-enterprise">
+    <div class="wrap">
+      <a href="docs.html#brand" aria-label="Wayslate identity">
+        <img class="logo-light" src="assets/brand/wayslate-wordmark-black-transparent.png" alt="Wayslate">
+        <img class="logo-dark" src="assets/brand/wayslate-wordmark-white-transparent.png" alt="Wayslate">
+      </a>
+      <div>
+        <p>Support independent development</p>
+        <nav aria-label="Support and source">
+          <a href="docs.html#start-with-ai">Docs</a>
+          <a href="index.html#privacy">Privacy</a>
+          <a href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi</a>
+          <a href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito</a>
+          <a href="enterprise.html">For companies</a>
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/LICENSE">Apache 2.0</a>
+          <a href="https://github.com/RavenEibu/wayslate" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
+  <dialog class="search-dialog" id="searchModal" aria-label="Search Wayslate documentation">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <span aria-hidden="true">&gt;_</span>
+        <input type="text" id="searchInput" aria-label="Search documentation" role="combobox" aria-expanded="true" aria-controls="searchResults" aria-autocomplete="list" placeholder="Search docs" autocomplete="off">
+        <button type="button" class="search-close" id="closeSearch" aria-label="Close search">ESC</button>
+      </div>
+      <div class="sr-only" id="searchStatus" aria-live="polite"></div>
+      <ul class="search-results" id="searchResults" role="listbox" aria-label="Search results"></ul>
+      <div class="search-foot">
+        <span>Up/Down navigate &middot; Enter open</span>
+        <span>Wayslate docs index</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/docs-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

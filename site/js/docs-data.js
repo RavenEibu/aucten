@@ -3,100 +3,11 @@
    Grounded in Wayslate 0.16.1 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
-window.WAYSLATE_HERO_DEMOS = {
-  nextday: {
-    cmd: "Continue from AI_BOOTSTRAP in my workspace folder.",
-    copyLabel: "COPY PROMPT",
-    meta: "DAY 2 · SWITCHED FROM CLAUDE TO CODEX · PER-TURN CONTEXT + AUTO-SKILL",
-    html: `<span class="t-amber">USER (next day, new session in Codex after working in Claude):</span>
-<span class="t-cmd">"Continue from AI_BOOTSTRAP in my workspace folder."</span>
-
-<span class="t-dim">[entry]</span> Read AI_BOOTSTRAP + RULES + CONTEXT <span class="t-ok">(yesterday's last turn loaded)</span>
-<span class="t-dim">[lang]</span>  Detected user language: <span class="t-cyan">auto</span> (global rules stay in English)
-<span class="t-dim">[work]</span>  Completed monthly receipt check against live sheet (rev_94812)
-
-<span class="t-ok">CONTEXT UPDATED (material turn delta):</span>
-  Next step -&gt; Review annual insurance renewal before Friday.
-
-<span class="t-amber">PROACTIVE AGENT SUGGESTION:</span>
-  1. You corrected tax-category mapping twice. Save it to <span class="t-cmd">RULES</span>?
-  2. This monthly reconciliation ran twice. Forge a reusable
-     <span class="t-cmd">monthly-reconcile</span> skill in <span class="t-cmd">SKILLS/</span>?
-
-<span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
-  },
-  chat: {
-    cmd: "Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md",
-    copyLabel: "COPY PROMPT",
-    meta: "LEVEL 1 · ANY WEB AI · ANY TOPIC · ANY STORAGE · AUTO LANGUAGE",
-    html: `<span class="t-amber">YOU · ANY WEB AI CONNECTED TO YOUR STORAGE</span>
-<span class="t-cmd">"Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md"</span>
-
-<span class="t-dim">[ai]</span> Read all 5 raw Wayslate files (core protocol + 31-skill index).
-<span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
-<span class="t-dim">[ai]</span> Topic &amp; storage: <span class="t-cyan">asks once if omitted, then adapts to your domain</span>
-
-<span class="t-ok">CREATED IN YOUR CHOSEN STORAGE</span>
-  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Entry rules + raw upstream &amp; skill index links)</span>
-  <span class="t-box">├── RULES</span>         <span class="t-dim">(Domain standing rules, owner-approved)</span>
-  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Living state + active tracks)</span>
-  <span class="t-box">├── Skills/</span>       <span class="t-dim">(INDEX + 1 domain starter skill)</span>
-  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(QUEUE log for drafts &amp; live-file edits)</span>
-
-<span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
-<span class="t-dim">Need deterministic gates? Connect via wayslate mcp, wayslate.pyz, or CLI.</span>`
-  },
-  ask: {
-    cmd: "pipx install wayslate && wayslate start ~/my-project",
-    copyLabel: "COPY INSTALL CMD",
-    meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.16.1</span> <span class="t-dim">(0 runtime dependencies)</span>
-<span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
-<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
-<span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
-
-<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask "What are our deployment invariants?"</span>
-<span class="t-cyan">PACK STATUS:</span> <span class="t-ok">CURRENT</span> (SHA-256 verified citations)
-  <span class="t-amber">[C1]</span> core/FRAMEWORK.md#L30-L44       (sha256:2f71c4a9)
-       MODEL_MEMORY != PROJECT_MEMORY; CLAIM_STRENGTH &lt;= EVIDENCE_STRENGTH
-  <span class="t-amber">[C2]</span> core/CORE_RULES.md#L19-L24      (sha256:9b1e02d1)
-       Start technical work in MODE = AUDIT; persist before claiming done.
-
-<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask --check draft-answer.md</span>
-<span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(citation coverage verified against CURRENT sources)</span>`
-  },
-  team: {
-    cmd: "wayslate check . && wayslate replay",
-    copyLabel: "COPY CMD",
-    meta: "LEVEL 3 · TEAMS & PROMOTION · DETERMINISTIC GATES & REPLAY",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">wayslate check . && wayslate replay</span>
-<span class="t-ok">WAYSLATE_CHECK=PASS</span> (4 checks)
-  - manifest_check.py : <span class="t-ok">OK</span> (31 surfaces, 57 dispositions, 0 leaks)
-  - route_context.py  : <span class="t-ok">OK</span> (CONTEXT.toml deterministic)
-  - context_lint.py   : <span class="t-ok">OK</span> (headers, markers, UTF-8/LF clean)
-  - context_doctor.py : <span class="t-ok">OK</span> (0 dangling links, 0 stale epochs)
-
-<span class="t-dim">[replay]</span> Running 8 canonical adversarial invariants...
-  case-01 authority_separation       <span class="t-ok">PASS</span>
-  case-02 freshness_stale_external   <span class="t-ok">PASS</span>
-  case-03 evidence_claim_gate        <span class="t-ok">PASS</span>
-  case-04 privacy_boundary           <span class="t-ok">PASS</span>
-  case-08 acl_cross_user_isolation   <span class="t-ok">PASS</span>
-<span class="t-ok">OK: 8/8 replay cases passed</span>`
-  }
-};
-
 window.WAYSLATE_DOCS_NAV = [
   {
     group: "GETTING STARTED",
     items: [
-      { id: "start-with-ai", title: "Start with Any AI (No CLI)" },
+      { id: "start-with-ai", title: "Get started in a chat" },
       { id: "about", title: "About & Origin" },
       { id: "quickstart", title: "CLI Quickstart (1 Minute)" },
       { id: "installation", title: "Installation & Home Layout" }
@@ -146,66 +57,41 @@ window.WAYSLATE_DOCS_NAV = [
 window.WAYSLATE_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
-    title: "Start with Any AI (No CLI)",
+    title: "Get started in a chat",
     lead: "Give your AI a folder for project rules, decisions and next steps. You can pick up the work in a different chat without copying the conversation.",
     html: `
-      <div class="callout invariant">
-        <div class="callout-title">HOW WAYSLATE RUNS EVERYWHERE (SAME 5 FILES)</div>
-        <p>In a pure web chat without CLI or MCP, Wayslate runs in <strong>portable protocol mode</strong> (same 5 surfaces, rules, proactive loop, and direct raw URLs to all 35 active skills via <code>SKILLS_INDEX.md</code>). Whenever you want deterministic code gates (offline SQLite FTS5 <code>ask</code>, literal <code>slice</code>, HMAC <code>privacy-check</code>, <code>replay</code>), connect via <code>wayslate mcp</code>, run the single-file <code>wayslate.pyz</code> zipapp, or install the local CLI with zero migration.</p>
-      </div>
+      <h2 data-slug="step-1-paste-the-general-purpose-5-url-prompt-in-your-language">1. Paste the setup prompt</h2>
+      <p>Choose a chat that can open the five public links below. They point to Wayslate’s instructions and list of skills. You can start without installing anything.</p>
+      <div class="setup-prompt"></div>
 
-      <h2>Step 1: Paste the general-purpose 5-URL prompt in your language</h2>
-      <p>Open ChatGPT, Gemini, or Claude connected to your chosen storage (Google Drive, Notion, Dropbox, or a folder). You can mention your topic and storage right away or let the AI ask you. Keep all five raw links so your AI can open each file directly.</p>
+      <h2 data-slug="step-2-full-framework-read-minimal-questions">2. Choose where to save your work</h2>
+      <p>Tell the assistant your project’s name and where to keep the files. Give it access to that folder or share the files manually. If it can’t write to the folder, save the suggested changes yourself.</p>
+
+      <h2 data-slug="step-3-the-ai-creates-5-populated-native-items-no-empty-stubs">3. Check your workspace</h2>
+      <p>Look for these five items in your folder. Depending on your storage, they may be files, pages or folders.</p>
+      <ul>
+        <li><code>AI_BOOTSTRAP</code> tells the next assistant where to begin.</li>
+        <li><code>RULES</code> holds the preferences you’ve approved.</li>
+        <li><code>CONTEXT</code> records decisions, open questions and next steps.</li>
+        <li><code>SKILLS</code> describes how to repeat a task.</li>
+        <li><code>PROPOSALS</code> keeps suggested changes for your review.</li>
+      </ul>
+
+      <h2 data-slug="step-4-continue-from-any-chat-or-ai-later">4. Resume in a new chat</h2>
+      <p>Share the same workspace with the assistant you choose. Try asking it to pick up the project.</p>
       <div class="code-block prompt-block">
-        <div class="code-head"><span>English // General-purpose (any topic, any storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
+        <div class="code-head"><span>Resume work</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <pre><code>Read AI_BOOTSTRAP in my project folder and follow its instructions. What did we decide last time, and what should we do next?</code></pre>
       </div>
-      <div class="code-block prompt-block">
-        <div class="code-head"><span>Español // Generalista (cualquier tema, cualquier storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Leé estos archivos de Wayslate y armame mi espacio de trabajo (preguntame el tema y dónde guardarlo si no te lo dije):
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
-      </div>
-      <div class="callout tip">
-        <div class="callout-title">Using another language?</div>
-        <p>Write the first line in your own language. Wayslate follows the language you use in chat.</p>
-      </div>
-
-      <h2>Step 2: Full framework read, minimal questions</h2>
-      <p>The AI fetches the canonical raw core files (<code>CORE_RULES.md</code>, <code>PROACTIVE_LOOP.md</code>, <code>STORAGE_CONNECTORS.md</code>), detects your language automatically, and asks only what you did not already specify. If you already named your topic and storage, it creates the workspace right away.</p>
-
-      <h2>Step 3: The AI creates 5 populated native items (no empty stubs)</h2>
-      <div class="doc-table-wrap">
-        <table>
-          <thead><tr><th>Item</th><th>Google Drive / Notion / Folder</th><th>Role</th></tr></thead>
-          <tbody>
-            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Complete entry contract, folder routing map, and raw Wayslate reference links.</td></tr>
-            <tr><td><code>RULES</code></td><td>Google Doc / Notion page / <code>RULES.md</code></td><td>Domain-tailored standing rules, updated proactively when you confirm.</td></tr>
-            <tr><td><code>CONTEXT</code></td><td>Google Doc / Notion page / <code>CONTEXT.md</code></td><td>Living snapshot with active tracks, sources, blockers, and next step updated per material turn.</td></tr>
-            <tr><td><code>SKILLS</code></td><td>Subfolder <code>Skills/</code> + <code>INDEX</code> + 1 starter skill</td><td>Reusable workflows seeded with one concrete domain skill and improved as tasks repeat.</td></tr>
-            <tr><td><code>PROPOSALS</code></td><td>Subfolder <code>Proposals/</code> + <code>QUEUE</code> log</td><td>Working staging queue for drafts, live-file edits, or team promotion candidates.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>Step 4: Continue from any chat or AI later</h2>
-      <p>When you open a new chat tomorrow (even in a different provider), point it to <code>AI_BOOTSTRAP</code> in that folder. Your rules, decisions, and links to live spreadsheets are already there.</p>
 
       <h2>Growing to multiple tasks and teammates</h2>
       <ul>
-        <li><strong>Multiple tasks in one workspace:</strong> Add a <code>Tasks/</code> folder (or child pages in Notion / Docs in Drive) with one compact capsule per task and list only active task links inside <code>CONTEXT</code>. The AI loads only the active task and never mixes state across tasks.</li>
-        <li><strong>Sharing with teammates:</strong> Keep shared team truth in the shared folder or repository and personal notes/credentials in each person&rsquo;s own private space. Rule edits and live changes go through <code>PROPOSALS</code> (or per-user PR/MR branches in Git) before becoming team truth.</li>
+        <li>Keep separate notes for each task and link the active ones from <code>CONTEXT</code>.</li>
+        <li>Keep personal notes separate from shared files. Ask your team to review changes to shared rules before adopting them. See the <a href="#team-mode">team guide</a>.</li>
       </ul>
 
-      <h2>When you want more (optional)</h2>
+      <h2 data-slug="when-you-want-more-optional">Optional tools</h2>
+      <p>For offline search and checks, use the <a href="#quickstart">command-line tools</a>, the portable <code>wayslate.pyz</code> file or an MCP client with the same workspace.</p>
       <ul>
         <li><strong>Level 2 (CLI):</strong> Run <code>wayslate start</code> to add local offline search (<code>wayslate ask</code>), secret scanning on lessons (<code>wayslate learn</code>), and 35 active skills + 99 catalog skills.</li>
         <li><strong>Level 3 (Power &amp; Teams):</strong> Enable deterministic <code>CONTEXT.toml</code> routing, cooperative Git branches, privacy projection, and 8 replay invariants.</li>

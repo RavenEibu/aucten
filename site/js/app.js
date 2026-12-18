@@ -1,5 +1,5 @@
 /* ============================================================================
-   WAYSLATE SITE ENGINE: Theme, Interactive Hero Terminal, Ghostty Docs Router,
+   WAYSLATE SITE ENGINE: Theme, Installation, Docs Router,
    Scroll-Spy TOC, Code Copy, and Ctrl+K Instant Search. Zero dependencies.
    ============================================================================ */
 (() => {
@@ -27,7 +27,6 @@
     root.dataset.theme = theme;
     if (themeBtn) {
       const next = theme === "dark" ? "light" : "dark";
-      themeBtn.textContent = theme.toUpperCase();
       themeBtn.setAttribute("aria-label", `${theme} theme. Switch to ${next} theme`);
     }
     if (persist) {
@@ -91,64 +90,108 @@
     if (code) copyText(code.textContent.trim(), btn);
   });
 
-  function bindTabs(tabs, select) {
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener("click", () => select(tab));
-      tab.addEventListener("keydown", e => {
-        const indices = {
-          ArrowRight: (idx + 1) % tabs.length,
-          ArrowLeft: (idx + tabs.length - 1) % tabs.length,
-          Home: 0,
-          End: tabs.length - 1
-        };
-        if (!Object.hasOwn(indices, e.key)) return;
-        e.preventDefault();
-        const next = tabs[indices[e.key]];
-        select(next);
-        next.focus();
-      });
-    });
+  function resetCopyLabel(button) {
+    if (!button._copyTimer) return;
+    clearTimeout(button._copyTimer);
+    button.textContent = button.dataset.origLabel;
+    button._copyTimer = null;
   }
 
-  /* 3. HOME PAGE INTERACTIVE SHOWCASE + MARQUEE PAUSE TOGGLE */
-  if (pageType === "home" && window.WAYSLATE_HERO_DEMOS) {
-    const termEl = document.getElementById("heroTerminal");
-    const metaEl = document.getElementById("heroTermMeta");
-    const copyBtn = document.getElementById("copyHeroCmd");
-    const tabs = Array.from(document.querySelectorAll(".term-tab"));
-    let activeDemo = "chat";
+  // Only the opening instruction changes. Every language uses the same five files.
+  const setupLanguages = [
+    ["en", "English", "Read these Wayslate files and set up my workspace (ask me for the topic and where I want to store it if I did not specify them):"],
+    ["es", "Español", "Lee estos archivos de Wayslate y configura mi espacio de trabajo. Si no te indiqué el tema o dónde guardarlo, pregúntame lo que falte:"],
+    ["pt-BR", "Português (Brasil)", "Leia estes arquivos do Wayslate e configure meu espaço de trabalho. Se eu não tiver informado o tema ou onde salvar o espaço, pergunte o que falta:"],
+    ["fr", "Français", "Lis ces fichiers Wayslate et configure mon espace de travail. Si je n’ai pas précisé le sujet ou l’emplacement où l’enregistrer, demande-moi les informations manquantes :"],
+    ["de", "Deutsch", "Lies diese Wayslate-Dateien und richte meinen Arbeitsbereich ein. Falls ich das Thema oder den Speicherort nicht angegeben habe, frag mich danach:"],
+    ["it", "Italiano", "Leggi questi file di Wayslate e configura il mio spazio di lavoro. Se non ho specificato l’argomento o dove salvarlo, chiedimi le informazioni mancanti:"],
+    ["zh-Hans", "简体中文", "请阅读以下 Wayslate 文件并设置我的工作区。如果我没有说明主题或保存位置，请向我询问缺少的信息："],
+    ["ja", "日本語", "以下の Wayslate ファイルを読み、私のワークスペースを設定してください。テーマや保存先を指定していない場合は、不足している情報を私に確認してください。"],
+    ["ko", "한국어", "다음 Wayslate 파일을 읽고 제 작업 공간을 설정해 주세요. 주제나 저장 위치를 지정하지 않았다면 빠진 정보를 저에게 물어봐 주세요."]
+  ];
+  const setupLinks = [
+    "START_WITH_AI.md", "core/CORE_RULES.md", "core/PROACTIVE_LOOP.md",
+    "core/STORAGE_CONNECTORS.md", "SKILLS_INDEX.md"
+  ].map(path => "https://raw.githubusercontent.com/RavenEibu/wayslate/main/" + path).join("\n");
 
-    function renderDemo(key) {
-      const d = Object.hasOwn(window.WAYSLATE_HERO_DEMOS, key) ? window.WAYSLATE_HERO_DEMOS[key] : null;
-      if (!d || !termEl) return;
-      activeDemo = key;
-      termEl.innerHTML = d.html;
-      if (metaEl) metaEl.textContent = d.meta;
-      if (copyBtn) {
-        const lbl = d.copyLabel || "COPY CMD";
-        copyBtn.dataset.origLabel = lbl;
-        clearTimeout(copyBtn._copyTimer);
-        copyBtn.textContent = lbl;
-      }
-      tabs.forEach(t => {
-        const active = t.dataset.demo === key;
-        t.classList.toggle("active", active);
-        t.setAttribute("aria-selected", String(active));
-        t.setAttribute("tabindex", active ? "0" : "-1");
-        if (active) termEl.setAttribute("aria-labelledby", t.id);
-      });
+  function browserPromptLanguage() {
+    const locales = navigator.languages?.length ? navigator.languages : [navigator.language || "en"];
+    for (const locale of locales) {
+      const base = locale.toLowerCase().split("-")[0];
+      const match = setupLanguages.find(([tag]) => tag.split("-")[0] === base);
+      if (match) return match;
+    }
+    return setupLanguages[0];
+  }
+
+  const languageKey = "wayslate_prompt_language";
+  let preferredLanguage = "";
+  function readPromptPreference() {
+    try { preferredLanguage = localStorage.getItem(languageKey) || ""; } catch {}
+  }
+  readPromptPreference();
+  window.addEventListener("pageshow", event => {
+    // Back/forward navigation can restore the old DOM after a change on another page.
+    if (event.persisted) {
+      readPromptPreference();
+      renderSetupPrompt(document);
+    }
+  });
+
+  function renderSetupPrompt(container) {
+    const panel = container.querySelector(".setup-prompt");
+    if (!panel) return;
+    panel.innerHTML = `
+      <div class="prompt-controls">
+        <label>Prompt language<select translate="no" autocomplete="off"></select></label>
+        <button type="button" class="primary" aria-live="polite">Copy prompt</button>
+      </div>
+      <div class="prompt-preview">
+        <span translate="no"></span>
+        <details>
+          <summary>5 links included</summary>
+          <pre translate="no"></pre>
+        </details>
+      </div>
+      <p>Wayslate works in any language. You can write in yours, even if it isn’t listed here.</p>
+    `;
+    const select = panel.querySelector("select");
+    const copy = panel.querySelector("button");
+    const preview = panel.querySelector(".prompt-preview span");
+    const sources = panel.querySelector("pre");
+    sources.textContent = setupLinks;
+    const automatic = browserPromptLanguage();
+    select.add(new Option("Auto · " + automatic[1], ""));
+    for (const [tag, name] of setupLanguages) {
+      const option = new Option(name, tag);
+      option.lang = tag;
+      select.add(option);
     }
 
-    bindTabs(tabs, tab => renderDemo(tab.dataset.demo));
-
-    if (copyBtn) {
-      copyBtn.addEventListener("click", () => {
-        const d = window.WAYSLATE_HERO_DEMOS[activeDemo];
-        if (d) copyText(d.cmd, copyBtn);
-      });
+    function update() {
+      const chosen = setupLanguages.find(([tag]) => tag === preferredLanguage);
+      const [tag, , prompt] = chosen || automatic;
+      select.value = chosen ? tag : "";
+      preview.lang = tag;
+      preview.textContent = prompt;
+      resetCopyLabel(copy);
     }
-    renderDemo("chat");
 
+    select.addEventListener("change", () => {
+      preferredLanguage = select.value;
+      try {
+        if (preferredLanguage) localStorage.setItem(languageKey, preferredLanguage);
+        else localStorage.removeItem(languageKey);
+      } catch {}
+      update();
+    });
+    copy.addEventListener("click", () => copyText(preview.textContent + "\n" + setupLinks, copy));
+    update();
+  }
+
+  /* 3. HOME PAGE INSTALLATION */
+  if (pageType === "home") {
+    renderSetupPrompt(document);
     const installers = document.querySelectorAll("[data-install]");
     const installCommand = document.getElementById("installCommand");
     installers.forEach(button => {
@@ -156,102 +199,60 @@
         installers.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
         installCommand.textContent = button.dataset.install;
         const copy = button.closest(".code-block").querySelector("[data-copy]");
-        if (copy._copyTimer) {
-          clearTimeout(copy._copyTimer);
-          copy.textContent = copy.dataset.origLabel;
-        }
+        resetCopyLabel(copy);
       });
     });
-
-    const marqueeToggle = document.getElementById("marqueeToggle");
-    const marqueeStack = document.getElementById("marqueeStack");
-    if (marqueeToggle && marqueeStack) {
-      marqueeToggle.addEventListener("click", () => {
-        const paused = marqueeStack.classList.toggle("is-paused");
-        marqueeToggle.setAttribute("aria-pressed", String(paused));
-        marqueeToggle.textContent = paused ? "Resume motion" : "Pause motion";
-      });
-    }
-
-    const demoVideo = document.getElementById("demoVideo");
-    const demoToggle = document.getElementById("demoVideoToggle");
-    const demoRestart = document.getElementById("demoVideoRestart");
-    const demoTitle = document.getElementById("demoVideoTitle");
-    const demoSummary = document.getElementById("demoVideoSummary");
-    const demoCmd = document.getElementById("demoVideoCmd");
-    const demoTabs = Array.from(document.querySelectorAll(".demo-tab"));
-    if (demoVideo && demoToggle) {
-      let userPaused = reducedMotion;
-      const syncVideoBtn = () => {
-        const paused = demoVideo.paused;
-        demoToggle.textContent = paused ? "Play" : "Pause";
-      };
-      bindTabs(demoTabs, tab => {
-        if (tab.getAttribute("aria-selected") === "true") return;
-        document.getElementById("demoPanel").setAttribute("aria-labelledby", tab.id);
-        demoTabs.forEach(t => {
-          const active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.tabIndex = active ? 0 : -1;
-          t.setAttribute("aria-selected", String(active));
-        });
-        const nextSrc = tab.getAttribute("data-src");
-        const nextPoster = tab.getAttribute("data-poster");
-        const nextTitle = tab.getAttribute("data-title");
-        const nextSummary = tab.getAttribute("data-summary");
-        const nextCmd = tab.getAttribute("data-cmd");
-        const nextAria = tab.getAttribute("data-aria");
-        if (nextPoster) demoVideo.setAttribute("poster", nextPoster);
-        if (nextAria) demoVideo.setAttribute("aria-label", nextAria);
-        if (demoTitle && nextTitle) demoTitle.textContent = nextTitle;
-        if (demoSummary && nextSummary) demoSummary.textContent = nextSummary;
-        if (demoCmd && nextCmd) demoCmd.textContent = nextCmd;
-        if (nextSrc && demoVideo.getAttribute("src") !== nextSrc) {
-          demoVideo.setAttribute("src", nextSrc);
-          demoVideo.load();
-        }
-        if (!userPaused && !reducedMotion) demoVideo.play().catch(() => {});
-        syncVideoBtn();
-      });
-
-      if (demoRestart) {
-        demoRestart.addEventListener("click", () => {
-          demoVideo.currentTime = 0;
-          userPaused = false;
-          demoVideo.play().catch(() => {});
-          syncVideoBtn();
-        });
-      }
-
-      demoToggle.addEventListener("click", () => {
-        if (demoVideo.paused) {
-          userPaused = false;
-          demoVideo.play().catch(() => {});
-        } else {
-          userPaused = true;
-          demoVideo.pause();
-        }
-        syncVideoBtn();
-      });
-      demoVideo.addEventListener("play", syncVideoBtn);
-      demoVideo.addEventListener("pause", syncVideoBtn);
-      if (!reducedMotion && "IntersectionObserver" in window) {
-        const vidObs = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting && !userPaused) {
-              demoVideo.play().catch(() => {});
-            } else if (!entry.isIntersecting && !demoVideo.paused) {
-              demoVideo.pause();
-            }
-          });
-        }, { threshold: 0.25 });
-        vidObs.observe(demoVideo);
-      }
-      syncVideoBtn();
-    }
   }
 
-  /* 4. GHOSTTY-STYLE DOCUMENTATION ENGINE (docs.html) */
+  /* Shared navigation. Only the manual uses a second, independent index. */
+  const siteMenu = document.getElementById("siteMenu");
+  const siteNav = document.getElementById("siteNav");
+  const compact = window.matchMedia("(max-width: 1100px)");
+
+  function closeMenu(restoreFocus = false) {
+    siteMenu.setAttribute("aria-expanded", "false");
+    if (restoreFocus) siteMenu.focus();
+  }
+
+  siteMenu.addEventListener("click", () => {
+    closeSidebar(false);
+    const opening = siteMenu.getAttribute("aria-expanded") !== "true";
+    siteMenu.setAttribute("aria-expanded", String(opening));
+  });
+  compact.addEventListener("change", () => {
+    closeMenu(compact.matches && siteNav.contains(document.activeElement));
+  });
+  document.addEventListener("focusin", e => {
+    if (e.target !== siteMenu && !siteNav.contains(e.target)) closeMenu();
+  });
+  document.addEventListener("click", e => {
+    if (e.target !== siteMenu) closeMenu();
+  });
+  document.querySelector(".skip").addEventListener("click", e => {
+    // The documentation router owns the URL fragment.
+    e.preventDefault();
+    const main = document.querySelector("main");
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ behavior: "instant" });
+  });
+
+  if (pageType === "home") {
+    const sections = [...siteNav.querySelectorAll('a[href^="index.html#"]')];
+    // Keep section jumps on the current document, including the /wayslate/ URL.
+    sections.forEach(link => link.setAttribute("href", link.hash));
+    const markSection = () => {
+      sections.forEach(link => {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    markSection();
+    window.addEventListener("hashchange", markSection);
+  } else {
+    siteNav.querySelector('a[href^="' + pageType + '.html"]').setAttribute("aria-current", "page");
+  }
+
+  /* 4. DOCUMENTATION ENGINE (docs.html) */
   const flatItems = [];
   if (window.WAYSLATE_DOCS_NAV) {
     window.WAYSLATE_DOCS_NAV.forEach(sec => {
@@ -284,7 +285,6 @@
     const content = document.getElementById("docContent");
     const tocList = document.getElementById("docToc");
     const menuBtn = document.getElementById("menuToggle");
-    const topNavLinks = Array.from(document.querySelectorAll(".topbar-nav .nav-link"));
     let currentPageId = null;
     sidebarRef = sidebar;
     menuBtnRef = menuBtn;
@@ -338,8 +338,9 @@
     let currentTocId = null;
     let activeHeadings = [];
 
-    function slugify(str) {
-      return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    function headingSlug(heading) {
+      // Existing bookmarks survive changes to the visible heading.
+      return heading.dataset.slug || heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
     }
 
     function setActiveToc(hid) {
@@ -353,24 +354,11 @@
       });
     }
 
-    function syncTopNav(pageId) {
-      let target = "start-with-ai";
-      if (pageId === "execution-modes") target = "execution-modes";
-      else if (pageId.startsWith("storage-")) target = "storage-overview";
-      else if (pageId === "cli-reference") target = "cli-reference";
-      else if (pageId === "brand") target = "brand";
-      topNavLinks.forEach(a => {
-        const href = a.getAttribute("href") || "";
-        a.classList.toggle("active", href.endsWith("#" + target));
-      });
-    }
-
     function renderDoc(id, sectionSlug, moveFocus) {
       const pageId = Object.hasOwn(window.WAYSLATE_DOCS_PAGES, id) ? id : "start-with-ai";
       const page = window.WAYSLATE_DOCS_PAGES[pageId];
       currentPageId = pageId;
       document.title = `${page.title}: WAYSLATE Docs`;
-      syncTopNav(pageId);
 
       const idx = flatItems.findIndex(x => x.id === pageId);
       const prev = idx > 0 ? flatItems[idx - 1] : null;
@@ -391,6 +379,7 @@
         </nav>
       `;
 
+      renderSetupPrompt(content);
       sidebar.querySelectorAll("a[data-doc]").forEach(a => {
         const isActive = a.dataset.doc === pageId;
         a.classList.toggle("active", isActive);
@@ -404,7 +393,7 @@
       activeHeadings = headings;
       const usedIds = new Set();
       headings.forEach(h => {
-        let hid = slugify(h.textContent);
+        let hid = headingSlug(h);
         if (usedIds.has(hid)) hid += "-" + usedIds.size;
         usedIds.add(hid);
         h.id = "sec-" + hid;
@@ -486,7 +475,7 @@
           const template = document.createElement("template");
           template.innerHTML = window.WAYSLATE_DOCS_PAGES[item.id].html;
           return Array.from(template.content.querySelectorAll("h2, h3"))
-            .some(h => "sec-" + slugify(h.textContent) === raw);
+            .some(h => "sec-" + headingSlug(h) === raw);
         });
         renderDoc(owner?.id || "start-with-ai", raw, isUserNav);
         return;
@@ -592,6 +581,7 @@
 
   function openSearch() {
     if (!modal || isModalOpen()) return;
+    if (siteNav.contains(document.activeElement) && compact.matches) closeMenu(true);
     lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : openSearchBtn;
     if (typeof modal.showModal === "function") modal.showModal();
     else modal.classList.add("open");
@@ -663,6 +653,7 @@
       else openSearch();
     } else if (e.key === "Escape") {
       if (isModalOpen()) closeSearch(true);
+      else if (siteMenu.getAttribute("aria-expanded") === "true") closeMenu(true);
       else closeSidebar(true);
     } else if (e.key === "/" && !isModalOpen() &&
                !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
@@ -671,7 +662,7 @@
     }
   });
 
-  /* 6. PROGRESSIVE SCROLL REVEAL & SUBTLE READING PROGRESS BAR (fail-open) */
+  /* 6. DOCUMENTATION READING PROGRESS */
   const progressBar = document.getElementById("scrollProgress");
   if (progressBar) {
     const updateProgress = () => {
@@ -682,28 +673,5 @@
     window.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
     updateProgress();
-  }
-
-  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
-  if (!reducedMotion && "IntersectionObserver" in window && revealNodes.length) {
-    document.documentElement.classList.add("reveal-ready");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
-
-    revealNodes.forEach(node => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
-        node.classList.add("is-visible");
-      } else {
-        observer.observe(node);
-      }
-    });
-  } else {
-    revealNodes.forEach(node => node.classList.add("is-visible"));
   }
 })();

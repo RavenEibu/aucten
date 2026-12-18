@@ -19,8 +19,7 @@ Wayslate keeps what an AI needs to work with you (context, standing rules, decis
 
 <p align="center">
   <sub>
-    Watch all 4 progressive HD walkthroughs (26s to 28s each) on <a href="https://raveneibu.github.io/wayslate/#demos"><strong>raveneibu.github.io/wayslate/#demos</strong></a>:<br>
-    01 Cloud Drive (Zero CLI) &middot; 02 Claude to Codex (Solo CLI) &middot; 03 Local 27B &amp; Offline FTS5 &middot; 04 Multi-User Team Governance
+    <a href="https://raveneibu.github.io/wayslate/#demos"><strong>Explore five fictional workspaces</strong></a> to see how preferences, decisions, skills, and handoffs carry over between assistants.
   </sub>
 </p>
 
