@@ -50,23 +50,13 @@ def _prompt(question, default, non_interactive):
     return answer or default
 
 
-def _slug(text):
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    if not slug:
-        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
-        slug = f"project-{digest}"
-    if slug == "home":
-        slug = "home-project"
-    return slug
-
-
 def _set_user_language(home_dir, owner, language):
     humans_path = home_dir / "config" / "humans.toml"
     if not humans_path.is_file():
         return False
     with locked(home_dir / ".wayslate-state" / "home.lock"):
         data = tomllib.loads(humans_path.read_text(encoding="utf-8"))
-        login = _slug(owner)
+        login = init_project.slugify(owner)
         humans = data.get("humans", {})
         if login in humans:
             return False
@@ -80,7 +70,7 @@ def _write_deployment(repo, slug, owner, language, mode):
     target = repo / "deployment.json"
     if target.exists():
         return False
-    login = _slug(owner)
+    login = init_project.slugify(owner)
     topology = "GIT_REVIEWED_TEAM" if mode == "team" else "INDIVIDUAL_WORK"
     payload = {
         "version": 2,
@@ -177,7 +167,7 @@ def run(args):
     mode = args.mode or _prompt("4/4 Working mode (solo or team)", "solo", non_interactive).lower()
     if mode not in ("solo", "team"):
         mode = "solo"
-    slug = _slug(name)
+    slug = init_project.slugify(name)
 
     print("\nSetting up Wayslate...")
     init_home.run(argparse.Namespace(no_seed=False))

@@ -17,6 +17,9 @@ import unittest
 import uuid
 from pathlib import Path
 
+if os.name != "posix":
+    raise unittest.SkipTest("GenX host storage requires POSIX fcntl, pwd and owner permissions")
+
 ROOT = Path(__file__).resolve().parents[2] / "clients/genx"
 GENX = ROOT / "genx"
 TOOLS = str(ROOT.parents[1] / "tools")

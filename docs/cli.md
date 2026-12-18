@@ -17,16 +17,15 @@ pip install -e .
 
 With `tools/` on `PYTHONPATH`, the equivalent entry point is `python3 -m wayslate`. Use `wayslate <command> --help` for full option details.
 
-## Command overview (30 commands)
+## Command overview (32 commands)
 
 | Group | Commands |
 |---|---|
-| **Everyday (4)** | `start`, `ask`, `learn`, `check` |
-| **MCP & portable runtime** | `mcp` (stdio + Streamable HTTP), plus single-file `wayslate.pyz` via `tools/build_zipapp.py` |
-| **Setup & rules** | `init-home`, `init`, `onboard`, `preflight`, `sync`, `lang` |
-| **Skills & learning** | `skills`, `review`, `apply`, `route-log`, `goal`, `index` |
-| **Routing, slicing, fleet & diagnostics** | `route`, `slice`, `doctor`, `discover`, `where`, `fleet` |
-| **Governance, team & safety** | `team-status`, `privacy-check`, `plan`, `handoff-check`, `thread`, `clean`, `replay` |
+| **Everyday (8)** | `start`, `ask`, `learn`, `apply`, `check`, `skills`, `goal`, `mcp` |
+| **Setup and team** | `upgrade`, `sync`, `index`, `init-home`, `init`, `lang`, `review`, `where`, `fleet`, `team-status`, `route`, `slice`, `doctor` |
+| **Governance** | `gov` groups `plan`, `thread`, `handoff-check`, `preflight`, `onboard`, `privacy-check`, `discover`, `clean`, `replay`, and `route-log`. Each also runs directly. |
+
+Use `team-status --include-remote --remote NAME` to compare local and remote-tracking branches, including divergent namesakes. To write a receipt, check out the matching user branch and increase `--epoch` when changing a previous receipt.
 
 ## Run Wayslate as an MCP server (`wayslate mcp`)
 
@@ -116,7 +115,7 @@ enabled = false
 ## Capture and apply changes
 
 - `wayslate learn SLUG [--provider PROVIDER] [--task TYPE]` reads a Markdown lesson from standard input. An identical body in the inbox or applied lessons makes the command a no-op. Suspected secret values produce exit status 3 and input line numbers. A lesson stays in the inbox when its Git commit fails.
-- `wayslate apply PATCH` accepts a path or a filename under `learning/proposals/`. It checks the patch against the home worktree and index, commits the full patch, and refreshes provider links. It moves proposals from the home into `learning/applied/` in the same commit. Start with a clean index and clean tracked files. A sync warning means the commit succeeded and links still need attention.
+- `wayslate apply PATCH` requires explicit confirmation. Non-interactive callers must provide `--yes`. Bind an approval with `wayslate review decide ID APPROVE_FOR_PROMOTION --patch PATCH --reason REASON` and verify it with `wayslate apply PATCH --candidate ID`. The patch digest must match the latest decision. The command accepts a path or a filename under `learning/proposals/`. It checks the patch against the home worktree and index, commits the full patch, and refreshes provider links. It moves proposals from the home into `learning/applied/` in the same commit. Start with a clean index and clean tracked files. A sync warning means the commit succeeded and links still need attention.
 - `wayslate sync [--only PROVIDER] [--dry-run]` links active directories that contain `SKILL.md`. It creates provider directories when needed and prunes only dangling links whose resolved targets are direct children of this home's `skills/`. Existing destinations that conflict with active skills are reported and preserved.
 
 ```sh

@@ -84,7 +84,7 @@ class Batch2RetrievalAndHygieneTests(unittest.TestCase):
             proj = base / "proj"
             proj.mkdir()
             env = dict(os.environ, WAYSLATE_HOME=str(home_dir), HOME=str(base))
-            subprocess.run([str(BIN), "init-home", "--no-seed"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "init-home", "--no-seed"], env=env, check=True, capture_output=True)
 
             synthetic_secrets = (
                 "Google key " + "AIza" + "SyAbCdEfGhIjKlMnOpQrStUvWxYz1234567",
@@ -96,7 +96,7 @@ class Batch2RetrievalAndHygieneTests(unittest.TestCase):
             )
             for sample in synthetic_secrets:
                 res = subprocess.run(
-                    [str(BIN), "learn", "sec-check"],
+                    [sys.executable, str(BIN), "learn", "sec-check"],
                     input=sample + "\n",
                     env=env,
                     text=True,
@@ -134,16 +134,16 @@ class Batch2RetrievalAndHygieneTests(unittest.TestCase):
             base = Path(td).resolve()
             home_dir = base / "home"
             env = dict(os.environ, WAYSLATE_HOME=str(home_dir), HOME=str(base))
-            subprocess.run([str(BIN), "init-home"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "init-home"], env=env, check=True, capture_output=True)
             # Retire a seeded skill via proposal + apply
-            subprocess.run([str(BIN), "skills", "retire", "diagnose"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "skills", "retire", "diagnose"], env=env, check=True, capture_output=True)
             patch_file, = (home_dir / "learning" / "proposals").glob("*-retire-*.patch")
-            subprocess.run([str(BIN), "apply", patch_file.name], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "apply", "--yes", patch_file.name], env=env, check=True, capture_output=True)
             self.assertFalse((home_dir / "skills" / "diagnose").exists())
             self.assertTrue((home_dir / "catalog" / "retired" / "diagnose" / "SKILL.md").is_file())
 
             # Re-running init-home must NOT resurrect diagnose
-            subprocess.run([str(BIN), "init-home"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "init-home"], env=env, check=True, capture_output=True)
             self.assertFalse((home_dir / "skills" / "diagnose").exists())
 
             # MCP must NOT serve kit copy of retired diagnose
@@ -192,7 +192,7 @@ class Batch2RetrievalAndHygieneTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "commit", "-qam", "main edit"], env=env, check=True)
 
             res = subprocess.run(
-                [str(BIN), "team-status", "--repo", str(repo), "--include-remote", "--json"],
+                [sys.executable, str(BIN), "team-status", "--repo", str(repo), "--include-remote", "--json"],
                 env=env,
                 capture_output=True,
                 text=True,

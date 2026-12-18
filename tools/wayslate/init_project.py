@@ -1,4 +1,5 @@
 """Attach Wayslate to a project repository: bootstrap, thin adapters, routing registry."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -71,6 +72,16 @@ def register(commands):
     p.set_defaults(run=run)
 
 
+def slugify(text):
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    if not slug:
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+        slug = f"project-{digest}"
+    if slug == "home":
+        slug = "home-project"
+    return slug
+
+
 def write_new(path, text):
     """Create a file only if it does not exist; return True if written."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,7 +95,7 @@ def write_new(path, text):
 
 def run(args):
     repo = args.repo.expanduser().resolve()
-    slug = re.sub(r"[^a-z0-9]+", "-", args.name.lower()).strip("-") or "project"
+    slug = slugify(args.name)
     entries = ["AI_BOOTSTRAP.md", "CONTEXT.toml", "context.md", *args.entry]
     kit = kit_root()
     template = (kit / "core" / "AI_BOOTSTRAP.template.md").read_text(encoding="utf-8")

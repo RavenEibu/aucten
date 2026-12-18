@@ -70,14 +70,14 @@ def _iter_active_skills() -> list[tuple[str, Path, str]]:
                 if child.name in retired:
                     continue
                 md = child / "SKILL.md"
-                if child.is_dir() and md.is_file():
+                if child.is_dir() and md.is_file() and md.resolve().is_relative_to(base.resolve()):
                     found.setdefault(child.name, (md, label))
     # User home active skills override kit defaults when present
     home_skills = home_dir / "skills"
     if home_skills.is_dir():
         for child in sorted(home_skills.iterdir()):
             md = child / "SKILL.md"
-            if child.is_dir() and md.is_file():
+            if child.name not in retired and child.is_dir() and md.is_file() and md.resolve().is_relative_to(home_dir):
                 found[child.name] = (md, "home-active")
     return [(name, path, label) for name, (path, label) in sorted(found.items())]
 
@@ -91,7 +91,7 @@ def _iter_catalog_skills() -> list[tuple[str, Path]]:
             continue
         for md in sorted(root.rglob("SKILL.md")):
             rel = md.parent.relative_to(root).as_posix()
-            if rel not in seen:
+            if rel not in seen and md.resolve().is_relative_to(root.resolve()):
                 seen.add(rel)
                 found.append((rel, md))
     return found
@@ -136,7 +136,7 @@ def _allowed_path_roots() -> list[Path]:
 def _resolve_allowed_path(raw_path: str) -> Path | None:
     try:
         candidate = Path(raw_path).expanduser().resolve()
-    except OSError:
+    except (OSError, RuntimeError, ValueError):
         return None
     for root in _allowed_path_roots():
         if candidate == root or candidate.is_relative_to(root):
@@ -331,6 +331,14 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     args = arguments or {}
     if not isinstance(args, dict):
         return _text_result("arguments must be a JSON object", is_error=True)
+
+    path_key = {"wayslate_route": "root", "wayslate_check": "repo",
+                "wayslate_doctor": "repo", "wayslate_team_status": "repo"}.get(name)
+    if path_key:
+        resolved = _resolve_allowed_path(str(args.get(path_key) or "."))
+        if resolved is None:
+            return _text_result(f"{path_key} outside allowed workspace roots", is_error=True)
+        args = {**args, path_key: str(resolved)}
 
     if name == "wayslate_ask":
         q = str(args.get("question", "")).strip()
@@ -585,27 +593,34 @@ def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
-def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
+class _FrameError(ValueError):
+    """Malformed Content-Length frame."""
+
+
+def _read_stdio_message(stream) -> tuple[Any, str]:
     """Read either a Content-Length framed or newline-delimited JSON-RPC message."""
     while True:
         raw_line = stream.readline()
         if not raw_line:
-            return None, "jsonl"
+            return None, "eof"
         stripped = raw_line.strip()
         if not stripped:
             continue
         if stripped.lower().startswith(b"content-length:"):
-            length = int(stripped.split(b":", 1)[1].strip())
-            if length < 0 or length > 10_000_000:
-                raise ValueError("invalid Content-Length")
-            while True:
-                hdr = stream.readline()
-                if not hdr or hdr in (b"\r\n", b"\n"):
-                    break
-            body = stream.read(length)
-            if len(body) != length:
-                raise ValueError("truncated Content-Length frame")
-            return json.loads(body.decode("utf-8")), "lsp"
+            try:
+                length = int(stripped.split(b":", 1)[1].strip())
+                if length < 0 or length > 10_000_000:
+                    raise ValueError("invalid Content-Length")
+                while True:
+                    hdr = stream.readline()
+                    if not hdr or hdr in (b"\r\n", b"\n"):
+                        break
+                body = stream.read(length)
+                if len(body) != length:
+                    raise ValueError("truncated Content-Length frame")
+                return json.loads(body.decode("utf-8")), "lsp"
+            except ValueError as exc:
+                raise _FrameError(str(exc)) from exc
         return json.loads(stripped.decode("utf-8")), "jsonl"
 
 
@@ -629,10 +644,10 @@ def serve_stdio() -> int:
             _write_stdio_message(
                 out_buf,
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
-                "jsonl",
+                "lsp" if isinstance(exc, _FrameError) else "jsonl",
             )
             continue
-        if msg is None:
+        if framing == "eof":
             return 0
         resp = handle_rpc(msg)
         if resp is not None:
@@ -640,13 +655,10 @@ def serve_stdio() -> int:
 
 
 def _normalize_host_header(raw_host: str) -> str:
-    host = raw_host.strip().lower()
-    if not host:
+    match = re.fullmatch(r"(?:\[([0-9a-f:]+)\]|([a-z0-9.-]+))(?::([0-9]{1,5}))?", raw_host.strip().lower())
+    if not match or (match[3] and not 1 <= int(match[3]) <= 65535):
         return ""
-    if host.startswith("["):
-        end = host.find("]")
-        return host[1:end] if end != -1 else host
-    return host.split(":", 1)[0]
+    return match[1] or match[2]
 
 
 def serve_http(
@@ -680,25 +692,29 @@ def serve_http(
 
         def _check_host(self) -> bool:
             raw_host = self.headers.get("Host", "")
-            if not raw_host:
+            if len(self.headers.get_all("Host", [])) != 1 or not raw_host:
                 return False
             return _normalize_host_header(raw_host) in allowed_hosts
 
         def _check_origin(self) -> bool:
+            if len(self.headers.get_all("Origin", [])) > 1:
+                return False
             origin = self.headers.get("Origin", "").strip()
             if not origin:
                 return True
-            normalized = origin.rstrip("/").lower()
-            if normalized in explicit_origins:
-                return True
-            parsed = urlparse(origin)
-            if parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in ("127.0.0.1", "localhost", "::1"):
-                return True
-            return False
+            try:
+                parsed = urlparse(origin)
+                if (parsed.scheme not in ("http", "https") or not _normalize_host_header(parsed.netloc)
+                        or parsed.path not in ("", "/") or parsed.query or parsed.fragment or parsed.params):
+                    return False
+                return (origin.rstrip("/").lower() in explicit_origins
+                        or parsed.hostname in ("127.0.0.1", "localhost", "::1"))
+            except ValueError:
+                return False
 
         def _check_content_type(self) -> bool:
             ctype = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-            return ctype == "application/json"
+            return len(self.headers.get_all("Content-Type", [])) == 1 and ctype == "application/json"
 
         def _check_auth(self) -> bool:
             if not expected_token:
@@ -707,7 +723,7 @@ def serve_http(
             prefix = "Bearer "
             if not auth.startswith(prefix):
                 return False
-            return hmac.compare_digest(auth[len(prefix):].strip(), expected_token)
+            return hmac.compare_digest(auth[len(prefix):].strip().encode(), expected_token.encode())
 
         def _send_json(self, status: int, body: dict[str, Any]) -> None:
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -834,41 +850,12 @@ def install_mcp_client(
     """Install or remove Wayslate's stdio MCP server entry in a client's config file."""
     target, fmt, section_key = _client_config_spec(client, override=config_path)
     name = client.strip().lower()
-    if fmt == "toml":
-        existing = target.read_text(encoding="utf-8") if target.is_file() else ""
-        # Remove any existing [mcp_servers.wayslate] block cleanly
-        cleaned = re.sub(
-            r"(?ms)^\[mcp_servers\.wayslate\]\n.*?(?=^\[|\Z)",
-            "",
-            existing,
-        ).rstrip()
-        if uninstall:
-            updated = (cleaned + "\n") if cleaned else ""
-        else:
-            block = f'\n\n[mcp_servers.wayslate]\ncommand = {json.dumps(command)}\nargs = ["mcp"]\n'
-            updated = (cleaned + block) if cleaned else block.lstrip("\n")
-        if dry_run:
-            print(f"[dry-run] {target}:\n{updated}")
-            return target
-        common.atomic_write(target, updated.encode("utf-8"))
-        action = "removed Wayslate from" if uninstall else "installed Wayslate in"
-        print(f"mcp: {action} {target} ({client})")
+    from .client_config import edit_json, edit_toml
+    raw = target.read_bytes().decode("utf-8") if target.is_file() else ""
+    if uninstall and not raw.strip():
         return target
-
-    data: dict[str, Any] = {}
-    if target.is_file():
-        raw = target.read_text(encoding="utf-8").strip()
-        if raw:
-            parsed = json.loads(raw)
-            if not isinstance(parsed, dict):
-                raise ValueError(f"{target} must contain a top-level JSON object")
-            data = parsed
-    section = data.setdefault(section_key, {})
-    if not isinstance(section, dict):
-        raise ValueError(f"{target} key {section_key!r} is not a JSON object")
-
-    if uninstall:
-        section.pop("wayslate", None)
+    if fmt == "toml":
+        rendered = edit_toml(raw, command, uninstall)
     else:
         if name == "opencode":
             entry: dict[str, Any] = {"type": "local", "command": [command, "mcp"]}
@@ -878,9 +865,9 @@ def install_mcp_client(
             entry = {"type": "stdio", "command": command, "args": ["mcp"]}
         else:
             entry = {"command": command, "args": ["mcp"]}
-        section["wayslate"] = entry
 
-    rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        rendered = edit_json(raw, section_key, None if uninstall else entry,
+                             jsonc=name in {"vscode", "copilot", "zed", "opencode"})
     if dry_run:
         print(f"[dry-run] {target}:\n{rendered}")
         return target

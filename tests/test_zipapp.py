@@ -36,6 +36,16 @@ class ZipappTests(unittest.TestCase):
                 check=True,
             )
             self.assertIn("wayslate", ver.stdout)
+            index = next((base / "cache/wayslate-zipapp").glob("kit-*/SKILLS_INDEX.md"))
+            index.unlink()
+            invalid = base / "invalid"
+            invalid.mkdir()
+            (invalid / "CONTEXT.toml").write_text("invalid toml", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(pyz), "check", str(invalid), "--json"],
+                                    cwd=base, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(len(json.loads(result.stdout)["checks"]), 3)
+            self.assertTrue(index.is_file())
 
             rep = subprocess.run(
                 [sys.executable, str(pyz), "replay"],

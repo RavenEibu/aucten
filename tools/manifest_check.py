@@ -54,7 +54,21 @@ def check_root(root: Path) -> tuple[int, str]:
     manifest_path = root / "MANIFEST.toml"
     if not manifest_path.is_file():
         return 1, f"missing MANIFEST.toml in {root}"
-    m = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        m = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return 1, f"invalid MANIFEST.toml: {exc}"
+    for group in ("surface", "gen10"):
+        rows = m.get(group, [])
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            return 1, f"{group} must be an array of tables"
+        for row in rows:
+            for key in ("id", "layer", "target", "disposition"):
+                if key in row and not isinstance(row[key], str):
+                    return 1, f"{group}.{key} must be a string"
+            target = row.get("target")
+            if target and not (root / target).resolve().is_relative_to(root):
+                return 1, f"{group}.target outside repository"
     ids = set()
     for s in m.get("surface", []):
         sid = s.get("id", "?")
@@ -84,7 +98,7 @@ def check_root(root: Path) -> tuple[int, str]:
 
     custom_patterns = _load_custom_patterns()
     for f in root.rglob("*"):
-        if not f.is_file() or any(part in SKIP for part in f.relative_to(root).parts):
+        if f.is_symlink() or not f.is_file() or any(part in SKIP for part in f.relative_to(root).parts):
             continue
         is_test = f.relative_to(root).parts[:1] == ("tests",)
         active_patterns = custom_patterns if is_test else [*BUILTIN_FORBIDDEN, *custom_patterns]

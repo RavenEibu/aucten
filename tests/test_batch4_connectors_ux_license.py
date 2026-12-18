@@ -1,6 +1,7 @@
 """Regression tests for Batch 4: executable storage connectors, CLI gov group, short citations, GPU detection, receipt writer, and Apache-2.0 license."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -36,7 +37,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
                 "root_locator": str(vault),
                 "storage_boundary": "LOCAL_ONLY",
                 "approval_mode": "proposal_folder",
-                "write_policy": "propose_only",
+                "write_policy": "approved_apply",
                 "freshness_token_kind": "content_sha256",
                 "capabilities": {
                     "versioning": False,
@@ -81,7 +82,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             self.assertTrue((cache / "context.md").is_file())
 
     def test_gov_subcommand_group_and_start_minimal(self) -> None:
-        res = subprocess.run([str(BIN), "gov", "replay"], capture_output=True, text=True, timeout=20)
+        res = subprocess.run([sys.executable, str(BIN), "gov", "replay"], capture_output=True, text=True, timeout=20)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("8/8 replay cases passed", res.stdout)
 
@@ -97,7 +98,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             )
             (base / "u").mkdir()
             st = subprocess.run(
-                [str(BIN), "start", str(proj), "--name", "Lean", "--owner", "Sam", "--minimal", "--yes", "--no-sync"],
+                [sys.executable, str(BIN), "start", str(proj), "--name", "Lean", "--owner", "Sam", "--minimal", "--yes", "--no-sync"],
                 env=env,
                 capture_output=True,
                 text=True,
@@ -120,15 +121,15 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             )
             (base / "u").mkdir()
             subprocess.run(
-                [str(BIN), "start", str(proj), "--name", "ShortRef", "--owner", "Sam", "--yes", "--no-sync"],
+                [sys.executable, str(BIN), "start", str(proj), "--name", "ShortRef", "--owner", "Sam", "--yes", "--no-sync"],
                 env=env,
                 check=True,
                 capture_output=True,
             )
             (proj / "guide.md").write_text("# Policy\n\nDeploy only after green tests.\n", encoding="utf-8")
-            subprocess.run([str(BIN), "index", "update"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "index", "update"], env=env, check=True, capture_output=True)
             pack = json.loads(subprocess.run(
-                [str(BIN), "ask", "Deploy green tests", "--tokens", "512", "--json"],
+                [sys.executable, str(BIN), "ask", "Deploy green tests", "--tokens", "512", "--json"],
                 env=env,
                 check=True,
                 capture_output=True,
@@ -142,7 +143,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             # Verify --check accepts short_ref
             ans = base / "answer.md"
             ans.write_text(f"# Answer\n\nDeploy only after green tests [{chunk['short_ref']}].\n", encoding="utf-8")
-            chk = subprocess.run([str(BIN), "ask", "--check", str(ans)], env=env, capture_output=True, text=True)
+            chk = subprocess.run([sys.executable, str(BIN), "ask", "--check", str(ans)], env=env, capture_output=True, text=True)
             self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
 
     def test_team_status_write_receipt_cli(self) -> None:
@@ -164,7 +165,7 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "switch", "-q", "-c", "user/alice"], env=env, check=True)
 
             res = subprocess.run(
-                [str(BIN), "team-status", "--repo", str(repo), "--write-receipt", "receipts/alice.json", "--user", "alice", "--task", "batch-4", "--epoch", "1", "--json"],
+                [sys.executable, str(BIN), "team-status", "--repo", str(repo), "--write-receipt", "receipts/alice.json", "--user", "alice", "--task", "batch-4", "--epoch", "1", "--json"],
                 env=env,
                 capture_output=True,
                 text=True,
@@ -176,7 +177,8 @@ class Batch4ConnectorsUxLicenseTests(unittest.TestCase):
             self.assertEqual(written["epoch"], 1)
 
     def test_apache_2_0_license_and_version_0_14_0(self) -> None:
-        self.assertIn("Apache License", (ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertEqual(hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest(),
+                         "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30")
         self.assertIn("Apache License, Version 2.0", (ROOT / "NOTICE.md").read_text(encoding="utf-8"))
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(pyproject["project"]["version"], "0.14.0")

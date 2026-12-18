@@ -187,13 +187,12 @@ def user_branches(repo: Path, *, include_remote: bool = False, remote: str = "or
                                 "refs/heads/user/"), "list user branches")
     local = set(os.fsdecode(output).splitlines())
     if include_remote:
-        rem_res = local_git(repo, "for-each-ref", "--format=%(refname:strip=2)", f"refs/remotes/{remote}/user/")
-        if rem_res.returncode == 0:
-            prefix = f"{remote}/"
-            for ref in os.fsdecode(rem_res.stdout).splitlines():
-                short = ref.removeprefix(prefix)
-                if short not in local:
-                    local.add(ref)
+        output = _require(local_git(repo, "for-each-ref", "--format=%(refname:strip=2)",
+                                    f"refs/remotes/{remote}/user/"), "list remote user branches")
+        for ref in os.fsdecode(output).splitlines():
+            short = ref.removeprefix(f"{remote}/")
+            if short not in local or _branch_head(repo, short) != _branch_head(repo, ref):
+                local.add(ref)
     return sorted(local)
 
 

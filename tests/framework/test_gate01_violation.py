@@ -51,7 +51,8 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(dec["decision"], "block")
         self.assertIn(rec["receipt_id"], dec["reason"])
         self.assertNotIn("secret text", json.dumps(rec))  # only a digest is stored
-        self.assertEqual(stat.S_IMODE(gate01.receipt_path(self.d).stat().st_mode), 0o600)
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(gate01.receipt_path(self.d).stat().st_mode), 0o600)
         self.assertTrue(gate01.clear(self.d, rec["receipt_id"]))
         self.assertIsNone(gate01.block_decision(self.d))
 
@@ -85,6 +86,7 @@ class ReceiptTest(unittest.TestCase):
         self.assertFalse(gate01.clear(self.d, "anything"))
 
 
+@unittest.skipUnless(os.name == "posix", "GenX CLI requires POSIX host storage")
 class CliTest(unittest.TestCase):
     def test_cli_gate01_status_and_clear(self):
         import subprocess

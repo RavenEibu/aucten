@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .common import tools_dir
+from .common import _archive, tools_dir
 
 
 def register(commands):
@@ -19,7 +19,16 @@ def register(commands):
 
 
 def _run_tool(script, argv, cwd):
-    proc = subprocess.run([sys.executable, str(script), *argv], cwd=str(cwd), capture_output=True, text=True)
+    archive = _archive()
+    if not archive and (not script.is_file() or script.is_symlink()):
+        return {"script": script.name, "exit_code": 1, "ok": False,
+                "stdout": "", "stderr": "missing bundled validator"}
+    # Isolated Python excludes the target directory and inherited PYTHONPATH.
+    runner = ("import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); "
+              "runpy.run_module(sys.argv.pop(1),run_name='__main__',alter_sys=True)")
+    proc = subprocess.run([sys.executable, "-I", "-B", "-c", runner,
+                           str(archive or script.parent), script.stem, *argv],
+                          cwd=str(cwd), capture_output=True, text=True, errors="replace")
     return {
         "script": script.name,
         "exit_code": proc.returncode,
@@ -29,38 +38,18 @@ def _run_tool(script, argv, cwd):
     }
 
 
-def _run_manifest_check(repo: Path, bundled_tools: Path) -> dict:
-    manifest_script = bundled_tools / "manifest_check.py"
-    if manifest_script.is_file():
-        return _run_tool(manifest_script, ["--root", str(repo)], repo)
-    import manifest_check
-
-    rc, output = manifest_check.check_root(repo)
-    return {
-        "script": "manifest_check.py",
-        "exit_code": rc,
-        "ok": rc == 0,
-        "stdout": output.strip(),
-        "stderr": "",
-    }
-
-
 def run(args):
     repo = args.repo.expanduser().resolve()
+    if not repo.is_dir():
+        raise ValueError(f"repository is not a directory: {repo}")
     bundled_tools = tools_dir()
     checks = []
     if (repo / "MANIFEST.toml").is_file():
-        checks.append(_run_manifest_check(repo, bundled_tools))
+        checks.append(_run_tool(bundled_tools / "manifest_check.py", ["--root", str(repo)], repo))
     if (repo / "CONTEXT.toml").is_file():
-        route_script = bundled_tools / "route_context.py"
-        if route_script.is_file():
-            checks.append(_run_tool(route_script, ["--root", str(repo), "--check"], repo))
-        lint_script = bundled_tools / "context_lint.py"
-        if lint_script.is_file():
-            checks.append(_run_tool(lint_script, ["--root", str(repo)], repo))
-    doctor_script = bundled_tools / "context_doctor.py"
-    if doctor_script.is_file():
-        checks.append(_run_tool(doctor_script, [str(repo), "--json"], repo))
+        checks.append(_run_tool(bundled_tools / "route_context.py", ["--root", str(repo), "--check"], repo))
+        checks.append(_run_tool(bundled_tools / "context_lint.py", ["--root", str(repo)], repo))
+    checks.append(_run_tool(bundled_tools / "context_doctor.py", [str(repo), "--json"], repo))
 
     all_ok = all(item["ok"] for item in checks)
     report = {"repo": str(repo), "status": "PASS" if all_ok else "FAIL", "checks": checks}

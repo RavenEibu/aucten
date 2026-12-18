@@ -7,6 +7,11 @@ import os
 import urllib.request
 from typing import Protocol, Sequence
 
+try:
+    from tools.wayslate_http import open_direct
+except ModuleNotFoundError:
+    from wayslate_http import open_direct
+
 
 class LocalEmbeddings(Protocol):
     """Adapters own local endpoint transport and return one vector per input."""
@@ -33,13 +38,15 @@ class OpenAICompatibleEmbeddings:
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []
-        url = self.endpoint if self.endpoint.endswith("/embeddings") else f"{self.endpoint}/v1/embeddings"
+        url = self.endpoint
+        if not url.endswith("/embeddings"):
+            url += "/embeddings" if url.endswith("/v1") else "/v1/embeddings"
         payload = json.dumps({"model": self.model, "input": list(texts)}).encode("utf-8")
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+        with open_direct(req, timeout=self.timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         items = sorted(data.get("data", []), key=lambda item: item.get("index", 0))
         vectors = [list(map(float, item["embedding"])) for item in items]

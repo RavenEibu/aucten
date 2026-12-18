@@ -12,6 +12,7 @@ import tempfile
 import time
 import tomllib
 import unittest
+from unittest.mock import patch
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -38,7 +39,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
                 encoding="utf-8",
             )
             proc = subprocess.run(
-                [str(BIN), "check", str(repo), "--json"],
+                [sys.executable, str(BIN), "check", str(repo), "--json"],
                 capture_output=True,
                 text=True,
                 timeout=15,
@@ -48,7 +49,11 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             self.assertEqual(report["checks"][0]["script"], "manifest_check.py")
 
             # Also verify via MCP wayslate_check
-            res = mcp_server.call_tool("wayslate_check", {"repo": str(repo)})
+            for tool, parameter in (("check", "repo"), ("doctor", "repo"), ("team_status", "repo"), ("route", "root")):
+                denied = mcp_server.call_tool("wayslate_" + tool, {parameter: str(repo)})
+                self.assertIn("outside allowed", denied["content"][0]["text"])
+            with patch.dict(os.environ, WAYSLATE_MCP_ALLOWED_ROOTS=str(repo), WAYSLATE_KIT=str(repo)):
+                res = mcp_server.call_tool("wayslate_check", {"repo": str(repo)})
             self.assertFalse(marker.exists(), "MCP wayslate_check executed untrusted target repo code!")
             self.assertIn("WAYSLATE_CHECK=", res["content"][0]["text"])
 
@@ -70,7 +75,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
                 WAYSLATE_MCP_ALLOWED_ROOTS=str(base),
             )
             proc = subprocess.Popen(
-                [str(BIN), "mcp", "--http", f"127.0.0.1:{port}"],
+                [sys.executable, str(BIN), "mcp", "--http", f"127.0.0.1:{port}"],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 env=env,
@@ -178,7 +183,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             bad_utf8 = b"\xff\xfe\xfd\n"
             req_ping = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}).encode("utf-8") + b"\n"
             proc = subprocess.run(
-                [str(BIN), "mcp"],
+                [sys.executable, str(BIN), "mcp"],
                 input=req_help + bad_utf8 + req_ping,
                 capture_output=True,
                 env=env,
@@ -207,7 +212,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             )
             (base / "userhome").mkdir()
             subprocess.run(
-                [str(BIN), "start", str(proj), "--name", "Demo", "--owner", "Alex", "--yes", "--no-sync"],
+                [sys.executable, str(BIN), "start", str(proj), "--name", "Demo", "--owner", "Alex", "--yes", "--no-sync"],
                 env=env,
                 check=True,
                 capture_output=True,
@@ -219,7 +224,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             cat_skill.parent.mkdir(parents=True, exist_ok=True)
             cat_skill.write_text("---\nname: sample-fresh\ndescription: Test\n---\nBody\n", encoding="utf-8")
             subprocess.run(
-                [str(BIN), "skills", "activate", "sample-fresh"],
+                [sys.executable, str(BIN), "skills", "activate", "sample-fresh"],
                 env=env,
                 check=True,
                 capture_output=True,
@@ -227,7 +232,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             )
             patch_file, = (home_dir / "learning" / "proposals").glob("*-activate-*.patch")
             subprocess.run(
-                [str(BIN), "apply", patch_file.name],
+                [sys.executable, str(BIN), "apply", "--yes", patch_file.name],
                 env=env,
                 check=True,
                 capture_output=True,
@@ -251,7 +256,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             for folder, title in (("home", "home"), ("jp", "日本語プロジェクト"), ("ru", "Русский проект")):
                 proj = base / folder
                 res = subprocess.run(
-                    [str(BIN), "start", str(proj), "--name", title, "--owner", "Sam", "--yes", "--no-sync"],
+                    [sys.executable, str(BIN), "start", str(proj), "--name", title, "--owner", "Sam", "--yes", "--no-sync"],
                     env=env,
                     capture_output=True,
                     text=True,
@@ -262,7 +267,7 @@ class Batch1SecurityAndBugTests(unittest.TestCase):
             self.assertNotIn("home", roots)
             self.assertEqual(len(roots), 3, roots)
             # Rebuilding index must succeed with 0 errors
-            idx = subprocess.run([str(BIN), "index", "build"], env=env, capture_output=True, text=True)
+            idx = subprocess.run([sys.executable, str(BIN), "index", "build"], env=env, capture_output=True, text=True)
             self.assertEqual(idx.returncode, 0, idx.stdout + idx.stderr)
 
     def test_s04_zipapp_cache_rejects_tampered_core_rules(self) -> None:

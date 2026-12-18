@@ -43,7 +43,7 @@ def run(args):
     key = hashlib.sha256(json.dumps([who, audience]).encode()).hexdigest()
     receipt = home() / ".wayslate-state" / f"last-pack-{key}.json"
     configured = index.sources()
-    with database(home()) as db:
+    with database(home(), readonly=bool(args.check)) as db:
         if args.check:
             if question:
                 raise ValueError("use --check with an answer file only")

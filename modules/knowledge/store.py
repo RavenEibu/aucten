@@ -16,6 +16,7 @@ except ModuleNotFoundError:
     from synthetic_answer_citation_gate import MAX_BYTES, _read
 
 from .relations import rebuild_edges
+from .secrets import has_secret
 
 DEFAULT_EXCLUDED_DIRS = frozenset({
     "node_modules",
@@ -27,20 +28,6 @@ DEFAULT_EXCLUDED_DIRS = frozenset({
     "__pycache__",
     "site-packages",
 })
-
-_INDEX_SECRET = re.compile(
-    r"BEGIN (?:[A-Z0-9-]+ )*PRIVATE KEY"
-    r"|\b(?:glpat|glrt|gldt|ghp|gho|ghs|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_.-]{12,}"
-    r"|\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
-    r"|\bsk-[A-Za-z0-9_-]{20,}"
-    r"|\bAKIA[0-9A-Z]{16}"
-    r"|\bAIza[0-9A-Za-z_-]{35}\b"
-    r"|\bya29\.[0-9A-Za-z._-]{10,}"
-    r"|\bhf_[0-9A-Za-z]{20,}"
-    r"|\bBearer[ \t]+[A-Za-z0-9._~+/=-]{20,}"
-    r"|\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp|amqps)://[^:\s/]+:[^@\s]{4,}@",
-    re.IGNORECASE,
-)
 
 
 @dataclass(frozen=True)
@@ -86,21 +73,24 @@ def roots(home, config, login):
 
 
 def signature(sources):
-    return json.dumps([vars(r) for r in sources], default=str, sort_keys=True)
+    return json.dumps({"index_policy": 2, "roots": [vars(r) for r in sources]}, default=str, sort_keys=True)
 
 
 @contextmanager
-def database(home):
+def database(home, *, readonly=False):
     directory = home / ".wayslate-state"
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    try:
-        with (directory / ".gitignore").open("x") as ignore:
-            ignore.write("*\n")
-    except FileExistsError:
-        pass
     path = directory / "index.sqlite"
-    os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
-    db = sqlite3.connect(path)
+    if readonly:
+        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    else:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            with (directory / ".gitignore").open("x") as ignore:
+                ignore.write("*\n")
+        except FileExistsError:
+            pass
+        os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
+        db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     try:
         with db:
@@ -125,7 +115,7 @@ def sections(lines):
                 yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
                 start, last_nonblank, size, heading_only = None, None, 0, False
             continue
-        if start and (line.startswith("#") or size >= 1200):
+        if start and ((line.startswith("#") and not heading_only) or size >= 1200):
             yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
             start, last_nonblank, size, heading_only = None, None, 0, False
         if start is None:
@@ -237,7 +227,10 @@ def update(db, sources, full=False, home_paths=None):
         candidates = files(root, boundaries)
         if partial:
             candidates = ((p, root.path / p) for p in sorted(touched[root.name]) if root.accepts(p)
-                          and not any(part.startswith(".") for part in Path(p).parts)
+                          and not any(part.startswith(".") or part in DEFAULT_EXCLUDED_DIRS
+                                      for part in Path(p).parts[:-1])
+                          and not Path(p).name.startswith(".")
+                          and (root.path / p).resolve() == root.path / p
                           and (root.path / p).is_file() and not (root.path / p).is_symlink())
         for path, file in candidates:
             key = root.name, path
@@ -267,7 +260,7 @@ def update(db, sources, full=False, home_paths=None):
                               f"blob {len(raw)}\0".encode() + raw).hexdigest()
             revision = head if oid == blobs.get(path) else "worktree-" + digest
             for start, end, body in sections(lines):
-                if _INDEX_SECRET.search(body):
+                if has_secret(body):
                     continue
                 cur = db.execute("INSERT INTO chunks VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?)",
                                  (*key, start, end, body, revision, head, stat.st_mtime_ns,

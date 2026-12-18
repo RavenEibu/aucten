@@ -194,7 +194,7 @@ def pack(db, sources, requester, question, budget, embedder=None):
         hits = python_rank(rows, terms)
     if CJK_RE.search(question):
         cjk_hits = cjk_rank(rows, question)
-        hits = list(dict.fromkeys([*hits, *cjk_hits])) if hits else cjk_hits
+        hits = rerank_rrf(cjk_hits, hits)
     active_embedder = embedder if embedder is not None else embeddings_from_env()
     if active_embedder is not None:
         sem_hits = _semantic_rank(rows, question, active_embedder)
@@ -235,18 +235,25 @@ def cited(answer, valid):
     if answer.strip() == "UNKNOWN":
         return True
     filtered_lines = []
-    in_fence = False
+    fence = None
     for raw_line in answer.splitlines():
         stripped = raw_line.strip()
-        if stripped.startswith("```"):
-            in_fence = not in_fence
+        if fence:
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + ",}", stripped):
+                fence = None
             continue
-        if in_fence or not stripped:
+        opening = re.match(r"(^`{3,}|^~{3,})", stripped)
+        if opening:
+            fence = opening[1]
+            continue
+        if not stripped:
             continue
         # Ignore structural Markdown headings and horizontal rules.
         if re.match(r"^#{1,6}\s+\S", stripped) or re.fullmatch(r"[-*_]{3,}", stripped):
             continue
         filtered_lines.append(stripped)
+    if fence:
+        return False
     claims = [s.strip() for s in re.split(r"[\n;]|(?<=[.!?])\s+", "\n".join(filtered_lines)) if s.strip()]
     for claim in claims:
         refs = re.findall(r"\[([^\[\]]*)\]", claim)

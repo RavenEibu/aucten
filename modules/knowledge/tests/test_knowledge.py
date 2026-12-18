@@ -138,7 +138,7 @@ class Knowledge(unittest.TestCase):
         library.write_text("Before edits.\n")
         self.env["HOME"] = str(self.home.parent / "account")
         self.env["CODEX_HOME"] = str(self.home.parent / "account/codex")
-        self.cli("apply", patch_file)
+        self.cli("apply", "--yes", patch_file)
         self.assertEqual(self.ask("applying")["chunks"][0]["path"], "library.md")
         (self.home / ".wayslate-state/index.sqlite").unlink()
         result = subprocess.run([sys.executable, "-m", "wayslate", "learn", "fixture"],

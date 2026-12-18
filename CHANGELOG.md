@@ -2,6 +2,12 @@
 
 ## 0.14.0
 
+- **Upgrade notes**
+  - Rebuild existing knowledge indexes with `wayslate index build` to apply the new secret screening policy. Only configure an embedding endpoint trusted to process visible source text.
+  - Unattended `apply` requires `--yes`. When using `--candidate`, bind the reviewed patch using `review decide --patch PATCH`.
+  - Provider copies with legacy markers or local edits are preserved. Review them manually before replacing them.
+  - Storage writes require `approved_apply` for commits. Supply the previous revision for updates. Omit it only when creating a new target. WebDAV requires a strong ETag for updates and direct endpoints without redirects.
+
 - **Security & packaging hardening (P0):**
   - `wayslate check` and MCP `wayslate_check` never execute scripts from target repositories; always run Wayslate's bundled `manifest_check.py --root`.
   - Serialized MCP subcommand execution (`_SUBCOMMAND_LOCK`) and moved `argparse` parsing inside redirected buffers to eliminate HTTP response cross-talk and stdio stream corruption.

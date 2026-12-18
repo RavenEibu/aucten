@@ -173,7 +173,9 @@ def install_external(args):
 
     # Secret scan across all text files in the external skill before staging
     for item in sorted(src.rglob("*")):
-        if not item.is_file() or item.is_symlink():
+        if item.is_symlink() or getattr(item, "is_junction", lambda: False)():
+            raise ValueError(f"external skills cannot contain links: {item.relative_to(src)}")
+        if not item.is_file():
             continue
         try:
             text = item.read_text(encoding="utf-8")

@@ -1,9 +1,11 @@
 """Link (or copy on restricted Windows filesystems) active skills, prune dangling entries, and unsync."""
+import hashlib
+import json
 import shutil
 import sys
 from pathlib import Path
 
-from .common import home, locked, providers
+from .common import home, locked, providers, staged_replacement
 
 MANAGED_MARKER = ".wayslate-managed"
 
@@ -23,13 +25,31 @@ def link_target(link: Path) -> Path | None:
         return None
 
 
+def _copy_digest(directory):
+    digest = hashlib.sha256()
+    for path in sorted(directory.rglob("*")):
+        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+            raise ValueError(f"cannot copy symbolic link: {path}")
+        if path == directory / MANAGED_MARKER:
+            continue
+        digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
+        if path.is_file():
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def _managed_copy_target(entry: Path) -> Path | None:
     marker = entry / MANAGED_MARKER
-    if entry.is_dir() and not entry.is_symlink() and marker.is_file():
-        try:
-            return Path(marker.read_text(encoding="utf-8").strip()).resolve()
-        except OSError:
-            return None
+    if entry.is_symlink() or marker.is_symlink() or not marker.is_file() or entry.resolve() != entry:
+        return None
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+        target = Path(data["source"])
+        if (target.is_absolute() and target.name == entry.name and target.resolve() == target
+                and data["sha256"] == _copy_digest(entry)):
+            return target
+    except (OSError, RuntimeError, ValueError, TypeError, KeyError):
+        pass
     return None
 
 
@@ -41,8 +61,11 @@ def _install_skill(skill: Path, dest: Path, *, force_copy: bool = False) -> str:
         except (OSError, NotImplementedError):
             pass
     # Fallback for Windows environments without symlink privileges / Developer Mode.
-    shutil.copytree(skill, dest)
-    (dest / MANAGED_MARKER).write_text(str(skill.resolve()) + "\n", encoding="utf-8")
+    if skill.is_symlink() or (skill / MANAGED_MARKER).exists():
+        raise ValueError(f"invalid skill source: {skill}")
+    metadata = {"source": str(skill.resolve()), "sha256": _copy_digest(skill)}
+    shutil.copytree(skill, dest, symlinks=True)
+    (dest / MANAGED_MARKER).write_text(json.dumps(metadata) + "\n", encoding="utf-8")
     return "copied"
 
 
@@ -125,8 +148,8 @@ def refresh(root, only=None, dry_run=False, force_copy=False):
             managed_target = _managed_copy_target(link)
             if managed_target is not None and managed_target == skill.resolve():
                 if not dry_run:
-                    shutil.rmtree(link)
-                    _install_skill(skill, link, force_copy=True)
+                    with staged_replacement(link) as staged:
+                        _install_skill(skill, staged, force_copy=True)
                 print(f"{name}/{skill.name}: {'would refresh copy' if dry_run else 'refreshed copy'}")
                 continue
             if link not in pruned and (link.exists() or link.is_symlink()):

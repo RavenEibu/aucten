@@ -80,7 +80,7 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td) / "multi-ide"
             subprocess.run(
-                [str(BIN), "init", str(proj), "--name", "Multi IDE", "--owner", "Sam", "--adapters", "all"],
+                [sys.executable, str(BIN), "init", str(proj), "--name", "Multi IDE", "--owner", "Sam", "--adapters", "all"],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -144,7 +144,7 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
                 GIT_CONFIG_GLOBAL=os.devnull,
             )
             (base / "u").mkdir()
-            subprocess.run([str(BIN), "init-home"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "init-home"], env=env, check=True, capture_output=True)
 
             # Simulate outdated core.md, custom user.md, locally modified skill, and retired skill
             (ws_home / "rules" / "core.md").write_text("# Old Core\n", encoding="utf-8")
@@ -155,7 +155,7 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
             import shutil
             shutil.rmtree(ws_home / "skills" / "diagnose", ignore_errors=True)
 
-            res = subprocess.run([str(BIN), "upgrade", "--no-sync"], env=env, capture_output=True, text=True)
+            res = subprocess.run([sys.executable, str(BIN), "upgrade", "--no-sync"], env=env, capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             self.assertNotEqual((ws_home / "rules" / "core.md").read_text(encoding="utf-8"), "# Old Core\n")
             self.assertIn("Keep me!", (ws_home / "rules" / "user.md").read_text(encoding="utf-8"))
@@ -174,7 +174,7 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
                 GIT_CONFIG_GLOBAL=os.devnull,
             )
             (base / "u").mkdir()
-            subprocess.run([str(BIN), "init-home", "--no-seed"], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "init-home", "--no-seed"], env=env, check=True, capture_output=True)
 
             # External skill with secret is rejected
             bad_ext = base / "bad-skill"
@@ -183,19 +183,19 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
                 "---\nname: bad-skill\n---\nKey " + "ghp_" + "0123456789abcdef0123456789\n",
                 encoding="utf-8",
             )
-            res_bad = subprocess.run([str(BIN), "skills", "install", str(bad_ext)], env=env, capture_output=True, text=True)
+            res_bad = subprocess.run([sys.executable, str(BIN), "skills", "install", str(bad_ext)], env=env, capture_output=True, text=True)
             self.assertNotEqual(res_bad.returncode, 0)
 
             # Valid external skill stages proposal and applies cleanly
             good_ext = base / "good-skill"
             good_ext.mkdir()
             (good_ext / "SKILL.md").write_text("---\nname: good-skill\ndescription: Good\n---\nSteps.\n", encoding="utf-8")
-            subprocess.run([str(BIN), "skills", "install", str(good_ext)], env=env, check=True, capture_output=True)
+            subprocess.run([sys.executable, str(BIN), "skills", "install", str(good_ext)], env=env, check=True, capture_output=True)
             patch_file, = (ws_home / "learning" / "proposals").glob("*-install-good-skill-*.patch")
 
             # Nominate a lesson and verify --candidate blocks until approved
             lesson_out = subprocess.run(
-                [str(BIN), "learn", "ext-note"],
+                [sys.executable, str(BIN), "learn", "ext-note"],
                 input="Verified external skill workflow.\n",
                 env=env,
                 check=True,
@@ -204,7 +204,7 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
             ).stdout.strip()
             lesson_name = Path(lesson_out).name
             nom = json.loads(subprocess.run(
-                [str(BIN), "review", "nominate", lesson_name, "--origin", "HUMAN_NOMINATED", "--ownership-level", "PROJECT", "--severity", "LOW"],
+                [sys.executable, str(BIN), "review", "nominate", lesson_name, "--origin", "HUMAN_NOMINATED", "--ownership-level", "PROJECT", "--severity", "LOW"],
                 env=env,
                 check=True,
                 capture_output=True,
@@ -213,18 +213,26 @@ class Batch3MultiClientAndLifecycleTests(unittest.TestCase):
             cid = nom["candidate_id"]
 
             # Before approval -> must fail
-            blocked = subprocess.run([str(BIN), "apply", patch_file.name, "--candidate", cid], env=env, capture_output=True, text=True)
+            blocked = subprocess.run([sys.executable, str(BIN), "apply", "--yes", patch_file.name, "--candidate", cid], env=env, capture_output=True, text=True)
             self.assertNotEqual(blocked.returncode, 0)
 
             # After approval -> succeeds
             subprocess.run(
-                [str(BIN), "review", "decide", cid, "APPROVE_FOR_PROMOTION", "--reason", "Reviewed and verified"],
+                [sys.executable, str(BIN), "review", "decide", cid, "APPROVE_FOR_PROMOTION", "--patch", str(patch_file), "--reason", "Reviewed and verified"],
                 env=env,
                 check=True,
                 capture_output=True,
                 text=True,
             )
-            applied = subprocess.run([str(BIN), "apply", patch_file.name, "--candidate", cid], env=env, capture_output=True, text=True)
+            command = [sys.executable, str(BIN), "apply", patch_file.name, "--candidate", cid]
+            unattended = subprocess.run(command, env=env, capture_output=True, text=True, input="")
+            self.assertIn("requires --yes", unattended.stderr)
+            original = patch_file.read_bytes()
+            patch_file.write_bytes(original + b"\n")
+            changed = subprocess.run([*command, "--yes"], env=env, capture_output=True, text=True)
+            self.assertIn("does not cover", changed.stderr)
+            patch_file.write_bytes(original)
+            applied = subprocess.run([sys.executable, str(BIN), "apply", "--yes", patch_file.name, "--candidate", cid], env=env, capture_output=True, text=True)
             self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
             self.assertTrue((ws_home / "skills" / "good-skill" / "SKILL.md").is_file())
 

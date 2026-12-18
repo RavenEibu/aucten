@@ -20,7 +20,7 @@ _ZIPAPP_KIT_CACHE: Path | None = None
 
 
 def _is_owned_by_current_user(path: Path) -> bool:
-    if path.is_symlink():
+    if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
         return False
     if os.name == "nt":
         return True
@@ -58,19 +58,35 @@ def _zipapp_cache_root() -> Path:
     return fallback
 
 
+def _archive():
+    return next((p for p in Path(__file__).parents if p.is_file() and zipfile.is_zipfile(p)), None)
+
+
 def _verified_extracted_kit(dest: Path, archive_digest: str) -> bool:
-    marker = dest / ".extracted"
-    core = dest / "core" / "CORE_RULES.md"
-    if not dest.is_dir() or not _is_owned_by_current_user(dest):
-        return False
-    if not marker.is_file() or marker.is_symlink() or not core.is_file() or core.is_symlink():
+    archive = _archive()
+    if not archive or not dest.is_dir() or not _is_owned_by_current_user(dest):
         return False
     try:
-        recorded = marker.read_text(encoding="utf-8").strip()
-        core_digest = hashlib.sha256(core.read_bytes()).hexdigest()
-    except OSError:
+        if os.name != "nt" and dest.stat().st_mode & 0o077:
+            return False
+        files = set()
+        for item in dest.rglob("*"):
+            if not _is_owned_by_current_user(item) or getattr(item, "is_junction", lambda: False)():
+                return False
+            if not item.is_dir():
+                if not item.is_file():
+                    return False
+                files.add(item.relative_to(dest).as_posix())
+        if (dest / ".extracted").read_text(encoding="utf-8").strip() != archive_digest:
+            return False
+        prefix = "share/wayslate/"
+        with zipfile.ZipFile(archive) as bundle:
+            expected = {name[len(prefix):] for name in bundle.namelist()
+                        if name.startswith(prefix) and not name.endswith("/")}
+            return (files == expected | {".extracted"} and "core/CORE_RULES.md" in expected
+                    and all((dest / name).read_bytes() == bundle.read(prefix + name) for name in expected))
+    except (OSError, UnicodeError):
         return False
-    return recorded == f"{archive_digest}:{core_digest}"
 
 
 def _extract_zipapp_kit() -> Path | None:
@@ -78,16 +94,17 @@ def _extract_zipapp_kit() -> Path | None:
     global _ZIPAPP_KIT_CACHE
     if _ZIPAPP_KIT_CACHE is not None and (_ZIPAPP_KIT_CACHE / "core" / "CORE_RULES.md").is_file():
         return _ZIPAPP_KIT_CACHE
-    here = Path(__file__)
-    archive: Path | None = None
-    for parent in (here, *here.parents):
-        if parent.is_file() and zipfile.is_zipfile(parent):
-            archive = parent
-            break
+    archive = _archive()
     if archive is None:
         return None
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()[:12]
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     cache_root = _zipapp_cache_root()
+    with locked(cache_root / f"kit-{digest}.lock"):
+        return _extract_locked(archive, digest, cache_root)
+
+
+def _extract_locked(archive, digest, cache_root):
+    global _ZIPAPP_KIT_CACHE
     dest = cache_root / f"kit-{digest}"
     if not _verified_extracted_kit(dest, digest):
         prefix = "share/wayslate/"
@@ -110,12 +127,11 @@ def _extract_zipapp_kit() -> Path | None:
             if not core.is_file():
                 shutil.rmtree(stage, ignore_errors=True)
                 return None
-            core_digest = hashlib.sha256(core.read_bytes()).hexdigest()
-            (stage / ".extracted").write_text(f"{digest}:{core_digest}\n", encoding="utf-8")
+            (stage / ".extracted").write_text(f"{digest}\n", encoding="utf-8")
             if dest.exists() or dest.is_symlink():
                 if _verified_extracted_kit(dest, digest):
                     shutil.rmtree(stage, ignore_errors=True)
-                elif _is_owned_by_current_user(dest):
+                elif dest.is_dir() and _is_owned_by_current_user(dest):
                     shutil.rmtree(dest, ignore_errors=True)
                     stage.rename(dest)
                 else:
@@ -142,17 +158,16 @@ def _extract_zipapp_kit() -> Path | None:
 
 def tools_dir() -> Path:
     """Return the directory containing Wayslate's bundled standalone tool scripts."""
-    bundled = kit_root() / "tools"
-    if (bundled / "manifest_check.py").is_file():
-        return bundled
-    return Path(__file__).resolve().parents[1]
+    return bundled_root() / "tools"
 
 
 def kit_root():
-    """Return the Wayslate kit asset root (env override, git checkout, zipapp bundle, or installed wheel share dir)."""
+    """An asset override must never select executable validators."""
     env = os.environ.get("WAYSLATE_KIT")
-    if env:
-        return Path(env).expanduser().resolve()
+    return Path(env).expanduser().resolve() if env else bundled_root()
+
+
+def bundled_root():
     zipped = _extract_zipapp_kit()
     if zipped is not None:
         return zipped
@@ -289,3 +304,18 @@ def positive_int(value):
     if number <= 0:
         raise ValueError("expected a positive integer")
     return number
+
+
+@contextmanager
+def staged_replacement(destination):
+    """Build a replacement before moving the original out of the way."""
+    with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+        staged = Path(folder) / "new"
+        yield staged
+        backup = Path(folder) / "old"
+        destination.rename(backup)
+        try:
+            staged.rename(destination)
+        except OSError:
+            backup.rename(destination)
+            raise

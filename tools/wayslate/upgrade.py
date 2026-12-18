@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .common import atomic_write, commit, git, git_root, home, kit_root, locked
+from .common import atomic_write, commit, git, git_root, home, kit_root, locked, staged_replacement
 from .init_home import SEED
 from .sync import refresh
 
@@ -22,7 +22,9 @@ def _file_digest(path: Path) -> str:
 def _tree_digest(directory: Path) -> str:
     h = hashlib.sha256()
     for item in sorted(directory.rglob("*")):
-        if item.is_file() and not item.is_symlink() and "__pycache__" not in item.parts:
+        if item.is_symlink():
+            raise ValueError(f"refusing to replace tree containing a symbolic link: {item}")
+        if item.is_file():
             rel = item.relative_to(directory).as_posix().encode("utf-8")
             h.update(rel + b"\0" + item.read_bytes() + b"\0")
     return h.hexdigest()
@@ -34,7 +36,7 @@ def load_manifest(root: Path) -> dict:
         return {"entries": {}}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(data, dict) and isinstance(data.get("entries"), dict):
+        if isinstance(data, dict) and data.get("format") == 2 and isinstance(data.get("entries"), dict):
             return data
     except (OSError, json.JSONDecodeError):
         pass
@@ -42,33 +44,34 @@ def load_manifest(root: Path) -> dict:
 
 
 def save_manifest(root: Path, version: str, entries: dict[str, str]) -> None:
-    payload = {"kit_version": version, "entries": dict(sorted(entries.items()))}
+    payload = {"format": 2, "kit_version": version, "entries": dict(sorted(entries.items()))}
     atomic_write(root / STAMP_FILE, (json.dumps(payload, indent=2) + "\n").encode("utf-8"))
 
 
-def record_seed_manifest(root: Path, version: str = "0.14.0") -> None:
+def record_seed_manifest(root: Path, version: str = "0.14.0") -> bool:
     """Record checksums of seeded kit files so future upgrades preserve user edits."""
     kit = kit_root()
-    entries = load_manifest(root).get("entries", {})
+    manifest = load_manifest(root)
+    entries = dict(manifest["entries"])
     for src_rel, dst_rel in SEED:
         src = kit / src_rel
         if not src.exists():
             continue
-        if src.is_file():
-            dst = root / dst_rel
-            if dst.is_file():
-                entries.setdefault(dst_rel, _file_digest(dst))
-            continue
-        for entry in sorted(src.iterdir()):
-            if entry.name.startswith(".") or (entry.name == "README.md" and dst_rel == "skills"):
+        for item in ([src] if src.is_file() else src.iterdir()):
+            if item != src and (item.name.startswith(".") or (dst_rel == "skills" and item.name == "README.md")):
                 continue
-            rel_key = f"{dst_rel}/{entry.name}"
-            dst = root / rel_key
-            if dst.is_dir():
-                entries.setdefault(rel_key, _tree_digest(dst))
-            elif dst.is_file():
-                entries.setdefault(rel_key, _file_digest(dst))
+            key = dst_rel if item == src else f"{dst_rel}/{item.name}"
+            dst = root / key
+            if key in entries or not dst.exists() or dst.resolve() != dst or dst.is_dir() != item.is_dir():
+                continue
+            digest = _tree_digest if item.is_dir() else _file_digest
+            expected = digest(item)
+            if digest(dst) == expected:
+                entries[key] = expected
+    if entries == manifest["entries"] and (root / STAMP_FILE).exists():
+        return False
     save_manifest(root, version, entries)
+    return True
 
 
 def register(commands):
@@ -100,6 +103,9 @@ def upgrade_home(root: Path, *, dry_run: bool = False, force: bool = False, kit_
             continue
         if src.is_file():
             dst = root / dst_rel
+            if dst.resolve() != dst:
+                skipped_modified.append(dst_rel)
+                continue
             src_hash = _file_digest(src)
             if not dst.exists():
                 added.append(dst_rel)
@@ -131,6 +137,9 @@ def upgrade_home(root: Path, *, dry_run: bool = False, force: bool = False, kit_
                 continue
             rel_key = f"{dst_rel}/{entry.name}"
             dst = root / rel_key
+            if dst.resolve() != dst:
+                skipped_modified.append(rel_key)
+                continue
             src_hash = _tree_digest(entry) if entry.is_dir() else _file_digest(entry)
             if not dst.exists():
                 added.append(rel_key)
@@ -147,17 +156,14 @@ def upgrade_home(root: Path, *, dry_run: bool = False, force: bool = False, kit_
                 recorded[rel_key] = src_hash
                 continue
             prev = recorded.get(rel_key)
-            if force or (prev is not None and cur_hash == prev) or dst_rel == "catalog":
+            if force or (prev is not None and cur_hash == prev):
                 updated.append(rel_key)
                 if not dry_run:
-                    if dst.is_dir():
-                        shutil.rmtree(dst)
-                    else:
-                        dst.unlink()
-                    if entry.is_dir():
-                        shutil.copytree(entry, dst)
-                    else:
-                        shutil.copy2(entry, dst)
+                    with staged_replacement(dst) as staged:
+                        if entry.is_dir():
+                            shutil.copytree(entry, staged)
+                        else:
+                            shutil.copy2(entry, staged)
                     recorded[rel_key] = src_hash
             else:
                 skipped_modified.append(rel_key)
@@ -166,9 +172,10 @@ def upgrade_home(root: Path, *, dry_run: bool = False, force: bool = False, kit_
         save_manifest(root, kit_version, recorded)
         if (updated or added) and git_root(root) == root:
             try:
-                git(root, "add", "-A")
-                if git(root, "status", "--porcelain").stdout:
-                    commit(root, f"upgrade: wayslate kit {kit_version}")
+                paths = [*added, *updated, STAMP_FILE]
+                git(root, "add", "--", *paths)
+                if git(root, "diff", "--cached", "--name-only", "--", *paths).stdout:
+                    commit(root, f"upgrade: wayslate kit {kit_version}", *paths)
             except (FileNotFoundError, OSError, subprocess.CalledProcessError) as exc:
                 print(f"warning: upgraded files not committed ({exc})", file=sys.stderr)
 

@@ -18,6 +18,8 @@ jobs:
   python-suite:
     name: Python ${{ matrix.python-version }} (${{ matrix.os }}) tests and gates
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -72,13 +74,16 @@ jobs:
           PYTHONPATH=tools python -m wayslate replay
 
       - name: Verify non-editable wheel installation (pipx / uv tool path)
-        if: runner.os != 'Windows'
         shell: bash
         run: |
           python -m venv "$RUNNER_TEMP/wayslate-venv"
-          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --upgrade pip setuptools
-          "$RUNNER_TEMP/wayslate-venv/bin/python" -m pip install --no-deps --no-build-isolation .
-          WAYSLATE_BIN="$RUNNER_TEMP/wayslate-venv/bin/wayslate"
+          bin="$RUNNER_TEMP/wayslate-venv/bin"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            bin="$RUNNER_TEMP/wayslate-venv/Scripts"
+          fi
+          "$bin/python" -m pip install --upgrade pip setuptools
+          "$bin/python" -m pip install --no-deps --no-build-isolation .
+          WAYSLATE_BIN="$bin/wayslate"
           export WAYSLATE_HOME="$RUNNER_TEMP/wayslate-home"
           mkdir -p "$RUNNER_TEMP/smoke-cwd"
           cd "$RUNNER_TEMP/smoke-cwd"
