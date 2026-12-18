@@ -67,6 +67,8 @@ def seed(root):
         for entry in sorted(src.iterdir()):
             if entry.name.startswith(".") or entry.name == "README.md" and dst_rel == "skills":
                 continue
+            if dst_rel == "skills" and (root / "catalog" / "retired" / entry.name).exists():
+                continue
             dst = root / dst_rel / entry.name
             if dst.exists():
                 continue

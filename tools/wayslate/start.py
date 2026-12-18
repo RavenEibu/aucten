@@ -138,6 +138,7 @@ def _register_knowledge_root(home_dir, slug, repo):
             f"path = {json.dumps(str(repo_resolved), ensure_ascii=False)}\n"
             'visibility = "shared"\n'
             'include = ["*.md", "templates/*.md", "decisions/*.md", "docs/*.md"]\n'
+            'exclude = ["node_modules/*", "venv/*", "dist/*", "build/*", "target/*", "vendor/*"]\n'
         )
         with cfg.open("a", encoding="utf-8") as stream:
             stream.write(block)

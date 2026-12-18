@@ -18,6 +18,7 @@ def register(commands):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", type=Path)
     mode.add_argument("--feedback", choices=["miss"])
+    parser.add_argument("--record-gap", action="store_true", help="with --check, record a retrieval-gap lesson when citations fail")
     parser.add_argument("--budget", type=positive_int, default=4096)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--shared", action="store_true", help="use only shared evidence")
@@ -60,7 +61,7 @@ def run(args):
                                                         if c["status"] == "CURRENT"]}
             atomic_write(receipt, json.dumps(saved).encode())
     if args.check:
-        if not passed:
+        if not passed and getattr(args, "record_gap", False):
             lesson(saved["question"])
         print(json.dumps({"citations_valid": passed, "semantic_support": "NOT_EVALUATED"}))
         return 0 if passed else 1

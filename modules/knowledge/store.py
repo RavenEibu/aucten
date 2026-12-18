@@ -17,6 +17,31 @@ except ModuleNotFoundError:
 
 from .relations import rebuild_edges
 
+DEFAULT_EXCLUDED_DIRS = frozenset({
+    "node_modules",
+    "venv",
+    "dist",
+    "build",
+    "target",
+    "vendor",
+    "__pycache__",
+    "site-packages",
+})
+
+_INDEX_SECRET = re.compile(
+    r"BEGIN (?:[A-Z0-9-]+ )*PRIVATE KEY"
+    r"|\b(?:glpat|glrt|gldt|ghp|gho|ghs|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_.-]{12,}"
+    r"|\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"
+    r"|\bsk-[A-Za-z0-9_-]{20,}"
+    r"|\bAKIA[0-9A-Z]{16}"
+    r"|\bAIza[0-9A-Za-z_-]{35}\b"
+    r"|\bya29\.[0-9A-Za-z._-]{10,}"
+    r"|\bhf_[0-9A-Za-z]{20,}"
+    r"|\bBearer[ \t]+[A-Za-z0-9._~+/=-]{20,}"
+    r"|\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp|amqps)://[^:\s/]+:[^@\s]{4,}@",
+    re.IGNORECASE,
+)
+
 
 @dataclass(frozen=True)
 class Root:
@@ -85,17 +110,33 @@ def database(home):
 
 
 def sections(lines):
+    """Split text into chunks while keeping Markdown headings attached to their body."""
     start = None
+    last_nonblank = None
     size = 0
+    heading_only = False
     for n, line in enumerate(lines, 1):
-        if start and (not line.strip() or line.startswith("#") or size >= 1200):
-            yield start, n - 1, "".join(lines[start-1:n-1]).rstrip("\r\n")
-            start, size = None, 0
-        if line.strip():
-            start = start or n
-            size += len(line)
+        stripped = line.strip()
+        if not stripped:
+            # Blank line: if we only have heading lines buffered so far, keep the
+            # heading attached to the immediately following paragraph instead of
+            # emitting an orphaned heading chunk.
+            if start and not heading_only:
+                yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
+                start, last_nonblank, size, heading_only = None, None, 0, False
+            continue
+        if start and (line.startswith("#") or size >= 1200):
+            yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
+            start, last_nonblank, size, heading_only = None, None, 0, False
+        if start is None:
+            start = n
+            heading_only = line.startswith("#")
+        elif not line.startswith("#"):
+            heading_only = False
+        last_nonblank = n
+        size += len(line)
     if start:
-        yield start, len(lines), "".join(lines[start-1:]).rstrip("\r\n")
+        yield start, last_nonblank, "".join(lines[start - 1:last_nonblank]).rstrip("\r\n")
 
 
 def evidence(path):
@@ -135,8 +176,13 @@ def files(root, boundaries):
     if not root.path.is_dir():
         raise ValueError("configured source directory unavailable")
     for directory, dirs, names in os.walk(root.path):
-        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and Path(directory, d) not in boundaries and
-                         (root.name != "home" or Path(directory) != root.path or d in ("skills", "learning")))
+        dirs[:] = sorted(
+            d for d in dirs
+            if not d.startswith(".")
+            and d not in DEFAULT_EXCLUDED_DIRS
+            and Path(directory, d) not in boundaries
+            and (root.name != "home" or Path(directory) != root.path or d in ("skills", "learning"))
+        )
         for name in sorted(names):
             file = Path(directory, name)
             path = file.relative_to(root.path).as_posix()
@@ -221,6 +267,8 @@ def update(db, sources, full=False, home_paths=None):
                               f"blob {len(raw)}\0".encode() + raw).hexdigest()
             revision = head if oid == blobs.get(path) else "worktree-" + digest
             for start, end, body in sections(lines):
+                if _INDEX_SECRET.search(body):
+                    continue
                 cur = db.execute("INSERT INTO chunks VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?)",
                                  (*key, start, end, body, revision, head, stat.st_mtime_ns,
                                   digest, evidence(path), root.visibility, blob))

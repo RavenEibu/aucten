@@ -56,6 +56,9 @@ def _extract_skill_description(skill_md: Path) -> str:
 def _iter_active_skills() -> list[tuple[str, Path, str]]:
     """Return sorted (name, skill_md_path, source_label) for all active skills."""
     found: dict[str, tuple[Path, str]] = {}
+    home_dir = common.home()
+    retired_dir = home_dir / "catalog" / "retired"
+    retired = {p.name for p in retired_dir.iterdir() if p.is_dir()} if retired_dir.is_dir() else set()
     kit = common.kit_root()
     for rel, label in (
         ("modules/skills-learning/skills", "kit-active"),
@@ -64,11 +67,13 @@ def _iter_active_skills() -> list[tuple[str, Path, str]]:
         base = kit / rel
         if base.is_dir():
             for child in sorted(base.iterdir()):
+                if child.name in retired:
+                    continue
                 md = child / "SKILL.md"
                 if child.is_dir() and md.is_file():
                     found.setdefault(child.name, (md, label))
     # User home active skills override kit defaults when present
-    home_skills = common.home() / "skills"
+    home_skills = home_dir / "skills"
     if home_skills.is_dir():
         for child in sorted(home_skills.iterdir()):
             md = child / "SKILL.md"
