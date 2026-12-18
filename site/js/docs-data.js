@@ -62,28 +62,7 @@ window.WAYSLATE_DOCS_PAGES = {
     html: `
       <h2 data-slug="step-1-paste-the-general-purpose-5-url-prompt-in-your-language">1. Paste the setup prompt</h2>
       <p>Choose a chat that can open the five public links below. They point to Wayslate’s instructions and list of skills. You can start without installing anything.</p>
-      <div class="code-block prompt-block">
-        <div class="code-head"><span>English</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and where I want to store it if I did not specify them):
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
-      </div>
-      <div class="code-block prompt-block">
-        <div class="code-head"><span>Español</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Leé estos archivos de Wayslate y armame mi espacio de trabajo (preguntame el tema y dónde guardarlo si no te lo dije):
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
-      </div>
-      <div class="callout tip">
-        <div class="callout-title">Using another language?</div>
-        <p>Write the first line in your own language. Wayslate follows the language you use in chat.</p>
-      </div>
+      <div class="setup-prompt"></div>
 
       <h2 data-slug="step-2-full-framework-read-minimal-questions">2. Choose where to save your work</h2>
       <p>Tell the assistant your project’s name and where to keep the files. Give it access to that folder or share the files manually. If it can’t write to the folder, save the suggested changes yourself.</p>

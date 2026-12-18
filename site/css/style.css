@@ -438,9 +438,56 @@ footer a:hover, .reference nav a:hover { color: var(--accent); }
 .setup article > a { margin-top: auto; }
 .chapter a { color: var(--accent); }
 .setup .code-block { width: 100%; }
-.setup .starter { background: none; color: inherit; border: none; }
-.starter .primary { margin-bottom: 8px; }
-.starter pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); }
+/* One setup prompt on both the homepage and the chat guide. */
+.setup-prompt { width: 100%; margin: 18px 0 24px; }
+.prompt-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.prompt-controls label {
+  flex: 1 1 235px;
+  font: 600 0.9rem/1.4 var(--font-sans);
+}
+.prompt-controls select {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  padding-inline: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--ink-dim);
+  font: 1rem var(--font-sans);
+}
+.prompt-controls button { flex: 1 0 150px; height: 46px; }
+.prompt-preview {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--paper);
+  border-left: 2px solid var(--trail);
+  font: 1rem/1.55 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.setup-prompt summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding: 10px 0 0;
+  font: 600 0.85rem/1.5 var(--font-sans);
+}
+.setup-prompt details[open] > summary { margin-bottom: 0; }
+.setup-prompt .prompt-preview pre {
+  margin: 8px 0 0;
+  padding: 0;
+  white-space: pre-wrap;
+  font-size: 0.78rem;
+}
+.setup-prompt > p:last-child {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
 .local-code .code-head { flex-wrap: wrap; }
 .reference { border-top: 1px solid var(--rule); align-items: start; }
 .reference p { margin-block: 22px; max-width: 44ch; }
@@ -513,7 +560,6 @@ footer .wrap p { font: 600 1.1rem var(--font-display); margin: 0 0 12px; color: 
 }
 
 .code-block :focus-visible { outline-color: #fff; outline-offset: -2px; }
-.starter :focus-visible { outline-color: var(--ink); outline-offset: 2px; }
 
 .copy-mini {
   background: transparent;
