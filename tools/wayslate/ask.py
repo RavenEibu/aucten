@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import index, learn
 from .common import atomic_write, home, positive_int
-from modules.knowledge.query import citation, cited, current, pack, projection
+from modules.knowledge.query import citation, cited, current, pack, projection, short_citation
 from modules.knowledge.store import database
 
 
@@ -19,7 +19,8 @@ def register(commands):
     mode.add_argument("--check", type=Path)
     mode.add_argument("--feedback", choices=["miss"])
     parser.add_argument("--record-gap", action="store_true", help="with --check, record a retrieval-gap lesson when citations fail")
-    parser.add_argument("--budget", type=positive_int, default=4096)
+    parser.add_argument("--budget", type=positive_int, default=4096, help="character budget (default: 4096)")
+    parser.add_argument("--tokens", type=positive_int, help="approximate token budget (converted at ~4 chars/token; overrides --budget)")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--shared", action="store_true", help="use only shared evidence")
     parser.set_defaults(run=run)
@@ -50,13 +51,23 @@ def run(args):
             rows, _ = projection(db, configured, audience)
             by_name = {r.name: r for r in configured}
             revisions = {}
-            valid = {citation(r) for r in rows.values() if citation(r) in saved["citations"]
-                     and current(r, by_name[r["repo"]], revisions)}
+            valid_rows = [
+                r for r in rows.values()
+                if citation(r) in saved["citations"] and current(r, by_name[r["repo"]], revisions)
+            ]
+            valid = {citation(r) for r in valid_rows}
+            # Also accept unique short_ref handles (ergonomic for local 27B models)
+            short_counts = {}
+            for r in valid_rows:
+                sr = short_citation(r)
+                short_counts[sr] = short_counts.get(sr, 0) + 1
+            valid.update(sr for sr, count in short_counts.items() if count == 1)
             passed = cited(args.check.read_text(encoding="utf8"), valid)
         else:
             if not question:
                 raise ValueError("provide a question")
-            result = pack(db, configured, audience, question, args.budget)
+            effective_budget = args.tokens * 4 if getattr(args, "tokens", None) else args.budget
+            result = pack(db, configured, audience, question, effective_budget)
             saved = {"question": question, "citations": [c["citation"] for c in result["chunks"]
                                                         if c["status"] == "CURRENT"]}
             atomic_write(receipt, json.dumps(saved).encode())

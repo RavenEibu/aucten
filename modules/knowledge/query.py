@@ -141,6 +141,17 @@ def citation(row):
     return f"{row['repo']}:{path}:L{row['start']}-L{row['end']}@{row['revision']}"
 
 
+def short_citation(row):
+    """Short 8-char revision handle for compact/local models (e.g. 27B)."""
+    path = quote(row['path'], safe="/.-_")
+    rev = str(row['revision'])
+    if rev.startswith("worktree-"):
+        short_rev = "wt-" + rev[len("worktree-"):len("worktree-") + 8]
+    else:
+        short_rev = rev[:8]
+    return f"{row['repo']}:{path}:L{row['start']}-L{row['end']}@{short_rev}"
+
+
 def _semantic_rank(rows, question: str, embedder, max_candidates: int = 128) -> list[int]:
     if embedder is None or not rows:
         return []
@@ -199,8 +210,8 @@ def pack(db, sources, requester, question, budget, embedder=None):
         if i in selected or i not in rows:
             return False
         r = rows[i]
-        item = {"citation": citation(r), "repo": r["repo"], "path": r["path"], "start": r["start"],
-                "end": r["end"], "commit": r["head"] or None, "mtime_ns": r["mtime"],
+        item = {"citation": citation(r), "short_ref": short_citation(r), "repo": r["repo"], "path": r["path"],
+                "start": r["start"], "end": r["end"], "commit": r["head"] or None, "mtime_ns": r["mtime"],
                 "visibility": r["visibility"], "evidence_class": r["class"], "text": r["text"],
                 "status": "CURRENT" if current(r, roots[r["repo"]], revisions) else "STALE"}
         if via:

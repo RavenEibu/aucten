@@ -101,6 +101,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 ## Status & License
 
-**Release `0.13.0` (All Rights Reserved):** stdlib-only CLI (30 subcommands, including `where`, `fleet`, and `team-status`), built-in MCP server (`wayslate mcp` over stdio and Streamable HTTP), single-file `wayslate.pyz` zipapp, `SKILLS_INDEX.md` raw-URL directory, `[[topics]]` & `[[specialists]]` routing, declarative `storage_boundary` + `seat/wal/`, Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
+**Release `0.14.0` (Apache-2.0):** stdlib-only CLI (8 everyday commands + `wayslate gov` group + `upgrade`, `where`, `fleet`, `team-status`), hardened MCP `2025-03-26` server with multi-client `--install` (Claude, Cursor, Windsurf, Codex, VS Code/Copilot, OpenCode, Zed), single-file `wayslate.pyz` zipapp, executable `local_fs` + `webdav` BYO-Storage drivers, CJK + optional Ollama/OpenAI-compatible hybrid embeddings, 31 active skills + 99-skill MIT catalog, zero-CLI cloud start, and 3-OS CI (`ubuntu`, `macos`, `windows`).
 
-Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Agustín Arce Martínez. See [`NOTICE.md`](NOTICE.md).

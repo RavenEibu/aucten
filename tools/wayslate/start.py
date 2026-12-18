@@ -36,6 +36,7 @@ def register(commands):
     p.add_argument("--mode", choices=("solo", "team"), help="working style: solo or team")
     p.add_argument("--yes", action="store_true", help="accept defaults without prompting")
     p.add_argument("--no-sync", action="store_true", help="skip linking skills into AI provider directories")
+    p.add_argument("--minimal", action="store_true", help="lean solo setup (omit deployment.json and extra templates/)")
     p.set_defaults(run=run)
 
 
@@ -190,8 +191,9 @@ def run(args):
         if rc != 0:
             print("Note: some provider skill links already existed and were kept untouched.")
 
-    init_project.run(argparse.Namespace(repo=repo, name=name, owner=owner, language=language, entry=[]))
-    if _write_deployment(repo, slug, owner, language, mode):
+    minimal = getattr(args, "minimal", False)
+    init_project.run(argparse.Namespace(repo=repo, name=name, owner=owner, language=language, entry=[], adapters="core", minimal=minimal))
+    if not minimal and _write_deployment(repo, slug, owner, language, mode):
         print(f"deployment: wrote {repo / 'deployment.json'} ({mode})")
 
     registered_key = _register_knowledge_root(home_dir, slug, repo)

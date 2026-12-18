@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.14.0
+
+- **Security & packaging hardening (P0):**
+  - `wayslate check` and MCP `wayslate_check` never execute scripts from target repositories; always run Wayslate's bundled `manifest_check.py --root`.
+  - Serialized MCP subcommand execution (`_SUBCOMMAND_LOCK`) and moved `argparse` parsing inside redirected buffers to eliminate HTTP response cross-talk and stdio stream corruption.
+  - Hardened MCP HTTP with `Host`, `Origin`, and `Content-Type: application/json` validation, and restricted `wayslate_slice` / `wayslate_ask_check(draft_path)` to allowed workspace/home/knowledge roots.
+  - Hardened `wayslate.pyz` cache extraction to a user-owned `0o700` directory with atomic staging and SHA-256 verification.
+  - `wayslate init-home` / `wayslate start` initializes Git in `WAYSLATE_HOME` so `wayslate apply` works on fresh setups; guarded against reserved `home` root collisions and non-Latin project slug collisions.
+  - Cleaned wheel namespace (`site-packages` contains only `wayslate`) and included `SKILLS_INDEX.md`, `LICENSE`, and `modules/private-state/seat_state.py` in `MANIFEST.in` / `setup.py` / `build_zipapp.py`.
+- **Retrieval & hygiene:**
+  - Excluded dependency trees (`node_modules/`, `venv/`, `dist/`, `build/`, `target/`, `vendor/`, `__pycache__/`) by default in `modules/knowledge/store.py`.
+  - Kept Markdown headings attached to their body paragraph, added CJK substring/bigram search, and added optional zero-dep `OpenAICompatibleEmbeddings` (Ollama / llama.cpp / vLLM `/v1/embeddings`) with RRF hybrid reranking.
+  - Expanded secret scanning (`AIza`, `ya29.`, `sk_live_`, `hf_`, `Bearer`, DB URLs) in `learn` and knowledge indexing; made `ask --check` strictly read-only by default; respected retired skills in `init-home` and MCP; `team-status` exits `2` on `CONFLICT` and supports `--include-remote` + `--write-receipt`.
+- **Multi-client 2026 & lifecycle:**
+  - Added `wayslate mcp --install / --uninstall` for Claude Desktop, Claude Code, Cursor, Windsurf, Codex (TOML), VS Code/Copilot, OpenCode, and Zed, upgraded MCP protocol to `2025-03-26`, and exposed `wayslate_where`, `wayslate_fleet`, and `wayslate_team_status`.
+  - Added `wayslate init --adapters all|copilot,cursor,windsurf`, Windows copy fallback (`.wayslate-managed`) + `wayslate sync --unsync`, `wayslate upgrade`, interactive diff preview + `--candidate` review gate on `wayslate apply`, `wayslate skills install`, and 3-OS CI (`ubuntu`, `macos`, `windows`).
+- **Executable BYO-Storage, UX & Apache-2.0:**
+  - Implemented executable `LocalFsConnector` and `WebDavConnector` drivers (`open_connector()`) for all 6 BYO-Storage primitives.
+  - Organized CLI around 8 everyday commands + `wayslate gov <cmd>`, added `start --minimal`, `--tokens` budget + `short_ref` citations for local 27B models, refined `detect_gpu()` for compute GPUs, and published under **Apache License 2.0**.
+
 ## 0.13.0
 
 - Route external-owner topics and surface matching specialist roles from `CONTEXT.toml`.

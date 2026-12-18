@@ -67,6 +67,7 @@ def register(commands):
         default="core",
         help="thin adapter files to generate: core (AGENTS/CLAUDE/GEMINI), all, or comma list (copilot,cursor,windsurf)",
     )
+    p.add_argument("--minimal", action="store_true", help="omit extra templates/*.md files")
     p.set_defaults(run=run)
 
 
@@ -112,8 +113,9 @@ def run(args):
     for rel, text in files_to_write:
         if write_new(repo / rel, text):
             written.append(rel)
-    for template_file in sorted((kit / "templates").glob("*.md")):
-        if template_file.name != "README.md" and write_new(repo / "templates" / template_file.name, template_file.read_text(encoding="utf-8")):
-            written.append(f"templates/{template_file.name}")
+    if not getattr(args, "minimal", False):
+        for template_file in sorted((kit / "templates").glob("*.md")):
+            if template_file.name != "README.md" and write_new(repo / "templates" / template_file.name, template_file.read_text(encoding="utf-8")):
+                written.append(f"templates/{template_file.name}")
     print(f"{repo}: wrote {len(written)} files" + (f" ({', '.join(written)})" if written else ", nothing new"))
     return 0

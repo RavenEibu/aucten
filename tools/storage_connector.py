@@ -277,3 +277,288 @@ def validate_connector_manifest(
     """Validate schema rules and secret hygiene for a storage connector manifest."""
     return validate_schema(manifest, schema, removable_detector=removable_detector,
                            push_target=push_target) + detect_inline_secrets(manifest)
+
+
+# ---------------------------------------------------------------------------
+# Executable BYO-Storage runtime drivers (6 deterministic primitives)
+# ---------------------------------------------------------------------------
+
+import base64
+import hashlib
+import shutil
+import urllib.request
+from typing import Protocol
+
+
+class StorageConnectorError(RuntimeError):
+    """Raised when a storage connector operation violates policy or fails."""
+
+
+class StorageConnector(Protocol):
+    """Runtime contract for the 6 Wayslate BYO-Storage primitives."""
+
+    def list(self, prefix: str = "") -> list[dict[str, Any]]: ...
+    def read(self, rel_path: str) -> tuple[bytes, str]: ...
+    def stat_revision(self, rel_path: str) -> dict[str, Any]: ...
+    def stage_proposal(self, name: str, content: bytes | str) -> dict[str, Any]: ...
+    def commit_approved(
+        self,
+        proposal_name: str,
+        target_rel_path: str,
+        *,
+        expected_revision: str | None = None,
+    ) -> dict[str, Any]: ...
+    def sync_cache(self, cache_dir: Path) -> dict[str, Any]: ...
+
+
+def _safe_rel(root: Path, rel_path: str) -> Path:
+    if not rel_path or rel_path.startswith(("/", "\\")):
+        raise StorageConnectorError(f"path must be relative: {rel_path!r}")
+    root_res = root.resolve()
+    target = (root_res / rel_path).resolve()
+    if not target.is_relative_to(root_res):
+        raise StorageConnectorError(f"path escapes connector root: {rel_path!r}")
+    return target
+
+
+def _safe_proposal_name(name: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,120}", name):
+        raise StorageConnectorError(f"invalid proposal name: {name!r}")
+    return name
+
+
+class LocalFsConnector:
+    """Executable stdlib driver for local_fs, obsidian_vault, and local git checkouts."""
+
+    def __init__(self, manifest: dict[str, Any]) -> None:
+        self.manifest = manifest
+        loc = _locator_path(str(manifest.get("root_locator", "")))
+        if loc is None:
+            raise StorageConnectorError("local connector requires a filesystem root_locator")
+        self.root = loc.resolve()
+        self.boundary = manifest.get("storage_boundary", "UNRESTRICTED")
+
+    def list(self, prefix: str = "") -> list[dict[str, Any]]:
+        base = _safe_rel(self.root, prefix) if prefix else self.root
+        if not base.exists():
+            return []
+        entries: list[dict[str, Any]] = []
+        for item in sorted(base.rglob("*")):
+            if not item.is_file() or item.is_symlink():
+                continue
+            rel = item.relative_to(self.root).as_posix()
+            if any(part.startswith(".") for part in Path(rel).parts):
+                continue
+            st = item.stat()
+            entries.append({"path": rel, "size": st.st_size, "mtime_ns": st.st_mtime_ns})
+        return entries
+
+    def read(self, rel_path: str) -> tuple[bytes, str]:
+        target = _safe_rel(self.root, rel_path)
+        if not target.is_file() or target.is_symlink():
+            raise StorageConnectorError(f"file not found: {rel_path}")
+        raw = target.read_bytes()
+        rev = "sha256:" + hashlib.sha256(raw).hexdigest()
+        return raw, rev
+
+    def stat_revision(self, rel_path: str) -> dict[str, Any]:
+        target = _safe_rel(self.root, rel_path)
+        if not target.is_file() or target.is_symlink():
+            return {"path": rel_path, "exists": False, "revision": None, "size": 0}
+        raw = target.read_bytes()
+        st = target.stat()
+        return {
+            "path": rel_path,
+            "exists": True,
+            "revision": "sha256:" + hashlib.sha256(raw).hexdigest(),
+            "size": st.st_size,
+            "mtime_ns": st.st_mtime_ns,
+        }
+
+    def stage_proposal(self, name: str, content: bytes | str) -> dict[str, Any]:
+        safe_name = _safe_proposal_name(name)
+        data = content.encode("utf-8") if isinstance(content, str) else bytes(content)
+        text = data.decode("utf-8", errors="replace")
+        for pat in FORBIDDEN_SECRET_PATTERNS:
+            if pat.search(text):
+                raise StorageConnectorError("refusing to stage proposal containing an inline secret")
+        dest = _safe_rel(self.root, f"proposals/{safe_name}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        return {
+            "proposal": safe_name,
+            "path": f"proposals/{safe_name}",
+            "revision": "sha256:" + hashlib.sha256(data).hexdigest(),
+        }
+
+    def commit_approved(
+        self,
+        proposal_name: str,
+        target_rel_path: str,
+        *,
+        expected_revision: str | None = None,
+    ) -> dict[str, Any]:
+        safe_name = _safe_proposal_name(proposal_name)
+        proposal = _safe_rel(self.root, f"proposals/{safe_name}")
+        if not proposal.is_file():
+            raise StorageConnectorError(f"staged proposal not found: {safe_name}")
+        target = _safe_rel(self.root, target_rel_path)
+        if expected_revision is not None:
+            current = self.stat_revision(target_rel_path)["revision"]
+            if current != expected_revision:
+                raise StorageConnectorError(
+                    f"STALE_WRITE: expected {expected_revision}, observed {current}"
+                )
+        data = proposal.read_bytes()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(f".{target.name}.tmp")
+        tmp.write_bytes(data)
+        tmp.replace(target)
+        applied = _safe_rel(self.root, f"applied/{safe_name}")
+        applied.parent.mkdir(parents=True, exist_ok=True)
+        proposal.replace(applied)
+        return {
+            "committed": target_rel_path,
+            "archived_proposal": f"applied/{safe_name}",
+            "revision": "sha256:" + hashlib.sha256(data).hexdigest(),
+        }
+
+    def sync_cache(self, cache_dir: Path) -> dict[str, Any]:
+        if self.boundary == "CLOUD_ONLY":
+            raise StorageConnectorError("CLOUD_ONLY forbids local cache synchronization")
+        dest_root = cache_dir.expanduser().resolve()
+        dest_root.mkdir(parents=True, exist_ok=True)
+        copied = 0
+        for item in self.list():
+            src = _safe_rel(self.root, item["path"])
+            dst = _safe_rel(dest_root, item["path"])
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            copied += 1
+        return {"cache_dir": str(dest_root), "synced_files": copied}
+
+
+class WebDavConnector:
+    """Executable stdlib WebDAV driver (Nextcloud, OwnCloud, Synology, or custom WebDAV).
+
+    Credentials are read strictly from the environment variable referenced in
+    ``auth.credential_ref`` (format ``env:VAR_NAME`` as ``user:pass`` or bearer token).
+    """
+
+    def __init__(self, manifest: dict[str, Any], *, timeout: float = 15.0) -> None:
+        self.manifest = manifest
+        base_url = str(manifest.get("root_locator", "")).rstrip("/")
+        if not base_url.startswith(("http://", "https://")):
+            raise StorageConnectorError("WebDAV connector requires an http(s):// root_locator")
+        self.base_url = base_url
+        self.boundary = manifest.get("storage_boundary", "UNRESTRICTED")
+        self.timeout = timeout
+
+    def _auth_header(self) -> dict[str, str]:
+        ref = str((self.manifest.get("auth") or {}).get("credential_ref", ""))
+        if not ref.startswith("env:"):
+            return {}
+        val = os.environ.get(ref[4:], "").strip()
+        if not val:
+            return {}
+        if ":" in val and not val.lower().startswith("bearer "):
+            token = base64.b64encode(val.encode("utf-8")).decode("ascii")
+            return {"Authorization": f"Basic {token}"}
+        return {"Authorization": val if val.lower().startswith("bearer ") else f"Bearer {val}"}
+
+    def _url(self, rel_path: str) -> str:
+        clean = rel_path.lstrip("/")
+        if ".." in Path(clean).parts:
+            raise StorageConnectorError(f"path escapes WebDAV root: {rel_path!r}")
+        return f"{self.base_url}/{clean}" if clean else self.base_url
+
+    def _request(self, method: str, rel_path: str, data: bytes | None = None, extra_headers: dict[str, str] | None = None):
+        headers = self._auth_header()
+        if extra_headers:
+            headers.update(extra_headers)
+        req = urllib.request.Request(self._url(rel_path), data=data, headers=headers, method=method)
+        return urllib.request.urlopen(req, timeout=self.timeout)
+
+    def list(self, prefix: str = "") -> list[dict[str, Any]]:
+        with self._request("PROPFIND", prefix, extra_headers={"Depth": "1"}) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+        hrefs = re.findall(r"<(?:[A-Za-z0-9_-]+:)?href>([^<]+)</(?:[A-Za-z0-9_-]+:)?href>", body)
+        return [{"path": unquote(h).lstrip("/")} for h in hrefs if h and not h.endswith("/")]
+
+    def read(self, rel_path: str) -> tuple[bytes, str]:
+        with self._request("GET", rel_path) as resp:
+            raw = resp.read()
+            etag = resp.headers.get("ETag")
+        rev = etag.strip('"') if etag else ("sha256:" + hashlib.sha256(raw).hexdigest())
+        return raw, rev
+
+    def stat_revision(self, rel_path: str) -> dict[str, Any]:
+        try:
+            with self._request("HEAD", rel_path) as resp:
+                etag = (resp.headers.get("ETag") or "").strip('"') or None
+                size = int(resp.headers.get("Content-Length") or 0)
+            return {"path": rel_path, "exists": True, "revision": etag, "size": size}
+        except Exception:
+            return {"path": rel_path, "exists": False, "revision": None, "size": 0}
+
+    def stage_proposal(self, name: str, content: bytes | str) -> dict[str, Any]:
+        safe_name = _safe_proposal_name(name)
+        data = content.encode("utf-8") if isinstance(content, str) else bytes(content)
+        text = data.decode("utf-8", errors="replace")
+        for pat in FORBIDDEN_SECRET_PATTERNS:
+            if pat.search(text):
+                raise StorageConnectorError("refusing to stage proposal containing an inline secret")
+        rel = f"proposals/{safe_name}"
+        with self._request("PUT", rel, data=data, extra_headers={"Content-Type": "application/octet-stream"}):
+            pass
+        return {"proposal": safe_name, "path": rel, "revision": "sha256:" + hashlib.sha256(data).hexdigest()}
+
+    def commit_approved(
+        self,
+        proposal_name: str,
+        target_rel_path: str,
+        *,
+        expected_revision: str | None = None,
+    ) -> dict[str, Any]:
+        safe_name = _safe_proposal_name(proposal_name)
+        data, _ = self.read(f"proposals/{safe_name}")
+        if expected_revision is not None:
+            current = self.stat_revision(target_rel_path)["revision"]
+            if current != expected_revision:
+                raise StorageConnectorError(
+                    f"STALE_WRITE: expected {expected_revision}, observed {current}"
+                )
+        with self._request("PUT", target_rel_path, data=data, extra_headers={"Content-Type": "application/octet-stream"}):
+            pass
+        return {"committed": target_rel_path, "revision": "sha256:" + hashlib.sha256(data).hexdigest()}
+
+    def sync_cache(self, cache_dir: Path) -> dict[str, Any]:
+        if self.boundary == "CLOUD_ONLY":
+            raise StorageConnectorError("CLOUD_ONLY forbids local cache synchronization")
+        dest_root = cache_dir.expanduser().resolve()
+        dest_root.mkdir(parents=True, exist_ok=True)
+        copied = 0
+        for item in self.list():
+            rel = item["path"]
+            data, _ = self.read(rel)
+            dst = _safe_rel(dest_root, rel)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            copied += 1
+        return {"cache_dir": str(dest_root), "synced_files": copied}
+
+
+def open_connector(manifest: dict[str, Any]) -> StorageConnector:
+    """Validate a connector manifest and instantiate an executable runtime driver."""
+    errors = validate_connector_manifest(manifest)
+    if errors:
+        raise StorageConnectorError("invalid storage connector manifest: " + "; ".join(errors))
+    backend = manifest.get("backend_type")
+    if backend in ("local_fs", "obsidian_vault", "git"):
+        return LocalFsConnector(manifest)
+    if backend in ("nextcloud_webdav", "webdav"):
+        return WebDavConnector(manifest)
+    raise StorageConnectorError(
+        f"no built-in runtime driver for backend_type={backend!r} "
+        "(supported executable drivers: local_fs, obsidian_vault, git, nextcloud_webdav)"
+    )
