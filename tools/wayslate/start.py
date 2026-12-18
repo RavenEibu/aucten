@@ -123,9 +123,9 @@ def _link_code_source(context_dir: Path, slug: str, code_repo: Path) -> bool:
     target_project = slug if slug in registered_ids else registered_ids[0]
 
     try:
-        rel_path = os.path.relpath(code_repo, context_dir)
+        rel_path = Path(os.path.relpath(code_repo, context_dir)).as_posix()
     except ValueError:
-        rel_path = code_repo.as_posix()
+        rel_path = ""
 
     existing_sources = data.get("sources", [])
     if not isinstance(existing_sources, list):
@@ -137,7 +137,7 @@ def _link_code_source(context_dir: Path, slug: str, code_repo: Path) -> bool:
         eid = existing.get("id")
         if isinstance(eid, str) and eid.strip():
             used_ids.add(eid.strip())
-        if existing.get("repository") == code_repo.name and existing.get("path") == rel_path:
+        if existing.get("repository") == code_repo.name and existing.get("path", "") == rel_path:
             return False
 
     base_id = f"{target_project}-code"
@@ -147,14 +147,17 @@ def _link_code_source(context_dir: Path, slug: str, code_repo: Path) -> bool:
         source_id = f"{base_id}-{counter}"
         counter += 1
 
-    block = (
-        "\n[[sources]]\n"
-        f"id = {json.dumps(source_id, ensure_ascii=False)}\n"
-        f"project = {json.dumps(target_project, ensure_ascii=False)}\n"
-        f"repository = {json.dumps(code_repo.name, ensure_ascii=False)}\n"
-        f"path = {json.dumps(rel_path, ensure_ascii=False)}\n"
-        'role = "code_repository"\n'
-    )
+    lines = [
+        "",
+        "[[sources]]",
+        f"id = {json.dumps(source_id, ensure_ascii=False)}",
+        f"project = {json.dumps(target_project, ensure_ascii=False)}",
+        f"repository = {json.dumps(code_repo.name, ensure_ascii=False)}",
+    ]
+    if rel_path:
+        lines.append(f"path = {json.dumps(rel_path, ensure_ascii=False)}")
+    lines.append('role = "code_repository"')
+    block = "\n".join(lines) + "\n"
     candidate = text.rstrip() + "\n" + block
     try:
         tomllib.loads(candidate)
