@@ -12,6 +12,8 @@ ASSET_TREES = (
     "tests/replay_fixtures",
 )
 EXTRA_FILES = (
+    "START_WITH_AI.md",
+    "SKILLS_INDEX.md",
     "modules/private-state/reconcile.py",
     "modules/private-state/acl_gateway.py",
 )

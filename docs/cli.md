@@ -17,15 +17,39 @@ pip install -e .
 
 With `tools/` on `PYTHONPATH`, the equivalent entry point is `python3 -m wayslate`. Use `wayslate <command> --help` for full option details.
 
-## Command overview (26 commands)
+## Command overview (27 commands)
 
 | Group | Commands |
 |---|---|
 | **Everyday (4)** | `start`, `ask`, `learn`, `check` |
+| **MCP & portable runtime** | `mcp` (stdio + Streamable HTTP), plus single-file `wayslate.pyz` via `tools/build_zipapp.py` |
 | **Setup & rules** | `init-home`, `init`, `onboard`, `preflight`, `sync`, `lang` |
 | **Skills & learning** | `skills`, `review`, `apply`, `route-log`, `goal`, `index` |
 | **Routing, slicing & diagnostics** | `route`, `slice`, `doctor`, `discover` |
 | **Governance & safety** | `privacy-check`, `plan`, `handoff-check`, `thread`, `clean`, `replay` |
+
+## Run Wayslate as an MCP server (`wayslate mcp`)
+
+Connect Claude Desktop, Cursor, Windsurf, Zed, Codex, Antigravity, OpenCode, or Open WebUI directly to Wayslate's deterministic tools (`wayslate_ask`, `wayslate_ask_check`, `wayslate_slice`, `wayslate_route`, `wayslate_check`, `wayslate_doctor`, `wayslate_skills_list`, `wayslate_skill_read`, `wayslate_learn`, `wayslate_replay`) and canonical resources (`wayslate://core/*`, `wayslate://skills/*`):
+
+```sh
+# Local stdio transport (default for desktop and IDE MCP clients)
+wayslate mcp
+
+# Streamable HTTP transport (loopback by default; --token-env required for remote binds)
+WAYSLATE_MCP_TOKEN="change-me" wayslate mcp --http 127.0.0.1:8765 --token-env WAYSLATE_MCP_TOKEN
+```
+
+## Run from a single portable file (`wayslate.pyz`)
+
+For machines without `pipx`/`uv` or Python sandboxes (ChatGPT Code Interpreter, Colab, air-gapped servers), build or download the zero-dependency zipapp:
+
+```sh
+python3 tools/build_zipapp.py --output dist/wayslate.pyz
+python3 dist/wayslate.pyz replay
+python3 dist/wayslate.pyz start ~/my-project
+python3 dist/wayslate.pyz mcp
+```
 
 ## Start in one command (`wayslate start`)
 

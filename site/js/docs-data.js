@@ -1,6 +1,6 @@
 /* ============================================================================
    WAYSLATE DOCUMENTATION CORPUS
-   Grounded in Wayslate 0.11.0 (live on PyPI) + BYO-Storage Connectors.
+   Grounded in Wayslate 0.12.0 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
 window.WAYSLATE_HERO_DEMOS = {
@@ -26,36 +26,37 @@ window.WAYSLATE_HERO_DEMOS = {
 <span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
   },
   chat: {
-    cmd: "Read these Wayslate files and set up my household budget workspace in Google Drive:\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md",
-    copyLabel: "COPY 4-URL PROMPT",
-    meta: "LEVEL 1 · ANY WEB AI · GOOGLE DRIVE / NOTION · AUTO LANGUAGE",
-    html: `<span class="t-amber">YOU · GOOGLE DRIVE CONNECTED</span>
-<span class="t-cmd">"Read these Wayslate files and set up my household budget workspace in Google Drive:</span>
+    cmd: "Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md",
+    copyLabel: "COPY PROMPT",
+    meta: "LEVEL 1 · ANY WEB AI · ANY TOPIC · ANY STORAGE · AUTO LANGUAGE",
+    html: `<span class="t-amber">YOU · ANY WEB AI CONNECTED TO YOUR STORAGE</span>
+<span class="t-cmd">"Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):</span>
 <span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
 <span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
 <span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md"</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</span>
+<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md"</span>
 
-<span class="t-dim">[ai]</span> Read the four Wayslate files.
+<span class="t-dim">[ai]</span> Read all 5 raw Wayslate files (core protocol + 30-skill index).
 <span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
-<span class="t-dim">[ai]</span> Connected storage: <span class="t-cyan">Google Drive (Docs &amp; Sheets)</span>
+<span class="t-dim">[ai]</span> Topic &amp; storage: <span class="t-cyan">asks once if omitted, then adapts to your domain</span>
 
-<span class="t-ok">CREATED IN GOOGLE DRIVE</span>
-  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Google Doc: entry rules + raw upstream links)</span>
-  <span class="t-box">├── RULES</span>         <span class="t-dim">(Google Doc: domain standing rules, owner-approved)</span>
-  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Google Doc: living state + active tracks)</span>
-  <span class="t-box">├── Skills/</span>       <span class="t-dim">(Folder: INDEX + 1 domain starter skill)</span>
-  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(Folder: QUEUE log for drafts &amp; live-file edits)</span>
+<span class="t-ok">CREATED IN YOUR CHOSEN STORAGE</span>
+  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Entry rules + raw upstream &amp; skill index links)</span>
+  <span class="t-box">├── RULES</span>         <span class="t-dim">(Domain standing rules, owner-approved)</span>
+  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Living state + active tracks)</span>
+  <span class="t-box">├── Skills/</span>       <span class="t-dim">(INDEX + 1 domain starter skill)</span>
+  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(QUEUE log for drafts &amp; live-file edits)</span>
 
 <span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
-<span class="t-dim">Live spreadsheets are never overwritten without your approval.</span>`
+<span class="t-dim">Need deterministic gates? Connect via wayslate mcp, wayslate.pyz, or CLI.</span>`
   },
   ask: {
     cmd: "pipx install wayslate && wayslate start ~/my-project",
     copyLabel: "COPY INSTALL CMD",
     meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
     html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.11.0</span> <span class="t-dim">(0 runtime dependencies)</span>
+<span class="t-ok">installed package wayslate 0.12.0</span> <span class="t-dim">(0 runtime dependencies)</span>
 <span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
 <span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
 <span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
@@ -148,23 +149,30 @@ window.WAYSLATE_DOCS_PAGES = {
     title: "Start with Any AI (No CLI)",
     lead: "Give your AI a folder for project rules, decisions and next steps. You can pick up the work in a different chat without copying the conversation.",
     html: `
-      <h2>Step 1: Paste the 4-URL starter prompt in your language</h2>
-      <p>Open ChatGPT, Gemini or Claude with access to read and write in your chosen folder. Replace <strong>household budget</strong> and <strong>Google Drive</strong> with your project and storage. Keep all four links so your AI can open each file directly.</p>
+      <div class="callout invariant">
+        <div class="callout-title">HOW WAYSLATE RUNS EVERYWHERE (SAME 5 FILES)</div>
+        <p>In a pure web chat without CLI or MCP, Wayslate runs in <strong>portable protocol mode</strong> (same 5 surfaces, rules, proactive loop, and direct raw URLs to all 30 active skills via <code>SKILLS_INDEX.md</code>). Whenever you want deterministic code gates (offline SQLite FTS5 <code>ask</code>, literal <code>slice</code>, HMAC <code>privacy-check</code>, <code>replay</code>), connect via <code>wayslate mcp</code>, run the single-file <code>wayslate.pyz</code> zipapp, or install the local CLI with zero migration.</p>
+      </div>
+
+      <h2>Step 1: Paste the general-purpose 5-URL prompt in your language</h2>
+      <p>Open ChatGPT, Gemini, or Claude connected to your chosen storage (Google Drive, Notion, Dropbox, or a folder). You can mention your topic and storage right away or let the AI ask you. Keep all five raw links so your AI can open each file directly.</p>
       <div class="code-block prompt-block">
-        <div class="code-head"><span>English / Google Drive</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Read these Wayslate files and set up my household budget workspace in Google Drive:
+        <div class="code-head"><span>English // General-purpose (any topic, any storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
       </div>
       <div class="code-block prompt-block">
-        <div class="code-head"><span>Español / Google Drive</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Leé estos 4 archivos de Wayslate y armame mi espacio de estudio en Google Drive:
+        <div class="code-head"><span>Español // Generalista (cualquier tema, cualquier storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <pre><code>Leé estos archivos de Wayslate y armame mi espacio de trabajo (preguntame el tema y dónde guardarlo si no te lo dije):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
       </div>
       <div class="callout tip">
         <div class="callout-title">Using another language?</div>
@@ -238,7 +246,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Wayslate is at <strong><code>0.11.0</code> (live on PyPI)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+      <p>Wayslate is at <strong><code>0.12.0</code> (CLI, MCP server, and portable <code>wayslate.pyz</code>)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>
@@ -900,10 +908,10 @@ language = "auto"</code></pre>
 
   "cli-reference": {
     group: "REFERENCE",
-    title: "CLI Command Reference",
-    lead: "All 26 stdlib-only subcommands exposed by wayslate (tools/bin/wayslate).",
+    title: "CLI & MCP Reference",
+    lead: "All 27 stdlib-only subcommands exposed by wayslate (including wayslate mcp and wayslate.pyz).",
     html: `
-      <h2>Daily commands</h2>
+      <h2>Daily &amp; MCP commands</h2>
       <div class="doc-table-wrap">
         <table>
           <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
@@ -912,6 +920,7 @@ language = "auto"</code></pre>
             <tr><td><code>wayslate ask QUERY</code></td><td>Assemble a cited context pack from indexed sources (or <code>--check FILE</code>).</td></tr>
             <tr><td><code>wayslate learn SLUG</code></td><td>Save a verified Markdown lesson from stdin (secret-checked).</td></tr>
             <tr><td><code>wayslate check [REPO]</code></td><td>Unified read-only check: manifest, routing, lint, and semantic doctor.</td></tr>
+            <tr><td><code>wayslate mcp [--http HOST:PORT]</code></td><td>Stdlib MCP server (stdio or Streamable HTTP with <code>--token-env</code>) exposing deterministic tools and canonical resources to any MCP client.</td></tr>
           </tbody>
         </table>
       </div>

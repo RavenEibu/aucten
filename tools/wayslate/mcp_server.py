@@ -1,0 +1,629 @@
+"""Stdlib-only MCP (Model Context Protocol) server for Wayslate.
+
+Exposes Wayslate's deterministic tools and canonical resources over:
+  - stdio (default): newline-delimited JSON-RPC 2.0 and Content-Length framing
+    for Claude Desktop, Cursor, Windsurf, Zed, Codex, Antigravity, OpenCode, T3 Code.
+  - Streamable HTTP (--http host:port): JSON-RPC 2.0 POST endpoint for remote
+    MCP clients, Open WebUI, or self-hosted servers (requires --token-env for
+    non-loopback binds unless --allow-unauthenticated is explicitly passed).
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hmac
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from . import ask, check, common, doctor, learn, replay, route, slice_cmd
+
+PROTOCOL_VERSION = "2024-11-05"
+SERVER_NAME = "wayslate"
+SERVER_VERSION = "0.12.0"
+
+_SAFE_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+
+
+def _extract_skill_description(skill_md: Path) -> str:
+    try:
+        text = skill_md.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        for line in lines[1:30]:
+            if line.strip() == "---":
+                break
+            if line.lower().startswith("description:"):
+                return line.split(":", 1)[1].strip().strip("\"'")
+    for line in lines:
+        s = line.strip()
+        if s and not s.startswith("#") and s != "---":
+            return s[:160]
+    return ""
+
+
+def _iter_active_skills() -> list[tuple[str, Path, str]]:
+    """Return sorted (name, skill_md_path, source_label) for all active skills."""
+    found: dict[str, tuple[Path, str]] = {}
+    kit = common.kit_root()
+    for rel, label in (
+        ("modules/skills-learning/skills", "kit-active"),
+        ("modules/team/skills", "kit-team"),
+    ):
+        base = kit / rel
+        if base.is_dir():
+            for child in sorted(base.iterdir()):
+                md = child / "SKILL.md"
+                if child.is_dir() and md.is_file():
+                    found.setdefault(child.name, (md, label))
+    # User home active skills override kit defaults when present
+    home_skills = common.home() / "skills"
+    if home_skills.is_dir():
+        for child in sorted(home_skills.iterdir()):
+            md = child / "SKILL.md"
+            if child.is_dir() and md.is_file():
+                found[child.name] = (md, "home-active")
+    return [(name, path, label) for name, (path, label) in sorted(found.items())]
+
+
+def _iter_catalog_skills() -> list[tuple[str, Path]]:
+    found: list[tuple[str, Path]] = []
+    roots = [common.home() / "catalog", common.kit_root() / "modules/skills-learning/catalog"]
+    seen: set[str] = set()
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for md in sorted(root.rglob("SKILL.md")):
+            rel = md.parent.relative_to(root).as_posix()
+            if rel not in seen:
+                seen.add(rel)
+                found.append((rel, md))
+    return found
+
+
+def _run_subcommand(module, argv: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
+    parser = argparse.ArgumentParser(prog="wayslate", add_help=False)
+    sub = parser.add_subparsers(required=True)
+    module.register(sub)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return (int(exc.code or 2), "", f"invalid arguments for {argv[0]}")
+    out_buf = io.StringIO()
+    err_buf = io.StringIO()
+    old_stdin = sys.stdin
+    try:
+        if stdin_text is not None:
+            sys.stdin = io.StringIO(stdin_text)
+        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+            rc = args.run(args)
+        return (0 if rc is None else int(rc), out_buf.getvalue(), err_buf.getvalue())
+    except SystemExit as exc:
+        return (int(exc.code or 1), out_buf.getvalue(), err_buf.getvalue())
+    except Exception as exc:
+        return (1, out_buf.getvalue(), (err_buf.getvalue() + f"\n{exc}").strip())
+    finally:
+        sys.stdin = old_stdin
+
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "wayslate_ask",
+        "description": "Query Wayslate's offline SQLite FTS5 knowledge index and return a cited, freshness-verified context pack.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "Natural-language question to search in indexed repos."},
+                "budget": {"type": "integer", "description": "Optional character budget for the returned pack."},
+                "shared": {"type": "boolean", "description": "If true, restrict evidence to shared scope only."},
+            },
+            "required": ["question"],
+        },
+    },
+    {
+        "name": "wayslate_ask_check",
+        "description": "Run Wayslate's Evidence Gate (wayslate ask --check) to verify citations in a draft answer against CURRENT sources.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "draft_text": {"type": "string", "description": "Draft answer text containing citations to verify."},
+                "draft_path": {"type": "string", "description": "Alternatively, path to an existing draft Markdown file."},
+                "shared": {"type": "boolean", "description": "If true, verify against shared evidence only."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_slice",
+        "description": "Read a literal, byte-bounded outline or section from a file with SHA-256 verification (prevents silent truncation on small/local models).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Path to the file to inspect or slice."},
+                "outline": {"type": "boolean", "description": "Return heading outline with line ranges and byte sizes."},
+                "section": {"type": "string", "description": "Heading slug to extract literally."},
+                "lines": {"type": "string", "description": "Explicit line range 'START:END' (1-indexed)."},
+                "max_bytes": {"type": "integer", "description": "Optional maximum bytes to return."},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "wayslate_route",
+        "description": "Deterministically route a query or project ID using CONTEXT.toml without scanning the whole repo.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "root": {"type": "string", "description": "Workspace directory containing CONTEXT.toml (default: current directory)."},
+                "query": {"type": "string", "description": "Natural-language request to route."},
+                "project": {"type": "string", "description": "Explicit registered project ID."},
+                "check": {"type": "boolean", "description": "Validate routing metadata only."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_check",
+        "description": "Run read-only repository health checks (manifest, routing, lint, doctor).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "Repository path (default: current directory)."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_doctor",
+        "description": "Run semantic health diagnostics on a Wayslate project and optionally WAYSLATE_HOME.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "description": "Repository path (default: current directory)."},
+                "home": {"type": "boolean", "description": "Also check WAYSLATE_HOME rules, skills, and indexes."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_skills_list",
+        "description": "List Wayslate's active skills (30) and optionally the inactive MIT catalog (99) with descriptions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "include_catalog": {"type": "boolean", "description": "Include inactive catalog skills (default: false)."},
+            },
+        },
+    },
+    {
+        "name": "wayslate_skill_read",
+        "description": "Read the complete SKILL.md instructions for any active Wayslate skill by name.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Skill name (for example 'plan-change', 'review-change', 'diagnose')."},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "wayslate_learn",
+        "description": "Capture a verified reusable lesson into learning/inbox/ (never auto-applies without human approval).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string", "description": "Short lowercase slug for the lesson."},
+                "note": {"type": "string", "description": "Verified lesson body (cause, next-time rule, evidence; no secrets)."},
+            },
+            "required": ["slug", "note"],
+        },
+    },
+    {
+        "name": "wayslate_replay",
+        "description": "Run all 8 deterministic Wayslate behavioral replay invariants (authority, freshness, evidence gate, privacy, ACL isolation).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+        },
+    },
+]
+
+
+def _text_result(text: str, is_error: bool = False) -> dict[str, Any]:
+    return {
+        "content": [{"type": "text", "text": text}],
+        "isError": is_error,
+    }
+
+
+def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
+    args = arguments or {}
+    if not isinstance(args, dict):
+        return _text_result("arguments must be a JSON object", is_error=True)
+
+    if name == "wayslate_ask":
+        q = str(args.get("question", "")).strip()
+        if not q:
+            return _text_result("question is required", is_error=True)
+        argv = ["ask", q]
+        if args.get("budget"):
+            argv.extend(["--budget", str(int(args["budget"]))])
+        if args.get("shared"):
+            argv.append("--shared")
+        rc, out, err = _run_subcommand(ask, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_ask_check":
+        draft_path = args.get("draft_path")
+        draft_text = args.get("draft_text")
+        if not draft_path and not draft_text:
+            return _text_result("provide draft_text or draft_path", is_error=True)
+        tmp_path: Path | None = None
+        try:
+            if draft_path:
+                target = str(draft_path)
+            else:
+                with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as tf:
+                    tf.write(str(draft_text))
+                    tmp_path = Path(tf.name)
+                target = str(tmp_path)
+            argv = ["ask", "--check", target]
+            if args.get("shared"):
+                argv.append("--shared")
+            rc, out, err = _run_subcommand(ask, argv)
+            text = (out + ("\n" + err if err else "")).strip() or ("EVIDENCE_GATE=PASS" if rc == 0 else "EVIDENCE_GATE=FAIL")
+            return _text_result(text, is_error=(rc != 0))
+        finally:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+
+    if name == "wayslate_slice":
+        path = str(args.get("path", "")).strip()
+        if not path:
+            return _text_result("path is required", is_error=True)
+        argv = ["slice", path]
+        if args.get("outline"):
+            argv.append("--outline")
+        if args.get("section"):
+            argv.extend(["--section", str(args["section"])])
+        if args.get("lines"):
+            argv.extend(["--lines", str(args["lines"])])
+        if args.get("max_bytes"):
+            argv.extend(["--max-bytes", str(int(args["max_bytes"]))])
+        rc, out, err = _run_subcommand(slice_cmd, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_route":
+        argv = ["route"]
+        if args.get("root"):
+            argv.extend(["--root", str(args["root"])])
+        if args.get("query"):
+            argv.extend(["--query", str(args["query"])])
+        elif args.get("project"):
+            argv.extend(["--project", str(args["project"])])
+        if args.get("check"):
+            argv.append("--check")
+        argv.append("--json")
+        rc, out, err = _run_subcommand(route, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_check":
+        argv = ["check", str(args.get("repo") or ".")]
+        rc, out, err = _run_subcommand(check, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_doctor":
+        argv = ["doctor", str(args.get("repo") or ".")]
+        if args.get("home"):
+            argv.append("--home")
+        rc, out, err = _run_subcommand(doctor, argv)
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_skills_list":
+        active = [
+            {"name": s_name, "source": src, "description": _extract_skill_description(md)}
+            for s_name, md, src in _iter_active_skills()
+        ]
+        payload: dict[str, Any] = {"active_count": len(active), "active": active}
+        if args.get("include_catalog"):
+            catalog = [
+                {"id": rel, "description": _extract_skill_description(md)}
+                for rel, md in _iter_catalog_skills()
+            ]
+            payload["catalog_count"] = len(catalog)
+            payload["catalog"] = catalog
+        return _text_result(json.dumps(payload, indent=2, ensure_ascii=False))
+
+    if name == "wayslate_skill_read":
+        skill_name = str(args.get("name", "")).strip()
+        if not skill_name or not _SAFE_SKILL_NAME.fullmatch(skill_name):
+            return _text_result(f"invalid skill name: {skill_name!r}", is_error=True)
+        for s_name, md, _ in _iter_active_skills():
+            if s_name == skill_name:
+                return _text_result(md.read_text(encoding="utf-8", errors="replace"))
+        return _text_result(f"skill not found: {skill_name}", is_error=True)
+
+    if name == "wayslate_learn":
+        slug = str(args.get("slug", "")).strip()
+        note = str(args.get("note", "")).strip()
+        if not slug or not note:
+            return _text_result("slug and note are required", is_error=True)
+        rc, out, err = _run_subcommand(learn, ["learn", slug], stdin_text=note + "\n")
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    if name == "wayslate_replay":
+        rc, out, err = _run_subcommand(replay, ["replay"])
+        return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
+
+    return _text_result(f"unknown tool: {name}", is_error=True)
+
+
+def list_resources() -> list[dict[str, Any]]:
+    kit = common.kit_root()
+    resources: list[dict[str, Any]] = []
+    for rel, title in (
+        ("START_WITH_AI.md", "Start with Any AI (No Terminal)"),
+        ("SKILLS_INDEX.md", "Wayslate Skills & Raw URL Index"),
+        ("core/CORE_RULES.md", "Wayslate Universal Core Rules"),
+        ("core/PROACTIVE_LOOP.md", "Wayslate Proactive Per-Turn Loop & Auto-Skills"),
+        ("core/STORAGE_CONNECTORS.md", "Wayslate BYO-Storage Connectors"),
+    ):
+        if (kit / rel).is_file():
+            resources.append({
+                "uri": f"wayslate://{rel}",
+                "name": title,
+                "mimeType": "text/markdown",
+            })
+    for s_name, md, _ in _iter_active_skills():
+        resources.append({
+            "uri": f"wayslate://skills/{s_name}",
+            "name": f"Skill: {s_name}",
+            "description": _extract_skill_description(md),
+            "mimeType": "text/markdown",
+        })
+    return resources
+
+
+def read_resource(uri: str) -> dict[str, Any]:
+    if not isinstance(uri, str) or not uri.startswith("wayslate://"):
+        raise ValueError(f"unsupported resource URI: {uri!r}")
+    rel = uri[len("wayslate://"):]
+    if rel.startswith("skills/"):
+        s_name = rel[len("skills/"):]
+        if not _SAFE_SKILL_NAME.fullmatch(s_name):
+            raise ValueError(f"invalid skill URI: {uri!r}")
+        for name, md, _ in _iter_active_skills():
+            if name == s_name:
+                return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": md.read_text(encoding="utf-8", errors="replace")}]}
+        raise ValueError(f"skill resource not found: {uri}")
+    allowed = {
+        "START_WITH_AI.md",
+        "SKILLS_INDEX.md",
+        "core/CORE_RULES.md",
+        "core/PROACTIVE_LOOP.md",
+        "core/STORAGE_CONNECTORS.md",
+    }
+    if rel not in allowed:
+        raise ValueError(f"resource not allowed: {uri}")
+    target = common.kit_root() / rel
+    if not target.is_file():
+        raise ValueError(f"resource file missing: {uri}")
+    return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": target.read_text(encoding="utf-8", errors="replace")}]}
+
+
+def handle_rpc(msg: dict[str, Any]) -> dict[str, Any] | None:
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0":
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+
+    method = msg.get("method")
+    msg_id = msg.get("id")
+    params = msg.get("params") or {}
+    is_notification = "id" not in msg
+
+    if method == "notifications/initialized" or (is_notification and str(method).startswith("notifications/")):
+        return None
+
+    try:
+        if method == "initialize":
+            result = {
+                "protocolVersion": PROTOCOL_VERSION,
+                "capabilities": {"tools": {}, "resources": {}},
+                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+            }
+        elif method == "ping":
+            result = {}
+        elif method == "tools/list":
+            result = {"tools": TOOLS}
+        elif method == "tools/call":
+            result = call_tool(params.get("name", ""), params.get("arguments"))
+        elif method == "resources/list":
+            result = {"resources": list_resources()}
+        elif method == "resources/read":
+            result = read_resource(params.get("uri", ""))
+        else:
+            if is_notification:
+                return None
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32601, "message": f"Method not found: {method}"},
+            }
+    except Exception as exc:
+        if is_notification:
+            return None
+        return {
+            "jsonrpc": "2.0",
+            "id": msg_id,
+            "error": {"code": -32602, "message": str(exc)},
+        }
+
+    if is_notification:
+        return None
+    return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+
+def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
+    """Read either a Content-Length framed or newline-delimited JSON-RPC message."""
+    while True:
+        raw_line = stream.readline()
+        if not raw_line:
+            return None, "jsonl"
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        if stripped.lower().startswith(b"content-length:"):
+            length = int(stripped.split(b":", 1)[1].strip())
+            while True:
+                hdr = stream.readline()
+                if not hdr or hdr in (b"\r\n", b"\n"):
+                    break
+            body = stream.read(length)
+            return json.loads(body.decode("utf-8")), "lsp"
+        return json.loads(stripped.decode("utf-8")), "jsonl"
+
+
+def _write_stdio_message(stream, payload: dict[str, Any], framing: str) -> None:
+    encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    if framing == "lsp":
+        header = f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii")
+        stream.write(header + encoded)
+    else:
+        stream.write(encoded + b"\n")
+    stream.flush()
+
+
+def serve_stdio() -> int:
+    in_buf = sys.stdin.buffer
+    out_buf = sys.stdout.buffer
+    while True:
+        try:
+            msg, framing = _read_stdio_message(in_buf)
+        except json.JSONDecodeError as exc:
+            _write_stdio_message(
+                out_buf,
+                {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
+                "jsonl",
+            )
+            continue
+        if msg is None:
+            return 0
+        resp = handle_rpc(msg)
+        if resp is not None:
+            _write_stdio_message(out_buf, resp, framing)
+
+
+def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) -> int:
+    if ":" in bind:
+        host, port_s = bind.rsplit(":", 1)
+        port = int(port_s)
+    else:
+        host, port = "127.0.0.1", int(bind)
+
+    is_loopback = host in ("127.0.0.1", "localhost", "::1")
+    expected_token = os.environ.get(token_env, "").strip() if token_env else ""
+    if token_env and not expected_token:
+        raise ValueError(f"environment variable {token_env} is unset or empty")
+    if not is_loopback and not expected_token and not allow_unauthenticated:
+        raise ValueError(
+            "refusing to bind MCP HTTP server on non-loopback address without --token-env "
+            "(or explicit --allow-unauthenticated)"
+        )
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def _check_auth(self) -> bool:
+            if not expected_token:
+                return True
+            auth = self.headers.get("Authorization", "")
+            prefix = "Bearer "
+            if not auth.startswith(prefix):
+                return False
+            return hmac.compare_digest(auth[len(prefix):].strip(), expected_token)
+
+        def _send_json(self, status: int, body: dict[str, Any]) -> None:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):  # noqa: N802
+            if self.path.rstrip("/") == "/health":
+                self._send_json(200, {"status": "ok", "server": SERVER_NAME, "version": SERVER_VERSION})
+                return
+            self._send_json(404, {"error": "not found"})
+
+        def do_POST(self):  # noqa: N802
+            if not self._check_auth():
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            if self.path.rstrip("/") not in ("", "/mcp"):
+                self._send_json(404, {"error": "not found"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json(400, {"error": "invalid Content-Length"})
+                return
+            if length <= 0 or length > 2_000_000:
+                self._send_json(400, {"error": "invalid body size"})
+                return
+            raw = self.rfile.read(length)
+            try:
+                msg = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                self._send_json(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}})
+                return
+            resp = handle_rpc(msg)
+            if resp is None:
+                self.send_response(202)
+                self.end_headers()
+                return
+            self._send_json(200, resp)
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    actual_host, actual_port = server.server_address[:2]
+    print(f"wayslate mcp listening on http://{actual_host}:{actual_port}/mcp", file=sys.stderr, flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+def register(commands):
+    parser = commands.add_parser(
+        "mcp",
+        help="run Wayslate's stdlib MCP server (stdio by default, or --http host:port)",
+    )
+    parser.add_argument(
+        "--http",
+        metavar="HOST:PORT",
+        help="serve MCP over Streamable HTTP instead of stdio (e.g. 127.0.0.1:8765)",
+    )
+    parser.add_argument(
+        "--token-env",
+        metavar="ENV_VAR",
+        help="require Authorization: Bearer $<ENV_VAR> on HTTP requests",
+    )
+    parser.add_argument(
+        "--allow-unauthenticated",
+        action="store_true",
+        help="explicitly allow non-loopback HTTP bind without a bearer token",
+    )
+    parser.set_defaults(run=run)
+
+
+def run(args):
+    if args.http:
+        return serve_http(args.http, args.token_env, args.allow_unauthenticated)
+    return serve_stdio()

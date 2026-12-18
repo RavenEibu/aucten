@@ -30,7 +30,7 @@
         <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="Wayslate emblem">
         <span>WAYSLATE</span>
       </a>
-      <span class="ver-tag">0.11.0</span>
+      <span class="ver-tag">0.12.0</span>
       <nav class="topbar-nav" aria-label="Primary">
         <a class="nav-link" href="#quickstart">Start</a>
         <a class="nav-link" href="#demos">Demos</a>
@@ -219,46 +219,49 @@
               <span class="qs-badge">A / No terminal</span>
               <span class="qs-time">30 seconds</span>
             </div>
-            <h3>Web chat + Google Drive</h3>
-            <p class="qs-desc">Give ChatGPT or Gemini access to edit your Drive folder. Paste the prompt, replace <strong>household budget</strong> with your project and keep all four links.</p>
+            <h3>Web chat (any AI, any storage)</h3>
+            <p class="qs-desc">Paste this general-purpose prompt into ChatGPT, Gemini, or Claude web connected to Google Drive, Notion, Dropbox, or a folder. Add your topic and storage, or let the AI ask you.</p>
             <div class="code-block qs-code">
               <div class="code-head">
-                <span>Chat prompt</span>
+                <span>Universal starter prompt</span>
                 <button type="button" class="copy-mini" data-copy aria-live="polite">Copy prompt</button>
               </div>
-              <pre><code>Read these Wayslate files and set up my household budget workspace in Google Drive:
+              <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
-https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</code></pre>
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md
+https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
             </div>
             <div class="qs-foot">
-              <span>Next time, ask your AI to read <code>AI_BOOTSTRAP</code> in that folder.</span>
+              <span>Works in any language. Includes the protocol and the raw URL directory of all 30 active skills.</span>
               <a class="inline-link" href="docs.html#start-with-ai">Chat guide &rarr;</a>
             </div>
           </article>
 
           <article class="qs-card qs-card-cli" id="local-setup">
             <div class="qs-card-head">
-              <span class="qs-badge">B / Python 3.11+</span>
+              <span class="qs-badge">B / CLI, MCP &amp; Zipapp</span>
               <span class="qs-time">1 minute</span>
             </div>
-            <h3>CLI for developers &amp; local AI</h3>
-            <p class="qs-desc">Choose your installer. Run both commands in a shell, replacing <code>~/my-project</code> with your folder.</p>
+            <h3>Full engine anywhere</h3>
+            <p class="qs-desc">Run locally via CLI, connect any MCP client (<code>wayslate mcp</code>), or run the single-file <code>wayslate.pyz</code> in Python sandboxes with zero dependencies.</p>
             <div class="code-block qs-code">
               <div class="code-head">
-                <div class="installers" role="group" aria-label="Python installer">
-                  <button type="button" aria-pressed="true" data-install="pipx install wayslate">pipx</button>
-                  <button type="button" aria-pressed="false" data-install="uv tool install wayslate">uv</button>
+                <div class="installers" role="group" aria-label="Wayslate runtime mode">
+                  <button type="button" aria-pressed="true" data-install="pipx install wayslate&#10;wayslate start ~/my-project">pipx</button>
+                  <button type="button" aria-pressed="false" data-install="uv tool install wayslate&#10;wayslate start ~/my-project">uv</button>
+                  <button type="button" aria-pressed="false" data-install="wayslate mcp&#10;# or HTTP: wayslate mcp --http 127.0.0.1:8765">mcp</button>
+                  <button type="button" aria-pressed="false" data-install="python3 wayslate.pyz start ~/my-project&#10;python3 wayslate.pyz mcp">pyz</button>
                 </div>
                 <button type="button" class="copy-mini" aria-live="polite" data-copy>Copy commands</button>
               </div>
-              <pre><code><span id="installCommand">pipx install wayslate</span>
+              <pre><code id="installCommand">pipx install wayslate
 wayslate start ~/my-project</code></pre>
             </div>
             <div class="qs-foot">
-              <span>Answer four questions to set up your workspace and offline search.</span>
-              <a class="inline-link" href="docs.html#quickstart">CLI guide &rarr;</a>
+              <span>27 commands, 30 active skills + 99 catalog, offline FTS5 search, and <code>wayslate doctor .</code> (0 findings).</span>
+              <a class="inline-link" href="docs.html#quickstart">CLI &amp; MCP guide &rarr;</a>
             </div>
           </article>
         </div>
@@ -604,7 +607,7 @@ wayslate start ~/my-project</code></pre>
             <div class="sec-code">04 &middot; Documentation</div>
             <h2 class="sec-title">Technical manual</h2>
           </div>
-          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search guides, schemas, and all 26 CLI commands.</p>
+          <p class="sec-note">Press <code>Ctrl+K</code> or <code>/</code> on any page to search guides, schemas, and all 27 CLI &amp; MCP commands.</p>
         </div>
 
         <div class="docs-cards" data-reveal>
@@ -633,9 +636,9 @@ wayslate start ~/my-project</code></pre>
             <span class="go">Read spec &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#cli-reference">
-            <span class="k">Reference &middot; 26 commands</span>
-            <h3>CLI command reference</h3>
-            <p>Everyday commands plus <code>wayslate slice</code>, <code>wayslate doctor --home</code>, onboarding, privacy, replay, and skills.</p>
+            <span class="k">Reference &middot; 27 commands</span>
+            <h3>CLI &amp; MCP reference</h3>
+            <p>Everyday commands plus <code>wayslate mcp</code> (stdio &amp; HTTP), <code>wayslate.pyz</code>, <code>slice</code>, <code>doctor</code>, privacy, replay, and skills.</p>
             <span class="go">Open reference &rarr;</span>
           </a>
           <a class="doc-card" href="docs.html#team-mode">
@@ -733,7 +736,7 @@ wayslate start ~/my-project</code></pre>
         <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="Wayslate emblem">
         <div>
           <div class="footer-motto">TUA SCIENTIA &middot; TUAE LEGES &middot; QUAVIS MENTE</div>
-          <div class="footer-sub">Wayslate 0.11.0 &middot; Live on PyPI &middot; All rights reserved (Apache-2.0 open-core planned for 1.0)</div>
+          <div class="footer-sub">Wayslate 0.12.0 &middot; CLI, MCP &amp; Zipapp &middot; All rights reserved (Apache-2.0 open-core planned for 1.0)</div>
         </div>
       </div>
       <div class="footer-links">
