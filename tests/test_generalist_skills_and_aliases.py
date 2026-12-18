@@ -152,11 +152,12 @@ task_glob = "tasks/*.md"
         errors = route_context.extension_errors(reg)
         self.assertEqual(len(errors), 4)
 
-    def test_release_version_0_14_1_consistent(self):
+    def test_release_version_consistent_with_changelog(self):
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(pyproject["project"]["version"], "0.14.1")
+        version = pyproject["project"]["version"]
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 0.14.1", changelog)
+        self.assertIn(f"## {version}", changelog)
 
 
 if __name__ == "__main__":

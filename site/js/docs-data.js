@@ -1,6 +1,6 @@
 /* ============================================================================
    WAYSLATE DOCUMENTATION CORPUS
-   Grounded in Wayslate 0.14.1 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
+   Grounded in Wayslate 0.15.0 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
 window.WAYSLATE_HERO_DEMOS = {
@@ -56,7 +56,7 @@ window.WAYSLATE_HERO_DEMOS = {
     copyLabel: "COPY INSTALL CMD",
     meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
     html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.14.1</span> <span class="t-dim">(0 runtime dependencies)</span>
+<span class="t-ok">installed package wayslate 0.15.0</span> <span class="t-dim">(0 runtime dependencies)</span>
 <span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
 <span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
 <span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
@@ -151,7 +151,7 @@ window.WAYSLATE_DOCS_PAGES = {
     html: `
       <div class="callout invariant">
         <div class="callout-title">HOW WAYSLATE RUNS EVERYWHERE (SAME 5 FILES)</div>
-        <p>In a pure web chat without CLI or MCP, Wayslate runs in <strong>portable protocol mode</strong> (same 5 surfaces, rules, proactive loop, and direct raw URLs to all 34 active skills via <code>SKILLS_INDEX.md</code>). Whenever you want deterministic code gates (offline SQLite FTS5 <code>ask</code>, literal <code>slice</code>, HMAC <code>privacy-check</code>, <code>replay</code>), connect via <code>wayslate mcp</code>, run the single-file <code>wayslate.pyz</code> zipapp, or install the local CLI with zero migration.</p>
+        <p>In a pure web chat without CLI or MCP, Wayslate runs in <strong>portable protocol mode</strong> (same 5 surfaces, rules, proactive loop, and direct raw URLs to all 35 active skills via <code>SKILLS_INDEX.md</code>). Whenever you want deterministic code gates (offline SQLite FTS5 <code>ask</code>, literal <code>slice</code>, HMAC <code>privacy-check</code>, <code>replay</code>), connect via <code>wayslate mcp</code>, run the single-file <code>wayslate.pyz</code> zipapp, or install the local CLI with zero migration.</p>
       </div>
 
       <h2>Step 1: Paste the general-purpose 5-URL prompt in your language</h2>
@@ -207,7 +207,7 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code>
 
       <h2>When you want more (optional)</h2>
       <ul>
-        <li><strong>Level 2 (CLI):</strong> Run <code>wayslate start</code> to add local offline search (<code>wayslate ask</code>), secret scanning on lessons (<code>wayslate learn</code>), and 34 active skills + 99 catalog skills.</li>
+        <li><strong>Level 2 (CLI):</strong> Run <code>wayslate start</code> to add local offline search (<code>wayslate ask</code>), secret scanning on lessons (<code>wayslate learn</code>), and 35 active skills + 99 catalog skills.</li>
         <li><strong>Level 3 (Power &amp; Teams):</strong> Enable deterministic <code>CONTEXT.toml</code> routing, cooperative Git branches, privacy projection, and 8 replay invariants.</li>
       </ul>
     `
@@ -246,7 +246,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Wayslate is at <strong><code>0.14.1</code> (CLI, hardened MCP <code>2025-03-26</code> server, executable BYO-Storage drivers, and portable <code>wayslate.pyz</code>)</strong>, published under the <strong>Apache License 2.0</strong> (<code>LICENSE</code> / <code>NOTICE.md</code>). Commercial team/enterprise support and curated domain skill packs are offered separately.</p>
+      <p>Wayslate is at <strong><code>0.15.0</code> (CLI, hardened MCP <code>2025-03-26</code> server, executable BYO-Storage drivers, and portable <code>wayslate.pyz</code>)</strong>, published under the <strong>Apache License 2.0</strong> (<code>LICENSE</code> / <code>NOTICE.md</code>). Commercial team/enterprise support and curated domain skill packs are offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>
@@ -290,7 +290,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </div>
       <p>The wizard asks four questions: your name, your preferred language (<code>auto</code> replies in the language you write), your project name, and solo or team mode. In one pass it performs four steps:</p>
       <ol>
-        <li>Creates <code>~/.wayslate</code> with universal <code>rules/core.md</code>, your personal <code>rules/user.md</code>, 34 active skills, and a 99-skill MIT catalog.</li>
+        <li>Creates <code>~/.wayslate</code> with universal <code>rules/core.md</code>, your personal <code>rules/user.md</code>, 35 active skills, and a 99-skill MIT catalog.</li>
         <li>Symlinks active skills into your configured AI clients (customizable in <code>config/providers.toml</code>).</li>
         <li>Writes <code>AI_BOOTSTRAP.md</code>, provider adapters (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>), <code>CONTEXT.toml</code>, <code>context.md</code>, and <code>deployment.json</code> into your project.</li>
         <li>Builds the local SQLite FTS5 knowledge index and verifies the layout with <code>wayslate check</code>.</li>
@@ -345,7 +345,7 @@ wayslate doctor . --home</code></pre>
 │   ├── core.md              # Universal baseline (portable across updates)
 │   ├── user.md              # Personal rules evolved from approved lessons
 │   └── AGENTS.md            # Entry adapter referencing core.md + user.md
-├── skills/                  # 34 active skills linked into AI providers
+├── skills/                  # 35 active skills linked into AI providers
 ├── catalog/                 # 99 inactive MIT skills (activate on demand)
 ├── learning/
 │   ├── inbox/               # Unreviewed lessons from wayslate learn
@@ -573,7 +573,7 @@ PUBLISHED != ADOPTED != REPLAY_VERIFIED</code></pre>
       </div>
 
       <h2>Active skills vs. the 99-skill catalog</h2>
-      <p>Wayslate keeps <strong>34 active skills</strong> linked into your AI clients and <strong>99 inactive MIT skills</strong> in <code>catalog/</code>. Measure usage and activate or retire skills through reviewed patches:</p>
+      <p>Wayslate keeps <strong>35 active skills</strong> linked into your AI clients and <strong>99 inactive MIT skills</strong> in <code>catalog/</code>. Measure usage and activate or retire skills through reviewed patches:</p>
       <div class="code-block">
         <div class="code-head"><span>SHELL</span><button class="copy-mini" data-copy>COPY</button></div>
         <pre><code>wayslate skills list

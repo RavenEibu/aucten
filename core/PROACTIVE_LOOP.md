@@ -7,7 +7,10 @@ Wayslate agents do not wait passively for the user to remember special commands 
 Every turn follows the same five-step loop:
 
 ```text
-1. ENTRY       Read AI_BOOTSTRAP + RULES + CONTEXT (and active task/topic only)
+1. ENTRY       Read AI_BOOTSTRAP + RULES + CONTEXT (and active task/topic only).
+               If the workspace declares a Wayslate version (framework/upstream.lock.json
+               or CONTEXT.toml [framework]) behind the latest release, emit a one-line
+               non-blocking update notice in plain language (silent when offline).
 2. LANGUAGE    Match the user's language automatically (default: auto); keep global rules in English
 3. WORK        Answer, plan, or execute with cited evidence from live storage
 4. TURN DELTA  If anything material changed (decision, status, blocker, file, next step),

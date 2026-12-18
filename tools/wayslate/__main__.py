@@ -27,6 +27,7 @@ from . import (
     privacy,
     replay,
     review,
+    rollout,
     route,
     route_log,
     skills,
@@ -50,7 +51,7 @@ HELP_EPILOG = """core everyday commands (8):
   mcp            run the stdlib MCP server or install it into your AI client
 
 setup, sync & team:
-  upgrade, sync, index, init-home, init, lang, review, where, fleet, team-status, route, slice, doctor
+  upgrade, rollout, sync, index, init-home, init, lang, review, where, fleet, team-status, route, slice, doctor
 
 governance & advanced (also grouped under `wayslate gov <cmd>`):
   gov plan | thread | handoff-check | preflight | onboard | privacy-check | discover | clean | replay | route-log
@@ -61,7 +62,7 @@ def _wayslate_version():
     try:
         return pkg_version("wayslate")
     except PackageNotFoundError:
-        return "0.14.1"
+        return "0.15.0"
 
 
 def _register_gov_group(commands):
@@ -94,6 +95,7 @@ def main():
         goal,
         mcp_server,
         upgrade,
+        rollout,
         sync,
         index,
         init_home,

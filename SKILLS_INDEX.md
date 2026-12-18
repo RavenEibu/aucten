@@ -6,7 +6,7 @@ Generated index of Wayslate's active skills and on-demand core specs with direct
 - **In single-file Python sandboxes (`wayslate.pyz`):** run `python3 wayslate.pyz skills list` or `python3 wayslate.pyz mcp` with zero install.
 - **In pure web chats (no CLI, no MCP):** paste the raw URL of any skill below when a task needs it (many web chats block crawling secondary links automatically, so ask the user to paste the exact raw URL if you cannot fetch it directly).
 
-## Active Skills (34 portable `SKILL.md` modules)
+## Active Skills (35 portable `SKILL.md` modules)
 
 | Skill | Purpose | Direct raw URL |
 |---|---|---|
@@ -36,6 +36,7 @@ Generated index of Wayslate's active skills and on-demand core specs with direct
 | `promotion-review` | Triage reusable learning and knowledge candidates with separate proposer and maintainer/steward views, check novelty and scope... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/promotion-review/SKILL.md` |
 | `providers` | Map of the three agents (Claude Code, Codex, agy/Antigravity), their own skills and strengths, to decide who should take a task... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/providers/SKILL.md` |
 | `review-change` | Review a diff, PR or branch read-only along two separate axes (Specification and Standards), reporting only verified findings w... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/review-change/SKILL.md` |
+| `rollout-upgrade` | Roll out a new Wayslate release across registered consumer repositories using an adoption registry. Enforces allowlist plus sco... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/rollout-upgrade/SKILL.md` |
 | `skill-forge` | Proactively learn, forge, improve, and manage reusable skills across any domain (finance, personal life, architecture, writing,... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/skill-forge/SKILL.md` |
 | `tdd` | Test-driven development (red-green-refactor) in vertical slices against public interfaces. Use when implementing features, fixi... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/tdd/SKILL.md` |
 | `to-spec` | Turn the current conversation and what you know of the codebase into a written spec (problem, solution, user stories, implement... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/to-spec/SKILL.md` |
