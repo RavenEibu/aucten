@@ -1,6 +1,6 @@
 /* ============================================================================
    WAYSLATE DOCUMENTATION CORPUS
-   Grounded in Wayslate 0.16.0 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
+   Grounded in Wayslate 0.16.1 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
 window.WAYSLATE_HERO_DEMOS = {
@@ -56,7 +56,7 @@ window.WAYSLATE_HERO_DEMOS = {
     copyLabel: "COPY INSTALL CMD",
     meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
     html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.16.0</span> <span class="t-dim">(0 runtime dependencies)</span>
+<span class="t-ok">installed package wayslate 0.16.1</span> <span class="t-dim">(0 runtime dependencies)</span>
 <span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
 <span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
 <span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
@@ -246,7 +246,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Wayslate is at <strong><code>0.16.0</code> (CLI with companion <code>&lt;project&gt;-context</code> layout for code repos, passive update detection, <code>wayslate rollout</code>, hardened MCP <code>2025-03-26</code> server, executable BYO-Storage drivers, and portable <code>wayslate.pyz</code>)</strong>, published under the <strong>Apache License 2.0</strong> (<code>LICENSE</code> / <code>NOTICE.md</code>). Commercial team/enterprise support and curated domain skill packs are offered separately.</p>
+      <p>Wayslate is at <strong><code>0.16.1</code> (CLI with companion <code>&lt;project&gt;-context</code> layout for code repos, workstation-path privacy lint, passive update detection, <code>wayslate rollout</code>, hardened MCP <code>2025-03-26</code> server, executable BYO-Storage drivers, and portable <code>wayslate.pyz</code>)</strong>, published under the <strong>Apache License 2.0</strong> (<code>LICENSE</code> / <code>NOTICE.md</code>). Commercial team/enterprise support and curated domain skill packs are offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>

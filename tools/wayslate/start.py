@@ -314,7 +314,7 @@ def run(args):
     print(BANNER)
     print("Welcome to Wayslate. Answer up to 5 short questions (press Enter for defaults).\n")
 
-    owner = args.owner or _prompt("1/4 Your name", default_owner, non_interactive)
+    owner = args.owner or _prompt("1/4 Your name or public alias", default_owner, non_interactive)
     language = args.language or _prompt("2/4 Language (auto detects what you write; or e.g. en, es, zh)", "auto", non_interactive)
     name = args.name or _prompt("3/4 Project name", default_name, non_interactive)
     mode = args.mode or _prompt("4/4 Working mode (solo or team)", "solo", non_interactive).lower()

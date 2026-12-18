@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.1
+
+- **Universal privacy hardening:**
+  - Added non-blocking `LOCAL_USER_PATH` warning in `tools/context_lint.py` (run by `wayslate check`) to catch accidental workstation user paths (`/home/<user>/`, `/Users/<user>/`, `C:\Users\<user>\`) before sharing or publishing a repository, while ignoring standard synthetic placeholders.
+  - Hardened companion context linking in `tools/wayslate/start.py` to emit portable POSIX relative paths (`../<repo>`) and omit `path` rather than writing an absolute workstation path across Windows drives; updated the first `wayslate start` prompt to invite a name or public alias.
+  - Sanitized remaining personal repository names in historical extraction notes under `docs/` to neutral synthetic aliases.
+
 ## 0.16.0
 
 - **Companion `<project>-context` layout for code repositories (`wayslate start`, `START_WITH_AI.md`):**
