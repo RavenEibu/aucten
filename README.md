@@ -103,4 +103,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 **Release `0.16.1` (Apache-2.0):** stdlib-only CLI (8 everyday commands + `wayslate gov` group + `upgrade`, `rollout`, `where`, `fleet`, `team-status`), automatic companion `<project>-context` layout for code repositories (inline for personal/non-code folders), workstation user-path privacy warnings in `context_lint`, passive update detection, hardened MCP `2025-03-26` server with multi-client `--install` (Claude, Cursor, Windsurf, Codex, VS Code/Copilot, OpenCode, Zed), single-file `wayslate.pyz` zipapp, executable `local_fs` + `webdav` BYO-Storage drivers, CJK + optional Ollama/OpenAI-compatible hybrid embeddings, 35 active skills + 99-skill MIT catalog, `CONTEXT.toml` `[aliases]` normalization, zero-CLI cloud start, and 3-OS CI (`ubuntu`, `macos`, `windows`).
 
-Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Agustín Arce Martínez. See [`NOTICE.md`](NOTICE.md).
+- **Wayslate core & code:** [Apache License 2.0](LICENSE) (`SPDX: Apache-2.0`), Copyright 2026 Agustín Arce Martínez.
+- **License scope & trademarks:** [`NOTICE.md`](NOTICE.md) (brand marks and motto are reserved under Apache-2.0 Section 6).
+- **Third-party MIT catalog & adapted skills:** [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (consolidated attributions, pinned commits, and verbatim MIT license texts).
