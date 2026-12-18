@@ -1,5 +1,5 @@
 /* ============================================================================
-   WAYSLATE SITE ENGINE: Theme, Interactive Hero Terminal, Ghostty Docs Router,
+   WAYSLATE SITE ENGINE: Theme, Installation, Docs Router,
    Scroll-Spy TOC, Code Copy, and Ctrl+K Instant Search. Zero dependencies.
    ============================================================================ */
 (() => {
@@ -27,7 +27,7 @@
     root.dataset.theme = theme;
     if (themeBtn) {
       const next = theme === "dark" ? "light" : "dark";
-      themeBtn.textContent = theme.toUpperCase();
+      if (pageType === "docs") themeBtn.textContent = theme.toUpperCase();
       themeBtn.setAttribute("aria-label", `${theme} theme. Switch to ${next} theme`);
     }
     if (persist) {
@@ -91,64 +91,8 @@
     if (code) copyText(code.textContent.trim(), btn);
   });
 
-  function bindTabs(tabs, select) {
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener("click", () => select(tab));
-      tab.addEventListener("keydown", e => {
-        const indices = {
-          ArrowRight: (idx + 1) % tabs.length,
-          ArrowLeft: (idx + tabs.length - 1) % tabs.length,
-          Home: 0,
-          End: tabs.length - 1
-        };
-        if (!Object.hasOwn(indices, e.key)) return;
-        e.preventDefault();
-        const next = tabs[indices[e.key]];
-        select(next);
-        next.focus();
-      });
-    });
-  }
-
-  /* 3. HOME PAGE INTERACTIVE SHOWCASE + MARQUEE PAUSE TOGGLE */
-  if (pageType === "home" && window.WAYSLATE_HERO_DEMOS) {
-    const termEl = document.getElementById("heroTerminal");
-    const metaEl = document.getElementById("heroTermMeta");
-    const copyBtn = document.getElementById("copyHeroCmd");
-    const tabs = Array.from(document.querySelectorAll(".term-tab"));
-    let activeDemo = "chat";
-
-    function renderDemo(key) {
-      const d = Object.hasOwn(window.WAYSLATE_HERO_DEMOS, key) ? window.WAYSLATE_HERO_DEMOS[key] : null;
-      if (!d || !termEl) return;
-      activeDemo = key;
-      termEl.innerHTML = d.html;
-      if (metaEl) metaEl.textContent = d.meta;
-      if (copyBtn) {
-        const lbl = d.copyLabel || "COPY CMD";
-        copyBtn.dataset.origLabel = lbl;
-        clearTimeout(copyBtn._copyTimer);
-        copyBtn.textContent = lbl;
-      }
-      tabs.forEach(t => {
-        const active = t.dataset.demo === key;
-        t.classList.toggle("active", active);
-        t.setAttribute("aria-selected", String(active));
-        t.setAttribute("tabindex", active ? "0" : "-1");
-        if (active) termEl.setAttribute("aria-labelledby", t.id);
-      });
-    }
-
-    bindTabs(tabs, tab => renderDemo(tab.dataset.demo));
-
-    if (copyBtn) {
-      copyBtn.addEventListener("click", () => {
-        const d = window.WAYSLATE_HERO_DEMOS[activeDemo];
-        if (d) copyText(d.cmd, copyBtn);
-      });
-    }
-    renderDemo("chat");
-
+  /* 3. HOME PAGE INSTALLATION */
+  if (pageType === "home") {
     const installers = document.querySelectorAll("[data-install]");
     const installCommand = document.getElementById("installCommand");
     installers.forEach(button => {
@@ -162,93 +106,6 @@
         }
       });
     });
-
-    const marqueeToggle = document.getElementById("marqueeToggle");
-    const marqueeStack = document.getElementById("marqueeStack");
-    if (marqueeToggle && marqueeStack) {
-      marqueeToggle.addEventListener("click", () => {
-        const paused = marqueeStack.classList.toggle("is-paused");
-        marqueeToggle.setAttribute("aria-pressed", String(paused));
-        marqueeToggle.textContent = paused ? "Resume motion" : "Pause motion";
-      });
-    }
-
-    const demoVideo = document.getElementById("demoVideo");
-    const demoToggle = document.getElementById("demoVideoToggle");
-    const demoRestart = document.getElementById("demoVideoRestart");
-    const demoTitle = document.getElementById("demoVideoTitle");
-    const demoSummary = document.getElementById("demoVideoSummary");
-    const demoCmd = document.getElementById("demoVideoCmd");
-    const demoTabs = Array.from(document.querySelectorAll(".demo-tab"));
-    if (demoVideo && demoToggle) {
-      let userPaused = reducedMotion;
-      const syncVideoBtn = () => {
-        const paused = demoVideo.paused;
-        demoToggle.textContent = paused ? "Play" : "Pause";
-      };
-      bindTabs(demoTabs, tab => {
-        if (tab.getAttribute("aria-selected") === "true") return;
-        document.getElementById("demoPanel").setAttribute("aria-labelledby", tab.id);
-        demoTabs.forEach(t => {
-          const active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.tabIndex = active ? 0 : -1;
-          t.setAttribute("aria-selected", String(active));
-        });
-        const nextSrc = tab.getAttribute("data-src");
-        const nextPoster = tab.getAttribute("data-poster");
-        const nextTitle = tab.getAttribute("data-title");
-        const nextSummary = tab.getAttribute("data-summary");
-        const nextCmd = tab.getAttribute("data-cmd");
-        const nextAria = tab.getAttribute("data-aria");
-        if (nextPoster) demoVideo.setAttribute("poster", nextPoster);
-        if (nextAria) demoVideo.setAttribute("aria-label", nextAria);
-        if (demoTitle && nextTitle) demoTitle.textContent = nextTitle;
-        if (demoSummary && nextSummary) demoSummary.textContent = nextSummary;
-        if (demoCmd && nextCmd) demoCmd.textContent = nextCmd;
-        if (nextSrc && demoVideo.getAttribute("src") !== nextSrc) {
-          demoVideo.setAttribute("src", nextSrc);
-          demoVideo.load();
-        }
-        if (!userPaused && !reducedMotion) demoVideo.play().catch(() => {});
-        syncVideoBtn();
-      });
-
-      if (demoRestart) {
-        demoRestart.addEventListener("click", () => {
-          demoVideo.currentTime = 0;
-          userPaused = false;
-          demoVideo.play().catch(() => {});
-          syncVideoBtn();
-        });
-      }
-
-      demoToggle.addEventListener("click", () => {
-        if (demoVideo.paused) {
-          userPaused = false;
-          demoVideo.play().catch(() => {});
-        } else {
-          userPaused = true;
-          demoVideo.pause();
-        }
-        syncVideoBtn();
-      });
-      demoVideo.addEventListener("play", syncVideoBtn);
-      demoVideo.addEventListener("pause", syncVideoBtn);
-      if (!reducedMotion && "IntersectionObserver" in window) {
-        const vidObs = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting && !userPaused) {
-              demoVideo.play().catch(() => {});
-            } else if (!entry.isIntersecting && !demoVideo.paused) {
-              demoVideo.pause();
-            }
-          });
-        }, { threshold: 0.25 });
-        vidObs.observe(demoVideo);
-      }
-      syncVideoBtn();
-    }
   }
 
   /* 4. GHOSTTY-STYLE DOCUMENTATION ENGINE (docs.html) */
@@ -671,7 +528,7 @@
     }
   });
 
-  /* 6. PROGRESSIVE SCROLL REVEAL & SUBTLE READING PROGRESS BAR (fail-open) */
+  /* 6. DOCUMENTATION READING PROGRESS */
   const progressBar = document.getElementById("scrollProgress");
   if (progressBar) {
     const updateProgress = () => {
@@ -682,28 +539,5 @@
     window.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
     updateProgress();
-  }
-
-  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
-  if (!reducedMotion && "IntersectionObserver" in window && revealNodes.length) {
-    document.documentElement.classList.add("reveal-ready");
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
-
-    revealNodes.forEach(node => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
-        node.classList.add("is-visible");
-      } else {
-        observer.observe(node);
-      }
-    });
-  } else {
-    revealNodes.forEach(node => node.classList.add("is-visible"));
   }
 })();

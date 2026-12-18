@@ -3,95 +3,6 @@
    Grounded in Wayslate 0.16.1 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
-window.WAYSLATE_HERO_DEMOS = {
-  nextday: {
-    cmd: "Continue from AI_BOOTSTRAP in my workspace folder.",
-    copyLabel: "COPY PROMPT",
-    meta: "DAY 2 · SWITCHED FROM CLAUDE TO CODEX · PER-TURN CONTEXT + AUTO-SKILL",
-    html: `<span class="t-amber">USER (next day, new session in Codex after working in Claude):</span>
-<span class="t-cmd">"Continue from AI_BOOTSTRAP in my workspace folder."</span>
-
-<span class="t-dim">[entry]</span> Read AI_BOOTSTRAP + RULES + CONTEXT <span class="t-ok">(yesterday's last turn loaded)</span>
-<span class="t-dim">[lang]</span>  Detected user language: <span class="t-cyan">auto</span> (global rules stay in English)
-<span class="t-dim">[work]</span>  Completed monthly receipt check against live sheet (rev_94812)
-
-<span class="t-ok">CONTEXT UPDATED (material turn delta):</span>
-  Next step -&gt; Review annual insurance renewal before Friday.
-
-<span class="t-amber">PROACTIVE AGENT SUGGESTION:</span>
-  1. You corrected tax-category mapping twice. Save it to <span class="t-cmd">RULES</span>?
-  2. This monthly reconciliation ran twice. Forge a reusable
-     <span class="t-cmd">monthly-reconcile</span> skill in <span class="t-cmd">SKILLS/</span>?
-
-<span class="t-cyan">USER:</span> "Yes, save both." <span class="t-ok">OK Saved &amp; active for future sessions.</span>`
-  },
-  chat: {
-    cmd: "Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md\nhttps://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md",
-    copyLabel: "COPY PROMPT",
-    meta: "LEVEL 1 · ANY WEB AI · ANY TOPIC · ANY STORAGE · AUTO LANGUAGE",
-    html: `<span class="t-amber">YOU · ANY WEB AI CONNECTED TO YOUR STORAGE</span>
-<span class="t-cmd">"Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTORS.md</span>
-<span class="t-cmd">https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md"</span>
-
-<span class="t-dim">[ai]</span> Read all 5 raw Wayslate files (core protocol + 31-skill index).
-<span class="t-dim">[ai]</span> Language detected: <span class="t-cyan">auto (matches your messages)</span>
-<span class="t-dim">[ai]</span> Topic &amp; storage: <span class="t-cyan">asks once if omitted, then adapts to your domain</span>
-
-<span class="t-ok">CREATED IN YOUR CHOSEN STORAGE</span>
-  <span class="t-box">├── AI_BOOTSTRAP</span>  <span class="t-dim">(Entry rules + raw upstream &amp; skill index links)</span>
-  <span class="t-box">├── RULES</span>         <span class="t-dim">(Domain standing rules, owner-approved)</span>
-  <span class="t-box">├── CONTEXT</span>       <span class="t-dim">(Living state + active tracks)</span>
-  <span class="t-box">├── Skills/</span>       <span class="t-dim">(INDEX + 1 domain starter skill)</span>
-  <span class="t-box">└── Proposals/</span>    <span class="t-dim">(QUEUE log for drafts &amp; live-file edits)</span>
-
-<span class="t-ok">READY.</span> <span class="t-dim">Tomorrow in any other AI, just point it to AI_BOOTSTRAP.</span>
-<span class="t-dim">Need deterministic gates? Connect via wayslate mcp, wayslate.pyz, or CLI.</span>`
-  },
-  ask: {
-    cmd: "pipx install wayslate && wayslate start ~/my-project",
-    copyLabel: "COPY INSTALL CMD",
-    meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.16.1</span> <span class="t-dim">(0 runtime dependencies)</span>
-<span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
-<span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
-<span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
-
-<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask "What are our deployment invariants?"</span>
-<span class="t-cyan">PACK STATUS:</span> <span class="t-ok">CURRENT</span> (SHA-256 verified citations)
-  <span class="t-amber">[C1]</span> core/FRAMEWORK.md#L30-L44       (sha256:2f71c4a9)
-       MODEL_MEMORY != PROJECT_MEMORY; CLAIM_STRENGTH &lt;= EVIDENCE_STRENGTH
-  <span class="t-amber">[C2]</span> core/CORE_RULES.md#L19-L24      (sha256:9b1e02d1)
-       Start technical work in MODE = AUDIT; persist before claiming done.
-
-<span class="t-prompt">$</span> <span class="t-cmd">wayslate ask --check draft-answer.md</span>
-<span class="t-ok">EVIDENCE_GATE=PASS</span> <span class="t-dim">(citation coverage verified against CURRENT sources)</span>`
-  },
-  team: {
-    cmd: "wayslate check . && wayslate replay",
-    copyLabel: "COPY CMD",
-    meta: "LEVEL 3 · TEAMS & PROMOTION · DETERMINISTIC GATES & REPLAY",
-    html: `<span class="t-prompt">$</span> <span class="t-cmd">wayslate check . && wayslate replay</span>
-<span class="t-ok">WAYSLATE_CHECK=PASS</span> (4 checks)
-  - manifest_check.py : <span class="t-ok">OK</span> (31 surfaces, 57 dispositions, 0 leaks)
-  - route_context.py  : <span class="t-ok">OK</span> (CONTEXT.toml deterministic)
-  - context_lint.py   : <span class="t-ok">OK</span> (headers, markers, UTF-8/LF clean)
-  - context_doctor.py : <span class="t-ok">OK</span> (0 dangling links, 0 stale epochs)
-
-<span class="t-dim">[replay]</span> Running 8 canonical adversarial invariants...
-  case-01 authority_separation       <span class="t-ok">PASS</span>
-  case-02 freshness_stale_external   <span class="t-ok">PASS</span>
-  case-03 evidence_claim_gate        <span class="t-ok">PASS</span>
-  case-04 privacy_boundary           <span class="t-ok">PASS</span>
-  case-08 acl_cross_user_isolation   <span class="t-ok">PASS</span>
-<span class="t-ok">OK: 8/8 replay cases passed</span>`
-  }
-};
-
 window.WAYSLATE_DOCS_NAV = [
   {
     group: "GETTING STARTED",
@@ -155,10 +66,10 @@ window.WAYSLATE_DOCS_PAGES = {
       </div>
 
       <h2>Step 1: Paste the general-purpose 5-URL prompt in your language</h2>
-      <p>Open ChatGPT, Gemini, or Claude connected to your chosen storage (Google Drive, Notion, Dropbox, or a folder). You can mention your topic and storage right away or let the AI ask you. Keep all five raw links so your AI can open each file directly.</p>
+      <p>Use an assistant that can read the five links below. Give it access to a project folder or share files manually. If it cannot write to your folder, save the changes it suggests yourself.</p>
       <div class="code-block prompt-block">
         <div class="code-head"><span>English // General-purpose (any topic, any storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
-        <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and storage if I did not specify them):
+        <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and where I want to store it if I did not specify them):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/PROACTIVE_LOOP.md
