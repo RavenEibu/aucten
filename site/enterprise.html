@@ -22,24 +22,31 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="enterprise">
-  <header class="masthead wrap">
-    <a class="brand-link" href="index.html">
-      <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="">
-      <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="">
-      <span>WAYSLATE</span>
-    </a>
-    <nav aria-label="Primary">
-      <a href="index.html">Overview</a>
-      <a href="index.html#privacy">Privacy</a>
-      <a href="docs.html#team-mode">Team guide</a>
-    </nav>
-    <div class="tools">
-      <button type="button" id="openSearch" aria-label="Search documentation" title="Search docs (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-      <button type="button" id="themeToggle" aria-label="Toggle theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"/></svg></button>
-      <a href="https://github.com/RavenEibu/wayslate">GitHub ↗</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand-link" aria-label="Wayslate home" href="index.html">
+        <img class="logo-dark" src="assets/brand/wayslate-emblem-white-transparent.png" alt="">
+        <img class="logo-light" src="assets/brand/wayslate-emblem-black-transparent.png" alt="">
+        <span>WAYSLATE</span>
+      </a>
+      <button type="button" id="siteMenu" aria-expanded="false" aria-controls="siteNav">Menu</button>
+      <nav id="siteNav" aria-label="Primary">
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#demos">Examples</a>
+        <a href="index.html#quickstart">Get started</a>
+        <a href="docs.html#start-with-ai">Docs</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="enterprise.html">For companies</a>
+        <a href="https://github.com/RavenEibu/wayslate">GitHub ↗</a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="openSearch" aria-label="Search documentation" title="Search docs (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        <button type="button" id="themeToggle" aria-label="Toggle theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2m11.6 11.6L20 20M4 20l2.2-2.2M17.8 6.2 20 4"/></svg></button>
+      </div>
     </div>
   </header>
-  <main class="wrap company">
+  <main id="main" tabindex="-1" class="wrap company">
     <h1>Wayslate for companies</h1>
     <p>Give your team shared project rules and a way to review changes, even when people use different AI tools.</p>
     <section>
@@ -77,6 +84,27 @@
     </section>
     <a href="index.html">← Back to Wayslate</a>
   </main>
+
+  <footer id="support-enterprise">
+    <div class="wrap">
+      <a href="docs.html#brand" aria-label="Wayslate identity">
+        <img class="logo-light" src="assets/brand/wayslate-wordmark-black-transparent.png" alt="Wayslate">
+        <img class="logo-dark" src="assets/brand/wayslate-wordmark-white-transparent.png" alt="Wayslate">
+      </a>
+      <div>
+        <p>Support independent development</p>
+        <nav aria-label="Support and source">
+          <a href="docs.html#start-with-ai">Docs</a>
+          <a href="index.html#privacy">Privacy</a>
+          <a href="https://ko-fi.com/raveneibu" target="_blank" rel="noopener">Ko-fi</a>
+          <a href="https://cafecito.app/raveneibu" target="_blank" rel="noopener">Cafecito</a>
+          <a href="enterprise.html">For companies</a>
+          <a href="https://github.com/RavenEibu/wayslate/blob/main/LICENSE">Apache 2.0</a>
+          <a href="https://github.com/RavenEibu/wayslate" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
 
   <!-- GLOBAL SEARCH DIALOG (Ctrl+K) -->
   <dialog class="search-dialog" id="searchModal" aria-label="Search Wayslate documentation">

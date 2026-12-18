@@ -27,7 +27,6 @@
     root.dataset.theme = theme;
     if (themeBtn) {
       const next = theme === "dark" ? "light" : "dark";
-      if (pageType === "docs") themeBtn.textContent = theme.toUpperCase();
       themeBtn.setAttribute("aria-label", `${theme} theme. Switch to ${next} theme`);
     }
     if (persist) {
@@ -108,7 +107,55 @@
     });
   }
 
-  /* 4. GHOSTTY-STYLE DOCUMENTATION ENGINE (docs.html) */
+  /* Shared navigation. Only the manual uses a second, independent index. */
+  const siteMenu = document.getElementById("siteMenu");
+  const siteNav = document.getElementById("siteNav");
+  const compact = window.matchMedia("(max-width: 1100px)");
+
+  function closeMenu(restoreFocus = false) {
+    siteMenu.setAttribute("aria-expanded", "false");
+    if (restoreFocus) siteMenu.focus();
+  }
+
+  siteMenu.addEventListener("click", () => {
+    closeSidebar(false);
+    const opening = siteMenu.getAttribute("aria-expanded") !== "true";
+    siteMenu.setAttribute("aria-expanded", String(opening));
+  });
+  compact.addEventListener("change", () => {
+    closeMenu(compact.matches && siteNav.contains(document.activeElement));
+  });
+  document.addEventListener("focusin", e => {
+    if (e.target !== siteMenu && !siteNav.contains(e.target)) closeMenu();
+  });
+  document.addEventListener("click", e => {
+    if (e.target !== siteMenu) closeMenu();
+  });
+  document.querySelector(".skip").addEventListener("click", e => {
+    // The documentation router owns the URL fragment.
+    e.preventDefault();
+    const main = document.querySelector("main");
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ behavior: "instant" });
+  });
+
+  if (pageType === "home") {
+    const sections = [...siteNav.querySelectorAll('a[href^="index.html#"]')];
+    // Keep section jumps on the current document, including the /wayslate/ URL.
+    sections.forEach(link => link.setAttribute("href", link.hash));
+    const markSection = () => {
+      sections.forEach(link => {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    markSection();
+    window.addEventListener("hashchange", markSection);
+  } else {
+    siteNav.querySelector('a[href^="' + pageType + '.html"]').setAttribute("aria-current", "page");
+  }
+
+  /* 4. DOCUMENTATION ENGINE (docs.html) */
   const flatItems = [];
   if (window.WAYSLATE_DOCS_NAV) {
     window.WAYSLATE_DOCS_NAV.forEach(sec => {
@@ -141,7 +188,6 @@
     const content = document.getElementById("docContent");
     const tocList = document.getElementById("docToc");
     const menuBtn = document.getElementById("menuToggle");
-    const topNavLinks = Array.from(document.querySelectorAll(".topbar-nav .nav-link"));
     let currentPageId = null;
     sidebarRef = sidebar;
     menuBtnRef = menuBtn;
@@ -195,8 +241,9 @@
     let currentTocId = null;
     let activeHeadings = [];
 
-    function slugify(str) {
-      return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    function headingSlug(heading) {
+      // Existing bookmarks survive changes to the visible heading.
+      return heading.dataset.slug || heading.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
     }
 
     function setActiveToc(hid) {
@@ -210,24 +257,11 @@
       });
     }
 
-    function syncTopNav(pageId) {
-      let target = "start-with-ai";
-      if (pageId === "execution-modes") target = "execution-modes";
-      else if (pageId.startsWith("storage-")) target = "storage-overview";
-      else if (pageId === "cli-reference") target = "cli-reference";
-      else if (pageId === "brand") target = "brand";
-      topNavLinks.forEach(a => {
-        const href = a.getAttribute("href") || "";
-        a.classList.toggle("active", href.endsWith("#" + target));
-      });
-    }
-
     function renderDoc(id, sectionSlug, moveFocus) {
       const pageId = Object.hasOwn(window.WAYSLATE_DOCS_PAGES, id) ? id : "start-with-ai";
       const page = window.WAYSLATE_DOCS_PAGES[pageId];
       currentPageId = pageId;
       document.title = `${page.title}: WAYSLATE Docs`;
-      syncTopNav(pageId);
 
       const idx = flatItems.findIndex(x => x.id === pageId);
       const prev = idx > 0 ? flatItems[idx - 1] : null;
@@ -261,7 +295,7 @@
       activeHeadings = headings;
       const usedIds = new Set();
       headings.forEach(h => {
-        let hid = slugify(h.textContent);
+        let hid = headingSlug(h);
         if (usedIds.has(hid)) hid += "-" + usedIds.size;
         usedIds.add(hid);
         h.id = "sec-" + hid;
@@ -343,7 +377,7 @@
           const template = document.createElement("template");
           template.innerHTML = window.WAYSLATE_DOCS_PAGES[item.id].html;
           return Array.from(template.content.querySelectorAll("h2, h3"))
-            .some(h => "sec-" + slugify(h.textContent) === raw);
+            .some(h => "sec-" + headingSlug(h) === raw);
         });
         renderDoc(owner?.id || "start-with-ai", raw, isUserNav);
         return;
@@ -449,6 +483,7 @@
 
   function openSearch() {
     if (!modal || isModalOpen()) return;
+    if (siteNav.contains(document.activeElement) && compact.matches) closeMenu(true);
     lastTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : openSearchBtn;
     if (typeof modal.showModal === "function") modal.showModal();
     else modal.classList.add("open");
@@ -520,6 +555,7 @@
       else openSearch();
     } else if (e.key === "Escape") {
       if (isModalOpen()) closeSearch(true);
+      else if (siteMenu.getAttribute("aria-expanded") === "true") closeMenu(true);
       else closeSidebar(true);
     } else if (e.key === "/" && !isModalOpen() &&
                !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {

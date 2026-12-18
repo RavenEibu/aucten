@@ -7,7 +7,7 @@ window.WAYSLATE_DOCS_NAV = [
   {
     group: "GETTING STARTED",
     items: [
-      { id: "start-with-ai", title: "Start with Any AI (No CLI)" },
+      { id: "start-with-ai", title: "Get started in a chat" },
       { id: "about", title: "About & Origin" },
       { id: "quickstart", title: "CLI Quickstart (1 Minute)" },
       { id: "installation", title: "Installation & Home Layout" }
@@ -57,18 +57,13 @@ window.WAYSLATE_DOCS_NAV = [
 window.WAYSLATE_DOCS_PAGES = {
   "start-with-ai": {
     group: "GETTING STARTED",
-    title: "Start with Any AI (No CLI)",
+    title: "Get started in a chat",
     lead: "Give your AI a folder for project rules, decisions and next steps. You can pick up the work in a different chat without copying the conversation.",
     html: `
-      <div class="callout invariant">
-        <div class="callout-title">HOW WAYSLATE RUNS EVERYWHERE (SAME 5 FILES)</div>
-        <p>In a pure web chat without CLI or MCP, Wayslate runs in <strong>portable protocol mode</strong> (same 5 surfaces, rules, proactive loop, and direct raw URLs to all 35 active skills via <code>SKILLS_INDEX.md</code>). Whenever you want deterministic code gates (offline SQLite FTS5 <code>ask</code>, literal <code>slice</code>, HMAC <code>privacy-check</code>, <code>replay</code>), connect via <code>wayslate mcp</code>, run the single-file <code>wayslate.pyz</code> zipapp, or install the local CLI with zero migration.</p>
-      </div>
-
-      <h2>Step 1: Paste the general-purpose 5-URL prompt in your language</h2>
-      <p>Use an assistant that can read the five links below. Give it access to a project folder or share files manually. If it cannot write to your folder, save the changes it suggests yourself.</p>
+      <h2 data-slug="step-1-paste-the-general-purpose-5-url-prompt-in-your-language">1. Paste the setup prompt</h2>
+      <p>Choose a chat that can open the five public links below. They point to Wayslate’s instructions and list of skills. You can start without installing anything.</p>
       <div class="code-block prompt-block">
-        <div class="code-head"><span>English // General-purpose (any topic, any storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <div class="code-head"><span>English</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
         <pre><code>Read these Wayslate files and set up my workspace (ask me for the topic and where I want to store it if I did not specify them):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
@@ -77,7 +72,7 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/STORAGE_CONNECTOR
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code></pre>
       </div>
       <div class="code-block prompt-block">
-        <div class="code-head"><span>Español // Generalista (cualquier tema, cualquier storage)</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <div class="code-head"><span>Español</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
         <pre><code>Leé estos archivos de Wayslate y armame mi espacio de trabajo (preguntame el tema y dónde guardarlo si no te lo dije):
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/START_WITH_AI.md
 https://raw.githubusercontent.com/RavenEibu/wayslate/main/core/CORE_RULES.md
@@ -90,33 +85,34 @@ https://raw.githubusercontent.com/RavenEibu/wayslate/main/SKILLS_INDEX.md</code>
         <p>Write the first line in your own language. Wayslate follows the language you use in chat.</p>
       </div>
 
-      <h2>Step 2: Full framework read, minimal questions</h2>
-      <p>The AI fetches the canonical raw core files (<code>CORE_RULES.md</code>, <code>PROACTIVE_LOOP.md</code>, <code>STORAGE_CONNECTORS.md</code>), detects your language automatically, and asks only what you did not already specify. If you already named your topic and storage, it creates the workspace right away.</p>
+      <h2 data-slug="step-2-full-framework-read-minimal-questions">2. Choose where to save your work</h2>
+      <p>Tell the assistant your project’s name and where to keep the files. Give it access to that folder or share the files manually. If it can’t write to the folder, save the suggested changes yourself.</p>
 
-      <h2>Step 3: The AI creates 5 populated native items (no empty stubs)</h2>
-      <div class="doc-table-wrap">
-        <table>
-          <thead><tr><th>Item</th><th>Google Drive / Notion / Folder</th><th>Role</th></tr></thead>
-          <tbody>
-            <tr><td><code>AI_BOOTSTRAP</code></td><td>Google Doc / Notion page / <code>AI_BOOTSTRAP.md</code></td><td>Complete entry contract, folder routing map, and raw Wayslate reference links.</td></tr>
-            <tr><td><code>RULES</code></td><td>Google Doc / Notion page / <code>RULES.md</code></td><td>Domain-tailored standing rules, updated proactively when you confirm.</td></tr>
-            <tr><td><code>CONTEXT</code></td><td>Google Doc / Notion page / <code>CONTEXT.md</code></td><td>Living snapshot with active tracks, sources, blockers, and next step updated per material turn.</td></tr>
-            <tr><td><code>SKILLS</code></td><td>Subfolder <code>Skills/</code> + <code>INDEX</code> + 1 starter skill</td><td>Reusable workflows seeded with one concrete domain skill and improved as tasks repeat.</td></tr>
-            <tr><td><code>PROPOSALS</code></td><td>Subfolder <code>Proposals/</code> + <code>QUEUE</code> log</td><td>Working staging queue for drafts, live-file edits, or team promotion candidates.</td></tr>
-          </tbody>
-        </table>
+      <h2 data-slug="step-3-the-ai-creates-5-populated-native-items-no-empty-stubs">3. Check your workspace</h2>
+      <p>Look for these five items in your folder. Depending on your storage, they may be files, pages or folders.</p>
+      <ul>
+        <li><code>AI_BOOTSTRAP</code> tells the next assistant where to begin.</li>
+        <li><code>RULES</code> holds the preferences you’ve approved.</li>
+        <li><code>CONTEXT</code> records decisions, open questions and next steps.</li>
+        <li><code>SKILLS</code> describes how to repeat a task.</li>
+        <li><code>PROPOSALS</code> keeps suggested changes for your review.</li>
+      </ul>
+
+      <h2 data-slug="step-4-continue-from-any-chat-or-ai-later">4. Resume in a new chat</h2>
+      <p>Share the same workspace with the assistant you choose. Try asking it to pick up the project.</p>
+      <div class="code-block prompt-block">
+        <div class="code-head"><span>Resume work</span><button class="copy-mini" data-copy aria-live="polite">Copy prompt</button></div>
+        <pre><code>Read AI_BOOTSTRAP in my project folder and follow its instructions. What did we decide last time, and what should we do next?</code></pre>
       </div>
-
-      <h2>Step 4: Continue from any chat or AI later</h2>
-      <p>When you open a new chat tomorrow (even in a different provider), point it to <code>AI_BOOTSTRAP</code> in that folder. Your rules, decisions, and links to live spreadsheets are already there.</p>
 
       <h2>Growing to multiple tasks and teammates</h2>
       <ul>
-        <li><strong>Multiple tasks in one workspace:</strong> Add a <code>Tasks/</code> folder (or child pages in Notion / Docs in Drive) with one compact capsule per task and list only active task links inside <code>CONTEXT</code>. The AI loads only the active task and never mixes state across tasks.</li>
-        <li><strong>Sharing with teammates:</strong> Keep shared team truth in the shared folder or repository and personal notes/credentials in each person&rsquo;s own private space. Rule edits and live changes go through <code>PROPOSALS</code> (or per-user PR/MR branches in Git) before becoming team truth.</li>
+        <li>Keep separate notes for each task and link the active ones from <code>CONTEXT</code>.</li>
+        <li>Keep personal notes separate from shared files. Ask your team to review changes to shared rules before adopting them. See the <a href="#team-mode">team guide</a>.</li>
       </ul>
 
-      <h2>When you want more (optional)</h2>
+      <h2 data-slug="when-you-want-more-optional">Optional tools</h2>
+      <p>For offline search and checks, use the <a href="#quickstart">command-line tools</a>, the portable <code>wayslate.pyz</code> file or an MCP client with the same workspace.</p>
       <ul>
         <li><strong>Level 2 (CLI):</strong> Run <code>wayslate start</code> to add local offline search (<code>wayslate ask</code>), secret scanning on lessons (<code>wayslate learn</code>), and 35 active skills + 99 catalog skills.</li>
         <li><strong>Level 3 (Power &amp; Teams):</strong> Enable deterministic <code>CONTEXT.toml</code> routing, cooperative Git branches, privacy projection, and 8 replay invariants.</li>
