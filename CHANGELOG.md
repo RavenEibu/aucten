@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0
+
+- **Passive update detection (default for all users):**
+  - Added non-blocking passive update detection (`wayslate rollout --check-update [REPO]` and `wayslate check --check-updates`): compares a consumer workspace's `framework/upstream.lock.json` (or `CONTEXT.toml` `[framework]`) against the latest Wayslate version (local kit or optional upstream check with short timeout; fails open / silent when offline so it never blocks work).
+  - Updated `core/PROACTIVE_LOOP.md` and `modules/skills-learning/skills/rollout-upgrade/SKILL.md` so any AI (including web chats with no CLI) notices when a workspace is behind the latest Wayslate release and offers a one-line upgrade prompt in plain language.
+- **Release rollout updater (`wayslate rollout`):**
+  - Added `contracts/adoption-registry.schema.json`, stdlib-only `tools/rollout_upgrade.py`, CLI command `wayslate rollout`, portable skill `modules/skills-learning/skills/rollout-upgrade/SKILL.md`, and documentation in `docs/rollout.md`.
+  - Enforces a strict allowlist (`status: "active"` and `excluded: false`) plus scope and regex exclusion barriers; never touches unregistered, archived, or excluded repositories.
+  - Supports multi-version jumps by collecting intermediate `CHANGELOG.md` upgrade notes in ascending SemVer order, temporary-clone fallback for repositories without a local checkout (`PENDING_NO_CLONE` on clone failure), framework-only updates that preserve consumer content and flag local-edit conflicts, per-repo `merge_policy` (`pr_only` default vs explicit `auto_merge`), and registry updates with Markdown/JSON rollout reports.
+
 ## 0.14.1
 
 - **Plain language by default & generalist skills:**

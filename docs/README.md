@@ -29,6 +29,7 @@ Choose the path that matches how you use Wayslate. Every level builds on the sam
 | Local SQLite FTS5 / BM25 index and cited context packs (`wayslate index`, `wayslate ask`) | [`docs/knowledge.md`](knowledge.md) |
 | English canonical rules + per-user automatic language detection (`wayslate lang`) | [`docs/i18n.md`](i18n.md) |
 | Cooperative per-user Git branches, hooks, receipts, and human merge gates | [`modules/team/README.md`](../modules/team/README.md) |
+| Release rollout updater for registered consumer repositories (`wayslate rollout`) | [`docs/rollout.md`](rollout.md) |
 
 ## 4. Reference & Traceability
 
