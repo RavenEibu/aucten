@@ -1,6 +1,6 @@
 /* ============================================================================
    WAYSLATE DOCUMENTATION CORPUS
-   Grounded in Wayslate 0.12.0 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
+   Grounded in Wayslate 0.13.0 (CLI, MCP server, wayslate.pyz) + BYO-Storage Connectors.
    ============================================================================ */
 
 window.WAYSLATE_HERO_DEMOS = {
@@ -56,7 +56,7 @@ window.WAYSLATE_HERO_DEMOS = {
     copyLabel: "COPY INSTALL CMD",
     meta: "LEVEL 2 · OPTIONAL CLI · ZERO DEPS · CITED OFFLINE SEARCH",
     html: `<span class="t-prompt">$</span> <span class="t-cmd">pipx install wayslate &amp;&amp; wayslate start ~/my-project</span>
-<span class="t-ok">installed package wayslate 0.12.0</span> <span class="t-dim">(0 runtime dependencies)</span>
+<span class="t-ok">installed package wayslate 0.13.0</span> <span class="t-dim">(0 runtime dependencies)</span>
 <span class="t-dim">[start]</span> wrote AI_BOOTSTRAP.md, AGENTS.md, CLAUDE.md, GEMINI.md, CONTEXT.toml
 <span class="t-dim">[index]</span> SQLite FTS5 rebuilt in 0.14s (local cache, offline)
 <span class="t-ok">WAYSLATE_CHECK=PASS</span> <span class="t-dim">(wayslate doctor . -&gt; 0 findings)</span>
@@ -246,7 +246,7 @@ AUTOLEARNING != ACCUMULATE_DATA</code></pre>
       </ul>
 
       <h2>Status and licensing</h2>
-      <p>Wayslate is at <strong><code>0.12.0</code> (CLI, MCP server, and portable <code>wayslate.pyz</code>)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
+      <p>Wayslate is at <strong><code>0.13.0</code> (CLI, MCP server, and portable <code>wayslate.pyz</code>)</strong> as a source-available pre-1.0 release with all rights reserved (<code>NOTICE.md</code>). At <code>1.0</code>, the core framework will be published under <strong>Apache-2.0</strong> (open core), with team/enterprise editions and curated domain skill packs offered separately.</p>
 
       <h2>Support and enterprise contact</h2>
       <ul>
@@ -909,7 +909,7 @@ language = "auto"</code></pre>
   "cli-reference": {
     group: "REFERENCE",
     title: "CLI & MCP Reference",
-    lead: "All 27 stdlib-only subcommands exposed by wayslate (including wayslate mcp and wayslate.pyz).",
+    lead: "All 30 stdlib-only subcommands exposed by wayslate (including wayslate mcp, where, fleet, team-status, and wayslate.pyz).",
     html: `
       <h2>Daily &amp; MCP commands</h2>
       <div class="doc-table-wrap">
@@ -950,7 +950,10 @@ language = "auto"</code></pre>
           <tbody>
             <tr><td><code>wayslate onboard</code></td><td>Resumable multi-stage onboarding emitting <code>deployment-v2</code> and L0&ndash;L4 blueprints.</td></tr>
             <tr><td><code>wayslate preflight</code></td><td>Topology-aware readiness check (<code>INDIVIDUAL_WORK</code> / <code>GIT_REVIEWED_TEAM</code>).</td></tr>
-            <tr><td><code>wayslate route</code></td><td>Deterministic <code>CONTEXT.toml</code> project/task routing (exit 3 on unknown or ambiguous).</td></tr>
+            <tr><td><code>wayslate route</code></td><td>Deterministic <code>CONTEXT.toml</code> project, <code>[[topics]]</code>, <code>[[specialists]]</code>, and task routing (exit 3 on unknown or ambiguous).</td></tr>
+            <tr><td><code>wayslate where</code></td><td>Read-only host/environment awareness using optional user-configured <code>hosts.toml</code> probes (no hardcoded hosts or shell commands).</td></tr>
+            <tr><td><code>wayslate fleet</code></td><td>Read-only multi-repo dashboard, disk coverage <code>--check</code>, and drift status (<code>FETCH != PULL</code>).</td></tr>
+            <tr><td><code>wayslate team-status</code></td><td>Compare local <code>user/*</code> branches against <code>main</code> and verify monotonic per-user receipts (supports <code>{user}</code> placeholder).</td></tr>
             <tr><td><code>wayslate slice</code></td><td>Deterministic Markdown outline and exact literal section/line extraction with fail-closed <code>--max-bytes</code>.</td></tr>
             <tr><td><code>wayslate doctor</code></td><td>Read-only semantic doctor (links, duplicates, storage connectors, team state, <code>--home</code> health, UTF-8/LF).</td></tr>
             <tr><td><code>wayslate discover</code></td><td>Bounded approved-root discovery emitting enrollment candidates only.</td></tr>
