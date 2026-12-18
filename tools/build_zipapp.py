@@ -28,6 +28,7 @@ ASSET_TREES = (
 EXTRA_ASSETS = (
     "LICENSE",
     "NOTICE.md",
+    "THIRD_PARTY_NOTICES.md",
     "START_WITH_AI.md",
     "SKILLS_INDEX.md",
     "modules/private-state/reconcile.py",

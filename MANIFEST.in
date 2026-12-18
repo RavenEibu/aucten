@@ -1,4 +1,4 @@
-include README.md LICENSE NOTICE.md START_WITH_AI.md SKILLS_INDEX.md AI_BOOTSTRAP.md MANIFEST.toml pyproject.toml setup.py
+include README.md LICENSE NOTICE.md THIRD_PARTY_NOTICES.md START_WITH_AI.md SKILLS_INDEX.md AI_BOOTSTRAP.md MANIFEST.toml pyproject.toml setup.py
 recursive-include core *
 recursive-include contracts *
 recursive-include templates *
