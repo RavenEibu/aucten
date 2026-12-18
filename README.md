@@ -88,7 +88,7 @@ All examples under [`examples/`](examples/README.md) are synthetic and runnable:
 
 Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump straight to a guide:
 
-- **Getting started:** [`START_WITH_AI.md`](START_WITH_AI.md) · [`SKILLS_INDEX.md`](SKILLS_INDEX.md) · [`docs/cli.md`](docs/cli.md) (all 27 CLI commands including `wayslate mcp`)
+- **Getting started:** [`START_WITH_AI.md`](START_WITH_AI.md) · [`SKILLS_INDEX.md`](SKILLS_INDEX.md) · [`docs/cli.md`](docs/cli.md) (all 30 CLI commands including `wayslate mcp`, `where`, `fleet`, and `team-status`)
 - **Core architecture:** [`core/CORE_RULES.md`](core/CORE_RULES.md) · [`core/PROACTIVE_LOOP.md`](core/PROACTIVE_LOOP.md) · [`core/STORAGE_CONNECTORS.md`](core/STORAGE_CONNECTORS.md) · [`core/EXECUTION_TOPOLOGY.md`](core/EXECUTION_TOPOLOGY.md)
 - **Retrieval & language:** [`docs/knowledge.md`](docs/knowledge.md) (SQLite FTS5 / BM25 cited packs) · [`docs/i18n.md`](docs/i18n.md)
 - **Teams & modules:** [`modules/team/README.md`](modules/team/README.md) · [`docs/features-matrix.md`](docs/features-matrix.md)
@@ -101,6 +101,6 @@ Start at the **[Documentation Hub (`docs/README.md`)](docs/README.md)** or jump 
 
 ## Status & License
 
-**Release `0.12.0` (All Rights Reserved):** stdlib-only CLI (27 subcommands), built-in MCP server (`wayslate mcp` over stdio and Streamable HTTP), single-file `wayslate.pyz` zipapp, `SKILLS_INDEX.md` raw-URL directory, Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
+**Release `0.13.0` (All Rights Reserved):** stdlib-only CLI (30 subcommands, including `where`, `fleet`, and `team-status`), built-in MCP server (`wayslate mcp` over stdio and Streamable HTTP), single-file `wayslate.pyz` zipapp, `SKILLS_INDEX.md` raw-URL directory, `[[topics]]` & `[[specialists]]` routing, declarative `storage_boundary` + `seat/wal/`, Gen10 + Gen11 context compiler, 30 active skills + 99-skill MIT catalog, BYO-Storage connectors, zero-CLI cloud start, and automated CI.
 
 Copyright © 2026 Agustín Arce Martínez. All rights reserved. See [`NOTICE.md`](NOTICE.md).

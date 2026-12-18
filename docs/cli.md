@@ -17,7 +17,7 @@ pip install -e .
 
 With `tools/` on `PYTHONPATH`, the equivalent entry point is `python3 -m wayslate`. Use `wayslate <command> --help` for full option details.
 
-## Command overview (27 commands)
+## Command overview (30 commands)
 
 | Group | Commands |
 |---|---|
@@ -25,8 +25,8 @@ With `tools/` on `PYTHONPATH`, the equivalent entry point is `python3 -m wayslat
 | **MCP & portable runtime** | `mcp` (stdio + Streamable HTTP), plus single-file `wayslate.pyz` via `tools/build_zipapp.py` |
 | **Setup & rules** | `init-home`, `init`, `onboard`, `preflight`, `sync`, `lang` |
 | **Skills & learning** | `skills`, `review`, `apply`, `route-log`, `goal`, `index` |
-| **Routing, slicing & diagnostics** | `route`, `slice`, `doctor`, `discover` |
-| **Governance & safety** | `privacy-check`, `plan`, `handoff-check`, `thread`, `clean`, `replay` |
+| **Routing, slicing, fleet & diagnostics** | `route`, `slice`, `doctor`, `discover`, `where`, `fleet` |
+| **Governance, team & safety** | `team-status`, `privacy-check`, `plan`, `handoff-check`, `thread`, `clean`, `replay` |
 
 ## Run Wayslate as an MCP server (`wayslate mcp`)
 
