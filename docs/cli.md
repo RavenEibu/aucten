@@ -17,12 +17,12 @@ pip install -e .
 
 With `tools/` on `PYTHONPATH`, the equivalent entry point is `python3 -m wayslate`. Use `wayslate <command> --help` for full option details.
 
-## Command overview (32 commands)
+## Command overview (33 commands)
 
 | Group | Commands |
 |---|---|
 | **Everyday (8)** | `start`, `ask`, `learn`, `apply`, `check`, `skills`, `goal`, `mcp` |
-| **Setup and team** | `upgrade`, `sync`, `index`, `init-home`, `init`, `lang`, `review`, `where`, `fleet`, `team-status`, `route`, `slice`, `doctor` |
+| **Setup and team** | `upgrade`, `rollout`, `sync`, `index`, `init-home`, `init`, `lang`, `review`, `where`, `fleet`, `team-status`, `route`, `slice`, `doctor` |
 | **Governance** | `gov` groups `plan`, `thread`, `handoff-check`, `preflight`, `onboard`, `privacy-check`, `discover`, `clean`, `replay`, and `route-log`. Each also runs directly. |
 
 Use `team-status --include-remote --remote NAME` to compare local and remote-tracking branches, including divergent namesakes. To write a receipt, check out the matching user branch and increase `--epoch` when changing a previous receipt.
@@ -211,4 +211,5 @@ wayslate doctor . --home-dir ~/custom-wayslate --json
 - `wayslate review (list|nominate|decide|history)`: steward review triage and decision receipts for learning candidates (F-016).
 - `wayslate thread (start|pause|resume|fork|join|block|supersede|list)`: project-bound task thread lifecycle (F-028).
 - `wayslate clean (--plan|--apply)`: explicit exact-file ephemeral workspace cleanup with promote-readback verification (F-033).
+- `wayslate rollout --registry FILE [--projects FILE] [--dry-run] [--update-registry]`: propagate a Wayslate release to allowlisted (`status: "active"`, `excluded: false`) consumer repositories, collecting intermediate `CHANGELOG.md` upgrade notes, preserving consumer-owned files and flagging conflicts, respecting per-repo `merge_policy`, and falling back to temporary clones when a local checkout is missing. [Full rollout guide](rollout.md)
 - `wayslate replay [DIR] [--json]`: behavioral replay harness over canonical sanitized fixtures (F-029).

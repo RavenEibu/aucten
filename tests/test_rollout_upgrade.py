@@ -1,0 +1,339 @@
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import rollout_upgrade  # noqa: E402
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def _init_git_repo(path: Path) -> None:
+    path.mkdir(parents=True, exist_ok=True)
+    _git(path, "init", "-b", "main")
+    _git(path, "config", "user.email", "test@example.invalid")
+    _git(path, "config", "user.name", "Test User")
+
+
+def _make_consumer_repo(
+    path: Path,
+    *,
+    version: str = "0.12.0",
+    commit: str = "01cd973939fe5d85b989630f13561fb7cd3d7ef4",
+    managed_blob: tuple[str, str, str] | None = None,
+) -> None:
+    _init_git_repo(path)
+    (path / "AI_BOOTSTRAP.md").write_text(f"# Bootstrap\n\nUses Wayslate {version}.\n", encoding="utf-8")
+    (path / "context.md").write_text("# Context\n\nConsumer-owned memory.\n", encoding="utf-8")
+    (path / "decisions.md").write_text("# Decisions\n\nD-001: Keep local rules.\n", encoding="utf-8")
+    (path / "CONTEXT.toml").write_text(
+        f"""version = 1
+
+[framework]
+name = "wayslate"
+version = "{version}"
+upstream_ref = "{commit[:7]}"
+upstream_commit = "{commit}"
+license_note = "Pre-release."
+
+[[topics]]
+id = "notes"
+label = "Personal notes"
+""",
+        encoding="utf-8",
+    )
+    lock = {
+        "version": 1,
+        "framework": "wayslate",
+        "framework_version": version,
+        "upstream_repository": "example-org/wayslate",
+        "upstream_branch": "main",
+        "upstream_ref": commit[:7],
+        "upstream_commit": commit,
+        "license_status": "PRE_RELEASE",
+        "adoption": {
+            "status": "ADOPTED_PILOT",
+            "adopted_on": "2026-12-17",
+            "framework_version": version,
+            "framework_ref": commit[:7],
+        },
+    }
+    if managed_blob is not None:
+        rel, content, recorded_sha = managed_blob
+        dst = path / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(content, encoding="utf-8")
+        lock["blobs"] = [{"path": rel, "sha256": recorded_sha}]
+
+    lock_path = path / "framework" / "upstream.lock.json"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+    _git(path, "add", ".")
+    _git(path, "commit", "-m", "initial consumer state")
+
+
+def _make_registry(adoptions: list[dict], *, policy: dict | None = None) -> dict:
+    return {
+        "version": 1,
+        "framework": "wayslate",
+        "updated_at": "2026-12-18",
+        "upstream": {
+            "repository": "example-org/wayslate",
+            "branch": "main",
+            "latest_version": "0.14.0",
+            "latest_commit": "abcdef1234567890abcdef1234567890abcdef12",
+            "license": "APACHE-2.0",
+        },
+        "policy": policy or {
+            "exclude_scopes": ["work", "corporate"],
+            "exclude_patterns": ["^corp-", "secret-ops"],
+            "default_merge_policy": "pr_only",
+        },
+        "adoptions": adoptions,
+    }
+
+
+class TestRolloutUpgrade(unittest.TestCase):
+    def test_changelog_multi_version_jump_ordered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cl = Path(tmp) / "CHANGELOG.md"
+            cl.write_text(
+                """# Changelog
+
+## 0.15.0
+
+- **Upgrade notes**
+  - Run migration 0.15.
+
+## 0.14.0
+
+- **Upgrade notes**
+  - Rebuild knowledge index.
+  - Use --yes for unattended apply.
+
+## 0.13.0
+
+- Add fleet and team-status commands.
+
+## 0.12.0
+
+- Initial pilot release.
+""",
+                encoding="utf-8",
+            )
+            steps = rollout_upgrade.parse_changelog_upgrades(cl, "0.12.0", "0.14.0")
+            self.assertEqual([s["version"] for s in steps], ["0.13.0", "0.14.0"])
+            self.assertEqual(len(steps[1]["upgrade_notes"]), 2)
+            self.assertIn("Rebuild knowledge index.", steps[1]["upgrade_notes"])
+            self.assertTrue(steps[0]["highlights"])
+
+    def test_allowlist_and_exclusions(self):
+        policy = {
+            "exclude_scopes": ["work"],
+            "exclude_patterns": ["^corp-"],
+            "default_merge_policy": "pr_only",
+        }
+        cases = [
+            ({"repository_id": "a", "repository": "u/a", "status": "archived", "scope": "personal", "excluded": False, "merge_policy": "pr_only"}, False, "SKIPPED_INACTIVE"),
+            ({"repository_id": "b", "repository": "u/b", "status": "paused", "scope": "personal", "excluded": False, "merge_policy": "pr_only"}, False, "SKIPPED_INACTIVE"),
+            ({"repository_id": "c", "repository": "u/c", "status": "active", "scope": "team", "excluded": True, "merge_policy": "pr_only"}, False, "SKIPPED_EXCLUDED"),
+            ({"repository_id": "d", "repository": "u/d", "status": "active", "scope": "work", "excluded": False, "merge_policy": "pr_only"}, False, "SKIPPED_EXCLUDED_SCOPE"),
+            ({"repository_id": "corp-ctx", "repository": "u/corp-ctx", "status": "active", "scope": "personal", "excluded": False, "merge_policy": "pr_only"}, False, "SKIPPED_EXCLUDED_PATTERN"),
+            ({"repository_id": "ok", "repository": "u/ok", "status": "active", "scope": "personal", "excluded": False, "merge_policy": "auto_merge"}, True, "ELIGIBLE"),
+        ]
+        for entry, expected_ok, expected_status in cases:
+            ok, status, _ = rollout_upgrade.evaluate_eligibility(entry, policy)
+            self.assertEqual((ok, status), (expected_ok, expected_status))
+
+    def test_apply_preserves_consumer_content_and_flags_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Kit-managed file with local modification in consumer
+            kit_file = ROOT / "core" / "CONVENTIONS.md"
+            original_sha = hashlib.sha256(b"old-upstream-content").hexdigest()
+
+            consumer_ok = root / "consumer-ok"
+            _make_consumer_repo(consumer_ok, version="0.12.0")
+
+            consumer_conflict = root / "consumer-conflict"
+            _make_consumer_repo(
+                consumer_conflict,
+                version="0.12.0",
+                managed_blob=("core/CONVENTIONS.md", "locally edited conventions\n", original_sha),
+            )
+
+            consumer_dirty = root / "consumer-dirty"
+            _make_consumer_repo(consumer_dirty, version="0.12.0")
+            (consumer_dirty / "context.md").write_text("uncommitted edit\n", encoding="utf-8")
+
+            unlisted = root / "unlisted-repo"
+            _make_consumer_repo(unlisted, version="0.12.0")
+
+            reg_path = root / "adoptions.json"
+            reg_data = _make_registry([
+                {
+                    "repository_id": "consumer-ok",
+                    "repository": "example/consumer-ok",
+                    "local_path": str(consumer_ok),
+                    "default_branch": "main",
+                    "status": "active",
+                    "scope": "personal",
+                    "excluded": False,
+                    "merge_policy": "auto_merge",
+                    "adopted_version": "0.12.0",
+                },
+                {
+                    "repository_id": "consumer-conflict",
+                    "repository": "example/consumer-conflict",
+                    "local_path": str(consumer_conflict),
+                    "default_branch": "main",
+                    "status": "active",
+                    "scope": "creative",
+                    "excluded": False,
+                    "merge_policy": "pr_only",
+                    "adopted_version": "0.12.0",
+                },
+                {
+                    "repository_id": "consumer-dirty",
+                    "repository": "example/consumer-dirty",
+                    "local_path": str(consumer_dirty),
+                    "default_branch": "main",
+                    "status": "active",
+                    "scope": "personal",
+                    "excluded": False,
+                    "merge_policy": "pr_only",
+                    "adopted_version": "0.12.0",
+                },
+            ])
+            reg_path.write_text(json.dumps(reg_data, indent=2) + "\n", encoding="utf-8")
+
+            report = rollout_upgrade.run_rollout(
+                reg_path,
+                kit_root=ROOT,
+                target_version="0.14.0",
+                target_commit="abcdef1234567890abcdef1234567890abcdef12",
+                dry_run=False,
+                no_push=True,
+                update_registry=True,
+            )
+            by_id = {r["repository_id"]: r for r in report["results"]}
+
+            # consumer-ok updated cleanly on upgrade branch; consumer-owned files untouched
+            self.assertEqual(by_id["consumer-ok"]["status"], "COMMITTED_LOCAL")
+            self.assertEqual(by_id["consumer-ok"]["branch"], "wayslate/upgrade-0.14.0")
+            self.assertEqual((consumer_ok / "context.md").read_text(encoding="utf-8"), "# Context\n\nConsumer-owned memory.\n")
+            self.assertEqual((consumer_ok / "decisions.md").read_text(encoding="utf-8"), "# Decisions\n\nD-001: Keep local rules.\n")
+            updated_lock = json.loads((consumer_ok / "framework" / "upstream.lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated_lock["framework_version"], "0.14.0")
+            self.assertIn('version = "0.14.0"', (consumer_ok / "CONTEXT.toml").read_text(encoding="utf-8"))
+            self.assertIn('id = "notes"', (consumer_ok / "CONTEXT.toml").read_text(encoding="utf-8"))
+
+            # consumer-conflict preserved local edits and flagged conflict
+            self.assertTrue(by_id["consumer-conflict"]["conflicts"])
+            self.assertEqual(
+                (consumer_conflict / "core" / "CONVENTIONS.md").read_text(encoding="utf-8"),
+                "locally edited conventions\n",
+            )
+            self.assertTrue(kit_file.is_file())
+
+            # consumer-dirty skipped untouched
+            self.assertEqual(by_id["consumer-dirty"]["status"], "SKIPPED_DIRTY")
+
+            # unlisted repo was never touched (still at 0.12.0 on main)
+            unlisted_lock = json.loads((unlisted / "framework" / "upstream.lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(unlisted_lock["framework_version"], "0.12.0")
+
+            # registry updated and still schema-valid
+            reloaded = json.loads(reg_path.read_text(encoding="utf-8"))
+            rollout_upgrade.validate_registry(reloaded, kit_root=ROOT)
+            ok_entry = next(e for e in reloaded["adoptions"] if e["repository_id"] == "consumer-ok")
+            self.assertEqual(ok_entry["adopted_version"], "0.14.0")
+
+    def test_temp_clone_fallback_and_pending_no_clone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Create a source repo and bare remote to simulate missing local clone
+            src = root / "remote-src"
+            _make_consumer_repo(src, version="0.12.0")
+            bare = root / "remote.git"
+            _git(root, "clone", "--bare", str(src), str(bare))
+
+            reg_path = root / "adoptions.json"
+            reg_data = _make_registry([
+                {
+                    "repository_id": "remote-only",
+                    "repository": "example/remote-only",
+                    "clone_url": str(bare),
+                    "default_branch": "main",
+                    "status": "active",
+                    "scope": "personal",
+                    "excluded": False,
+                    "merge_policy": "pr_only",
+                    "adopted_version": "0.12.0",
+                },
+                {
+                    "repository_id": "unreachable-repo",
+                    "repository": "example/unreachable-repo",
+                    "clone_url": str(root / "does-not-exist.git"),
+                    "default_branch": "main",
+                    "status": "active",
+                    "scope": "personal",
+                    "excluded": False,
+                    "merge_policy": "pr_only",
+                    "adopted_version": "0.12.0",
+                },
+            ])
+            reg_path.write_text(json.dumps(reg_data, indent=2) + "\n", encoding="utf-8")
+
+            report = rollout_upgrade.run_rollout(
+                reg_path,
+                kit_root=ROOT,
+                target_version="0.14.0",
+                target_commit="abcdef1234567890abcdef1234567890abcdef12",
+                dry_run=True,
+            )
+            by_id = {r["repository_id"]: r for r in report["results"]}
+            self.assertEqual(by_id["remote-only"]["status"], "WOULD_OPEN_PR")
+            self.assertTrue(by_id["remote-only"]["used_temp_clone"])
+            self.assertEqual(by_id["remote-only"]["previous_version"], "0.12.0")
+            self.assertEqual(by_id["unreachable-repo"]["status"], "PENDING_NO_CLONE")
+
+    def test_markdown_report_contains_required_columns(self):
+        report = {
+            "dry_run": True,
+            "registry": "/tmp/adoptions.json",
+            "target": {"version": "0.14.0", "ref": "abcdef1", "commit": "abcdef1234567"},
+            "results": [
+                {
+                    "repository_id": "demo",
+                    "previous_version": "0.12.0",
+                    "target_version": "0.14.0",
+                    "merge_policy": "pr_only",
+                    "status": "WOULD_OPEN_PR",
+                    "pr": "",
+                    "pending": ["Review README.md"],
+                    "upgrade_notes": [{"version": "0.14.0", "upgrade_notes": ["Rebuild index."], "highlights": []}],
+                }
+            ],
+        }
+        md = rollout_upgrade.format_markdown_report(report)
+        self.assertIn("| Repo | Previous | Target | Merge Policy | Status / PR | Pending / Conflicts |", md)
+        self.assertIn("`demo`", md)
+        self.assertIn("Rebuild index.", md)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayslate.invalid/contracts/adoption-registry.schema.json",
+  "title": "Wayslate Adoption Registry",
+  "description": "Allowlist registry of consumer repositories managed by Wayslate rollout upgrades.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "framework",
+    "updated_at",
+    "upstream",
+    "adoptions"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "framework": {
+      "const": "wayslate"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "branch",
+        "latest_version"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "latest_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+        },
+        "latest_commit": {
+          "type": "string",
+          "pattern": "^(?:|[0-9a-f]{7,40})$"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "exclude_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "exclude_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "default_merge_policy": {
+          "enum": [
+            "pr_only",
+            "auto_merge"
+          ]
+        }
+      }
+    },
+    "adoptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository_id",
+          "repository",
+          "status",
+          "scope",
+          "excluded",
+          "merge_policy"
+        ],
+        "properties": {
+          "repository_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "provider": {
+            "enum": [
+              "github",
+              "gitlab",
+              "git"
+            ]
+          },
+          "local_path": {
+            "type": "string"
+          },
+          "clone_url": {
+            "type": "string"
+          },
+          "default_branch": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "archived"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "excluded": {
+            "type": "boolean"
+          },
+          "merge_policy": {
+            "enum": [
+              "pr_only",
+              "auto_merge"
+            ]
+          },
+          "adoption_mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "adopted_version": {
+            "type": "string",
+            "pattern": "^(?:|[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$"
+          },
+          "adopted_ref": {
+            "type": "string"
+          },
+          "adopted_commit": {
+            "type": "string",
+            "pattern": "^(?:|[0-9a-f]{7,40})$"
+          },
+          "last_pr": {
+            "type": "string"
+          },
+          "last_status": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
