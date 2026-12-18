@@ -15,7 +15,7 @@ class FleetDashboardTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
         self.repo = self.root / "repos" / "group" / "registered"
         self.repo.mkdir(parents=True)
         self.git("init", "-q", "-b", "main")

@@ -13,7 +13,11 @@ if str(ROOT / "tools") not in sys.path:
 import evidence_contracts as ec  # noqa: E402
 
 
-def make_request(root: str | Path = "/example/repository", store: str | Path = "/example/evidence") -> dict:
+EXAMPLE_ROOT = str(Path(ROOT.anchor) / "example" / "repository")
+EXAMPLE_STORE = str(Path(ROOT.anchor) / "example" / "evidence")
+
+
+def make_request(root: str | Path = EXAMPLE_ROOT, store: str | Path = EXAMPLE_STORE) -> dict:
     return {
         "version": 1,
         "request_id": "human-edit-check",
@@ -45,7 +49,7 @@ def make_result() -> dict:
         "version": 1,
         "request_id": "human-edit-check",
         "status": "complete",
-        "target_identity": "/example/repository",
+        "target_identity": EXAMPLE_ROOT,
         "observed_at": "2026-10-13T12:00:00Z",
         "identities": make_request()["identities"],
         "probes": [
@@ -62,7 +66,7 @@ def make_result() -> dict:
         "artifacts": [
             {
                 "id": "identity",
-                "reference": "/example/evidence/identity.json",
+                "reference": str(Path(EXAMPLE_STORE) / "identity.json"),
                 "sha256": "b" * 64,
                 "bytes": 10,
             }
@@ -232,7 +236,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_local_e2e_observes_human_edit_without_source_mutation(self):
         with tempfile.TemporaryDirectory() as td:
-            base = Path(td)
+            base = Path(td).resolve()
             repo = base / "source"
             repo.mkdir()
 
@@ -242,13 +246,13 @@ class EvidenceTests(unittest.TestCase):
             git("init")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
-            (repo / "source.txt").write_text("old\n", encoding="utf-8")
+            (repo / "source.txt").write_text("old\n", encoding="utf-8", newline="\n")
             git("add", "source.txt")
             git("commit", "-m", "baseline")
-            (repo / "source.txt").write_text("human edit\n", encoding="utf-8")
+            (repo / "source.txt").write_text("human edit\n", encoding="utf-8", newline="\n")
             git("add", "source.txt")
-            (repo / "source.txt").write_text("human edit\nunstaged\n", encoding="utf-8")
-            (repo / "new.txt").write_text("untracked\n", encoding="utf-8")
+            (repo / "source.txt").write_text("human edit\nunstaged\n", encoding="utf-8", newline="\n")
+            (repo / "new.txt").write_text("untracked\n", encoding="utf-8", newline="\n")
 
             req = make_request(repo, base / "evidence")
             req["probes"] = [
@@ -289,11 +293,15 @@ class EvidenceTests(unittest.TestCase):
             data["probes"] = [{"id": "read", "type": "local.read", "params": {"path": path}}]
             self.reject("evidence-request", data)
         with tempfile.TemporaryDirectory() as td:
-            root = Path(td) / "root"
+            root = (Path(td) / "root").resolve()
             root.mkdir()
-            (root / "link").symlink_to("/etc/passwd")
-            with self.assertRaises(ValueError):
-                ec.source_path(root, "link")
+            try:
+                (root / "link").symlink_to("/etc/passwd")
+            except (OSError, NotImplementedError):
+                pass
+            else:
+                with self.assertRaises(ValueError):
+                    ec.source_path(root, "link")
         req = make_request()
         req["constraints"]["max_output_bytes"] = 1
         with self.assertRaises(ValueError):

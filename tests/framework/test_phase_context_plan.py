@@ -16,8 +16,8 @@ class E06PhasePointerTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / "docs").mkdir()
-        (self.root / "docs" / "active.md").write_text("# A\n## Required\nDENY unverified\n## Optional\nextra details\n", encoding="utf-8")
-        (self.root / "docs" / "history.md").write_text("# Historical\nold evidence\n")
+        (self.root / "docs" / "active.md").write_text("# A\n## Required\nDENY unverified\n## Optional\nextra details\n", encoding="utf-8", newline="\n")
+        (self.root / "docs" / "history.md").write_text("# Historical\nold evidence\n", encoding="utf-8", newline="\n")
         digest = hashlib.sha256((self.root / "docs" / "active.md").read_bytes()).hexdigest()
         history_digest = hashlib.sha256((self.root / "docs" / "history.md").read_bytes()).hexdigest()
         self.manifest = {

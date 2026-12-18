@@ -4,6 +4,7 @@ Provider/model agnostic; no network or product installation. Host enrollment,
 operator authentication and cross-client route completeness are NOT certified.
 """
 from dataclasses import replace
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -17,6 +18,7 @@ from response_checkpoint import ResponseWork
 from .test_gen9_features import FakeStore
 
 
+@unittest.skipIf(os.name != "posix", "POSIX-only agent_process host primitive")
 class PreDisplayTests(unittest.TestCase):
     def setUp(self):
         self.store = FakeStore()

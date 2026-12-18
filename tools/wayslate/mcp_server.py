@@ -16,6 +16,7 @@ import io
 import json
 import os
 import re
+import socketserver
 import sys
 import tempfile
 import threading
@@ -779,7 +780,17 @@ def serve_http(
                 return
             self._send_json(200, resp)
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    class _FastHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+
+        def server_bind(self):
+            # Skip slow reverse-DNS socket.getfqdn() lookups on macOS loopback binds.
+            socketserver.TCPServer.server_bind(self)
+            host_addr, port_num = self.server_address[:2]
+            self.server_name = str(host_addr)
+            self.server_port = int(port_num)
+
+    server = _FastHTTPServer((host, port), Handler)
     actual_host, actual_port = server.server_address[:2]
     print(f"wayslate mcp listening on http://{actual_host}:{actual_port}/mcp", file=sys.stderr, flush=True)
     try:
