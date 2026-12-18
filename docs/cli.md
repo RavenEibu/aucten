@@ -58,7 +58,7 @@ New users only need one command:
 wayslate start ~/my-project
 ```
 
-`wayslate start [REPO]` asks four plain-language questions (name, preferred language, project name, solo or team) and runs `init-home`, `sync`, `init`, `deployment.json` creation, knowledge-root registration, `index build`, and `check` in one pass. Pass `--yes` (and optional `--name`, `--owner`, `--language`, `--mode solo|team`, `--no-sync`) for non-interactive use.
+`wayslate start [REPO]` asks up to five plain-language questions (name, preferred language, project name, solo or team, plus companion vs. inline layout when a code repository is detected) and runs `init-home`, `sync`, `init`, `deployment.json` creation, knowledge-root registration, `index build`, and `check` in one pass. When `REPO` is a code repository (`src/`, `package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`, `Makefile`, etc.), `wayslate start` defaults to creating a separate companion `<project>-context` workspace linked via `[[sources]]` in `CONTEXT.toml` so code history stays clean; personal/non-code folders stay inline in one workspace. Pass `--layout auto|companion|inline`, `--context-repo PATH`, `--yes` (and optional `--name`, `--owner`, `--language`, `--mode solo|team`, `--no-sync`) for non-interactive use.
 
 ## Initialize and configure a home
 

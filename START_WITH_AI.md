@@ -83,6 +83,9 @@ Load these **on-demand raw references** only when the user's request needs them:
 Do not ask questions the user already answered, and do not ask what language they speak (detect it automatically from their message unless they explicitly ask for a different workspace language):
 
 - If the user did **not** name the topic or storage yet, ask only for the missing piece (topic and/or connected storage: Google Drive, Notion, Dropbox, SharePoint, local folder, or Git).
+- **Separate `-context` repo for code vs. single workspace for personal/non-code:**
+  - If the user is setting up a **software development / code repository** (for example a repo with `src/`, `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, or CI workflows), **recommend a separate companion context repo/folder named `<project>-context`** (linked to the code repo in `CONTEXT.toml`) so session notes, decisions, and AI memory never clutter code commits or mix public code with private context.
+  - If the user is setting up a **personal, creative, or non-code workspace** (notes, Drive, Notion, empty folder), create everything in **one single workspace** by default.
 - If the user **already** named both topic and storage (for example *"armame un proyecto en Google Drive sobre Front Mission 3"*), **do not stall**: create the full, domain-tailored workspace immediately using sensible defaults for that domain, and end with 1 to 2 optional questions to customize it further.
 
 ### Step 3: Create the 5 Wayslate surfaces (plus `Tasks/` when the topic has multiple tracks)

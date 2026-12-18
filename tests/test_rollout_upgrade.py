@@ -344,8 +344,9 @@ class TestRolloutUpgrade(unittest.TestCase):
             self.assertTrue(info_old["update_available"])
             self.assertIn("notice", info_old)
 
+            current_ver = rollout_upgrade.resolve_target_release(ROOT)["version"]
             new_repo = root / "current-consumer"
-            _make_consumer_repo(new_repo, version="0.15.0")
+            _make_consumer_repo(new_repo, version=current_ver)
             info_new = rollout_upgrade.check_workspace_update(new_repo, kit_root=ROOT, online=False)
             self.assertEqual(info_new["status"], "UP_TO_DATE")
             self.assertFalse(info_new["update_available"])

@@ -71,7 +71,14 @@ class BranchDriftTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.run(
-            ["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+            [
+                "git", "-C", str(self.repo),
+                "-c", "user.name=Fixture",
+                "-c", "user.email=fixture@example.invalid",
+                "-c", "maintenance.auto=false",
+                "-c", "gc.auto=0",
+                *args,
+            ],
             check=True, capture_output=True, text=True,
         ).stdout.strip()
 
