@@ -78,6 +78,9 @@ def run(args):
         for item in checks:
             mark = "OK" if item["ok"] else "FAIL"
             print(f"- {item['script']}: {mark} (exit {item['exit_code']})")
+            for line in item.get("stdout", "").splitlines():
+                if line.startswith("WARN "):
+                    print(f"  {line}")
         if update_info and update_info.get("update_available"):
             print(f"NOTE: {update_info['notice']}")
     return 0 if all_ok else 1

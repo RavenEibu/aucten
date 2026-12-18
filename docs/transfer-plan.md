@@ -39,7 +39,7 @@ The multi-user way of working was built by the owner inside a work repository; t
 
 ### E. Project skills → excluded
 
-`contexto-personal`, `tercer-aurora`, `specula-*` and the work-domain skills belong to their projects. At most they inspire synthetic examples in `examples/`.
+`personal-notes-repo`, `creative-project`, `desktop-tool-*` and the work-domain skills belong to their projects. At most they inspire synthetic examples in `examples/`.
 
 ## Batches
 

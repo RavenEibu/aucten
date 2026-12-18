@@ -16,8 +16,8 @@ Neutral aliases follow [survey.md](survey.md).
 | `ai-framework-control` | `52f278b62ec49a763038f0087813f51f25f8018a` | `2026-12-16 22:25:05 -0300` |
 | `team-proving-ground` | `b4627081af17e333cf4e4ee5679d333ac46ac8d9` | `2026-12-16 13:02:50 -0300` |
 | `analyst-context` | `e462ff5f98bbb5758c45362cc40424ff4122254e` | `2026-11-20 12:27:50 -0300` |
-| `personal-context` | `dc1d9a9f29ef9fe3a0976de8537f3136d61f29b5` | `2026-12-16 22:13:44 -0300` |
-| `field-shift-context` | `e28e10cbe4fb0da669693f3d12110d7e1d89bf47` | `2026-11-15 14:14:56 -0300` |
+| `personal-notes-repo` | `dc1d9a9f29ef9fe3a0976de8537f3136d61f29b5` | `2026-12-16 22:13:44 -0300` |
+| `external-team-context` | `e28e10cbe4fb0da669693f3d12110d7e1d89bf47` | `2026-11-15 14:14:56 -0300` |
 | `agent-hub` | `beef09e5368a8f23b987c6fafc5e25e5fcf1fffd` | `2026-12-16 22:48:29 -0300` |
 | `local-agent-council-lab` | `3c8d3e290b19be235189cbd76507f508a5ed79dc` | `2026-11-04 16:10:26 -0300` |
 | `sony-inzone-buds-linux` | `f4c661a8e546e3a5680c8240ff34a5822bd1312b` | `2026-12-16 20:57:09 -0300` |
@@ -29,9 +29,9 @@ Neutral aliases follow [survey.md](survey.md).
 | `epistemic-reconcile` | `modules/skills-learning/skills/epistemic-reconcile/SKILL.md` | 38 | `learn/SKILL.md` | `ai-context:projects/ai-orchestration/correction-learning-and-epistemic-reconciliation.md` |
 | `claim-calibrate` | `modules/skills-learning/skills/claim-calibrate/SKILL.md` | 41 | — | `team-proving-ground:system/policy/claim-calibration.md`, `ai-context:framework/evidence-layer-claims.md` |
 | `unblock-handoff` | `modules/skills-learning/skills/unblock-handoff/SKILL.md` | 38 | — | `team-proving-ground:system/policy/blocker-resolution.md`, `ai-framework-control:features/active-blocker-protocol/FEATURE.md` |
-| `promotion-review` | `modules/skills-learning/skills/promotion-review/SKILL.md` | 33 | — | `team-proving-ground:system/policy/knowledge-promotion.md`, `analyst-context:system/policy/learning-feedback-loop.md`, `personal-context:system/policy/learning-feedback-loop.md` |
+| `promotion-review` | `modules/skills-learning/skills/promotion-review/SKILL.md` | 33 | — | `team-proving-ground:system/policy/knowledge-promotion.md`, `analyst-context:system/policy/learning-feedback-loop.md`, `personal-notes-repo:system/policy/learning-feedback-loop.md` |
 | `compact-capsule` | `modules/skills-learning/skills/compact-capsule/SKILL.md` | 33 | — | `team-proving-ground:system/policy/semantic-compactness.md`, `team-proving-ground:system/policy/scc.md` |
-| `cooperative-sync` | `modules/team/skills/cooperative-sync/SKILL.md` | 37 | — | `field-shift-context:AGENTS.md`, `team-proving-ground:system/policy/cooperative-gitlab.md`, `team-proving-ground:system/policy/single-checkout.md`, `team-proving-ground:system/policy/mr-human-gate.md` |
+| `cooperative-sync` | `modules/team/skills/cooperative-sync/SKILL.md` | 37 | — | `external-team-context:AGENTS.md`, `team-proving-ground:system/policy/cooperative-gitlab.md`, `team-proving-ground:system/policy/single-checkout.md`, `team-proving-ground:system/policy/mr-human-gate.md` |
 | `workspace-hygiene` | `modules/skills-learning/skills/workspace-hygiene/SKILL.md` | 35 | `plan-change/SKILL.md` | `ai-context:projects/ai-orchestration/ephemeral-workspace-lifecycle.md`, `agent-hub:learning/applied/<sync-canonical-clones-lesson>` |
 | `local-model-run` | `modules/skills-learning/skills/local-model-run/SKILL.md` | 33 | — | `local-agent-council-lab:docs/OPTIMAL_COUNCIL_ARCHITECTURE.md`, `ai-framework-control:docs/<27b-floor-notes>` |
 | `privacy-gate` | `modules/skills-learning/skills/privacy-gate/SKILL.md` | 35 | `review-change/SKILL.md` | `ai-context:framework/provenance-preserving-privacy.md`, `agent-hub:bin/hub-lesson`, `agent-hub:learning/applied/<lesson-secret-filter-lesson>`, `agent-hub:learning/applied/<public-prose-unslop-lesson>`, `sony-inzone-buds-linux:CONTRIBUTING.md` |

@@ -12,7 +12,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `ai-context:AI_BOOTSTRAP.md`
 - **CR-03** **Rule:** Treat document links and route tables as navigation only, never as permission to recursively preload referenced targets.
   **Why:** Auto-following every link explodes context windows and dilutes attention on the current question.
-  **Origin:** `ai-context:AI_BOOTSTRAP.md`, `personal-context:AI_BOOTSTRAP.md`
+  **Origin:** `ai-context:AI_BOOTSTRAP.md`, `personal-notes-repo:AI_BOOTSTRAP.md`
 - **CR-04** **Rule:** Give every fact exactly one canonical owner and replace duplicate copies elsewhere with short pointers.
   **Why:** Parallel manually maintained copies drift silently and cause split-brain contradictions.
   **Origin:** `ai-context:SAFE_WRITE.md`, `workspace-control:AI_BOOTSTRAP.md`
@@ -81,7 +81,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `ai-context:projects/ai-orchestration/durable-learning-and-resume.md`, `ai-context:framework/work-context-freshness.md`
 - **AE-08** **Rule:** Never infer current truth from chronology or local state (`LATEST_MESSAGE_WINS = NO`, `LAST_OBSERVED_REF != LIVE_REF`, local HEAD does not prove remote freshness).
   **Why:** Unreconciled newer messages and stale local checkouts routinely contradict verified authoritative sources.
-  **Origin:** `personal-context:system/policy/authority-and-privacy.md`, `local-llm-benchmark:AI_BOOTSTRAP.md`
+  **Origin:** `personal-notes-repo:system/policy/authority-and-privacy.md`, `local-llm-benchmark:AI_BOOTSTRAP.md`
 - **AE-09** **Rule:** Resolve explicit fetch URLs, push URLs, mirrors, and worktree status before any Git mutation (`REMOTE_NAME != AUTHORITY_ID`).
   **Why:** Split remotes, URL rewrites, and mirrors can cause commands naming `origin` to read one repository and mutate another.
   **Origin:** `ai-context:framework/source-coherence.md`
@@ -150,7 +150,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `ai-context:EVOLUTION_CAPTURE.md`, `ai-framework-control:architecture/evolution-and-adoption.md`
 - **LG-02** **Rule:** Capture a candidate only when it is durable, backed by evidence, and novel (`INTERESTING != LEARNING`), deduplicating exact matches via content hashes or subject keys.
   **Why:** Recording one-off anecdotes or duplicate observations turns learning stores into unsearchable noise.
-  **Origin:** `agent-hub:skills/learn/SKILL.md`, `personal-context:system/policy/learning-feedback-loop.md`
+  **Origin:** `agent-hub:skills/learn/SKILL.md`, `personal-notes-repo:system/policy/learning-feedback-loop.md`
 - **LG-03** **Rule:** Triage observations with ephemeral opportunity levels (`LOW` drop, `MEDIUM` keep local, `HIGH` persist and surface) without committing ephemeral scores to the repo.
   **Why:** Filtering low-value noise in memory keeps candidate queues focused on material reusable insights and contradictions.
   **Origin:** `team-proving-ground:system/policy/knowledge-promotion.md`, `analyst-context:system/policy/learning-feedback-loop.md`
@@ -159,7 +159,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `agent-hub:skills/learn/SKILL.md`, `analyst-context:system/policy/learning-feedback-loop.md`
 - **LG-05** **Rule:** Route every learning to its smallest correct owner: personal preferences to personal context, project facts to project context, tool/workflow lessons to the hub, and generic mechanics upstream.
   **Why:** Mixing personal habits, domain specifics, and generic rules couples unrelated lifecycles and leaks private or domain data.
-  **Origin:** `agent-hub:skills/learn/SKILL.md`, `personal-context:system/policy/learning-feedback-loop.md`
+  **Origin:** `agent-hub:skills/learn/SKILL.md`, `personal-notes-repo:system/policy/learning-feedback-loop.md`
 - **LG-06** **Rule:** Converge all generic framework evolution through the upstream framework repository after sanitization; forbid direct lateral copying between proving grounds.
   **Why:** Lateral copying creates divergent framework forks that cannot be tracked or replayed consistently.
   **Origin:** `ai-framework-control:architecture/evolution-and-adoption.md`
@@ -171,7 +171,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `ai-context:projects/ai-orchestration/correction-learning-and-epistemic-reconciliation.md`
 - **LG-09** **Rule:** Supersede obsolete facts instead of appending forever, archive resolved items (truly deleting on explicit user forget requests), and run periodic knowledge GC.
   **Why:** Unbounded append growth degrades retrieval and leaves contradictory current values side by side.
-  **Origin:** `ai-context:projects/ai-orchestration/durable-learning-and-resume.md`, `personal-context:system/policy/learning-feedback-loop.md`
+  **Origin:** `ai-context:projects/ai-orchestration/durable-learning-and-resume.md`, `personal-notes-repo:system/policy/learning-feedback-loop.md`
 - **LG-10** **Rule:** Preserve origin-to-replay genealogy and prove every promoted generic change against a sanitized replay of its motivating case.
   **Why:** Passing generic unit tests does not prove the original real-world failure mode is resolved without regressions.
   **Origin:** `ai-framework-control:architecture/evolution-and-adoption.md`, `analyst-context:system/policy/learning-feedback-loop.md`
@@ -213,7 +213,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `ai-context:framework/cooperative-work-v2.md`, `ai-framework-control:proving-grounds/<team-field-report>`
 - **TW-02** **Rule:** Use one persistent branch per human (`<user-branch>/<login>`), shared by all of that human's models and agents, forbidding per-chat, per-model, or per-task branches by default.
   **Why:** Proliferating ephemeral branches fragments work state and creates review and reconciliation sprawl.
-  **Origin:** `ai-context:framework/cooperative-work-v2.md`, `field-shift-context:AGENTS.md`
+  **Origin:** `ai-context:framework/cooperative-work-v2.md`, `external-team-context:AGENTS.md`
 - **TW-03** **Rule:** Maintain one primary local checkout per clone with fail-closed mutation guards; permit linked worktrees only ephemerally and clean them only after a verified `git bundle` backup on clean state.
   **Why:** Lingering worktrees cause edits in stale directories, while forced removal risks losing unpushed commits.
   **Origin:** `team-proving-ground:system/policy/single-checkout.md`
@@ -225,7 +225,7 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
   **Origin:** `team-proving-ground:system/policy/cooperative-gitlab.md`
 - **TW-06** **Rule:** Inspect peer branches read-only via remote-tracking fetches, classify overlap with `merge-tree` conflict simulations instead of commit counts, and read optional peer receipts at each peer's exact branch tip SHA.
   **Why:** Mutating fetches disrupt dirty worktrees, commit counts do not indicate conflicts, and receipts prove byte integrity rather than truth.
-  **Origin:** `team-proving-ground:system/policy/cooperative-gitlab.md`, `field-shift-context:AI_BOOTSTRAP.md`
+  **Origin:** `team-proving-ground:system/policy/cooperative-gitlab.md`, `external-team-context:AI_BOOTSTRAP.md`
 - **TW-07** **Rule:** Use deterministic hash-based IDs (`KP-<12hex>`, `<ts>-<sha8>-<slug>`) rather than shared sequential counters for candidates and lessons.
   **Why:** Sequential counters collide whenever two contributors or sessions propose items concurrently.
   **Origin:** `team-proving-ground:system/policy/knowledge-promotion.md`, `agent-hub:bin/hub-lesson`
@@ -318,10 +318,10 @@ Generic, domain-free engineering and orchestration learnings synthesized from su
 
 - **PR-01** **Rule:** Never store plaintext passwords, tokens, private keys, or credentials in Git, even inside private repositories (`PRIVATE != SECRET`); persist only safe logical references to authorized credential stores.
   **Why:** Private repository history is shared across clones, backups, and collaborators and cannot be treated as a secret vault.
-  **Origin:** `personal-context:system/policy/authority-and-privacy.md`, `ai-context:DISCOVERY_ROUTING.md`
+  **Origin:** `personal-notes-repo:system/policy/authority-and-privacy.md`, `ai-context:DISCOVERY_ROUTING.md`
 - **PR-02** **Rule:** Keep work, personal, and framework repositories strictly segregated; never copy employer, customer, ticket, or work-system data into personal repos or generic kits.
   **Why:** Boundary mixing creates confidentiality leaks and couples generic framework rules to proprietary operational domains.
-  **Origin:** `personal-context:AI_BOOTSTRAP.md`, `docs/transfer-plan.md`
+  **Origin:** `personal-notes-repo:AI_BOOTSTRAP.md`, `docs/transfer-plan.md`
 - **PR-03** **Rule:** Apply typed privacy projection instead of blind global substring replacement (`PRIVACY_REDACTION != PROVENANCE_CORRUPTION`).
   **Why:** Global replacement of low-entropy protected strings accidentally rewrites immutable hashes, identifiers, and evidence paths.
   **Origin:** `ai-context:framework/provenance-preserving-privacy.md`

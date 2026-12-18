@@ -490,6 +490,51 @@ def check_secrets(root: Path) -> list[dict[str, str]]:
     return out
 
 
+def check_local_user_paths(root: Path) -> list[dict[str, str]]:
+    """Warn when tracked text files contain workstation-specific user home paths.
+
+    Skips top-level `examples/`, `tests/`, and `catalog/` trees, which hold synthetic
+    examples, test fixtures, or vendored third-party catalogs.
+    """
+    out = []
+    # Unix/macOS: /home/<user> or /Users/<user> (not preceded by URL scheme // or :/)
+    unix_pat = re.compile(r"(?<![A-Za-z0-9._:/-])/(?:home|Users)/([^/\"'\s<>|]+)(?:/|$|[\"'\s,;)\]])")
+    # Windows: C:\Users\<user>, C:/Users/<user>, or JSON-escaped C:\\Users\\<user>
+    win_pat = re.compile(
+        r"(?i)(?<![A-Za-z0-9._:/-])[A-Z]:(?:\\\\|\\|/)Users(?:\\\\|\\|/)([^\\/\"'\r\n<>|]+?)(?:\\\\|\\|/|$|[\"'\r\n,;)\]])"
+    )
+    synthetic_users = {
+        "user", "username", "yourname", "your-name", "you", "me",
+        "alice", "bob", "sam", "example", "demo", "test", "runner", "ci",
+    }
+    skip_top = {"examples", "tests", "catalog"}
+    for p in iter_text_files(root):
+        rel = p.relative_to(root)
+        if rel.parts and rel.parts[0] in skip_top:
+            continue
+        text = read(p)
+        for lineno, line in enumerate(text.splitlines(), 1):
+            found = False
+            for pat in (win_pat, unix_pat):
+                for m in pat.finditer(line):
+                    user_seg = m.group(1).strip()
+                    if not user_seg or user_seg.lower() in synthetic_users or user_seg.startswith("<"):
+                        continue
+                    out.append(
+                        issue(
+                            "WARN",
+                            "LOCAL_USER_PATH",
+                            p,
+                            f"workstation user path detected at line {lineno}; review before sharing or making public",
+                        )
+                    )
+                    found = True
+                    break
+                if found:
+                    break
+    return out
+
+
 def main() -> int:
     default_root = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description="Mechanical lint for context.")
@@ -511,6 +556,7 @@ def main() -> int:
         check_context_budgets,
         check_semantic_retention,
         check_secrets,
+        check_local_user_paths,
     ):
         findings.extend(fn(root))
 
