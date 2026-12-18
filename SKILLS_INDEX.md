@@ -6,7 +6,7 @@ Generated index of Wayslate's active skills and on-demand core specs with direct
 - **In single-file Python sandboxes (`wayslate.pyz`):** run `python3 wayslate.pyz skills list` or `python3 wayslate.pyz mcp` with zero install.
 - **In pure web chats (no CLI, no MCP):** paste the raw URL of any skill below when a task needs it (many web chats block crawling secondary links automatically, so ask the user to paste the exact raw URL if you cannot fetch it directly).
 
-## Active Skills (30 portable `SKILL.md` modules)
+## Active Skills (31 portable `SKILL.md` modules)
 
 | Skill | Purpose | Direct raw URL |
 |---|---|---|
@@ -17,6 +17,7 @@ Generated index of Wayslate's active skills and on-demand core specs with direct
 | `compact-capsule` | Compact overgrown task or project state capsules under semantic compactness laws without losing decision atoms, provenance, or... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/compact-capsule/SKILL.md` |
 | `cooperative-sync` | Run read-only peer drift checks across user branches, verify single-checkout and branch-ownership guards, and prepare exact-hea... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/team/skills/cooperative-sync/SKILL.md` |
 | `create-verification` | Generate a local E2E verification skill for a project or service that has no automated real-behavior tests (startup, health che... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/create-verification/SKILL.md` |
+| `deep-research` | Run rigorous, multi-source deep research on any topic: across the web, inside a repository or multi-repo codebase, or combining... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/deep-research/SKILL.md` |
 | `diagnose` | Diagnose bugs or performance regressions by first building a reproducible command that fails with the exact symptom, before the... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/diagnose/SKILL.md` |
 | `epistemic-reconcile` | Classify human corrections, propagate invalidated premises across plans and claims, replay the next action, and detect recurren... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/epistemic-reconcile/SKILL.md` |
 | `grill` | Interview the user relentlessly about a plan, decision or idea until there is a shared understanding, working the decisions as... | `https://raw.githubusercontent.com/RavenEibu/wayslate/main/modules/skills-learning/skills/grill/SKILL.md` |
