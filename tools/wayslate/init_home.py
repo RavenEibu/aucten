@@ -1,8 +1,10 @@
 """Create the standard home layout and starter configuration, seeded from the kit."""
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
-from .common import home, kit_root
+from .common import commit, git, git_root, home, kit_root
 
 KIT = kit_root()                                   # default Wayslate kit asset root
 SEED = (                                           # (kit source, home destination)
@@ -76,6 +78,19 @@ def seed(root):
     return copied
 
 
+def _ensure_git_repo(root: Path) -> None:
+    """Ensure WAYSLATE_HOME is its own Git worktree with an initial baseline commit."""
+    try:
+        if git_root(root) == root:
+            return
+        git(root, "init", "-q")
+        git(root, "add", "-A")
+        if git(root, "status", "--porcelain").stdout:
+            commit(root, "init: wayslate home")
+    except (FileNotFoundError, OSError, subprocess.CalledProcessError) as exc:
+        print(f"warning: could not initialize Git repository in {root} ({exc})", file=sys.stderr)
+
+
 def run(args):
     root = home()
     for directory in ("rules", "skills", "catalog", "learning/inbox", "learning/applied", "learning/proposals", "learning/decisions", "config"):
@@ -88,4 +103,5 @@ def run(args):
             pass
     if not getattr(args, "no_seed", False):
         print(f"seeded {seed(root)} entries from {kit_root()}")
+    _ensure_git_repo(root)
     print(root)

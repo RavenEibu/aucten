@@ -1,10 +1,14 @@
-"""Unified read-only repository check: routing, lint, doctor, and manifest gate."""
+"""Unified read-only repository check: routing, lint, doctor, and manifest gate.
+
+Security invariant: never execute scripts or code from the target repository.
+Always run Wayslate's own bundled validators against the target directory.
+"""
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-TOOLS_DIR = Path(__file__).resolve().parents[1]
+from .common import tools_dir
 
 
 def register(commands):
@@ -25,19 +29,36 @@ def _run_tool(script, argv, cwd):
     }
 
 
+def _run_manifest_check(repo: Path, bundled_tools: Path) -> dict:
+    manifest_script = bundled_tools / "manifest_check.py"
+    if manifest_script.is_file():
+        return _run_tool(manifest_script, ["--root", str(repo)], repo)
+    import manifest_check
+
+    rc, output = manifest_check.check_root(repo)
+    return {
+        "script": "manifest_check.py",
+        "exit_code": rc,
+        "ok": rc == 0,
+        "stdout": output.strip(),
+        "stderr": "",
+    }
+
+
 def run(args):
     repo = args.repo.expanduser().resolve()
+    bundled_tools = tools_dir()
     checks = []
-    if (repo / "MANIFEST.toml").is_file() and (repo / "tools" / "manifest_check.py").is_file():
-        checks.append(_run_tool(repo / "tools" / "manifest_check.py", [], repo))
+    if (repo / "MANIFEST.toml").is_file():
+        checks.append(_run_manifest_check(repo, bundled_tools))
     if (repo / "CONTEXT.toml").is_file():
-        route_script = TOOLS_DIR / "route_context.py"
+        route_script = bundled_tools / "route_context.py"
         if route_script.is_file():
             checks.append(_run_tool(route_script, ["--root", str(repo), "--check"], repo))
-        lint_script = TOOLS_DIR / "context_lint.py"
+        lint_script = bundled_tools / "context_lint.py"
         if lint_script.is_file():
             checks.append(_run_tool(lint_script, ["--root", str(repo)], repo))
-    doctor_script = TOOLS_DIR / "context_doctor.py"
+    doctor_script = bundled_tools / "context_doctor.py"
     if doctor_script.is_file():
         checks.append(_run_tool(doctor_script, [str(repo), "--json"], repo))
 

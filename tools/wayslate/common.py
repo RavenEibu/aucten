@@ -3,6 +3,7 @@ import getpass
 import hashlib
 import os
 import re
+import shutil
 import site
 import subprocess
 import sys
@@ -18,8 +19,62 @@ from tempfile import NamedTemporaryFile
 _ZIPAPP_KIT_CACHE: Path | None = None
 
 
+def _is_owned_by_current_user(path: Path) -> bool:
+    if path.is_symlink():
+        return False
+    if os.name == "nt":
+        return True
+    try:
+        return path.lstat().st_uid == os.getuid()
+    except OSError:
+        return False
+
+
+def _zipapp_cache_root() -> Path:
+    xdg = os.environ.get("XDG_CACHE_HOME", "").strip()
+    if xdg:
+        base = Path(xdg).expanduser()
+    elif os.name == "nt":
+        local_app = os.environ.get("LOCALAPPDATA", "").strip()
+        base = Path(local_app) if local_app else Path.home() / ".cache"
+    else:
+        base = Path.home() / ".cache"
+    candidate = base / "wayslate-zipapp"
+    try:
+        candidate.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if _is_owned_by_current_user(candidate):
+            if os.name != "nt":
+                os.chmod(candidate, 0o700)
+            return candidate
+    except OSError:
+        pass
+    uid_tag = str(os.getuid()) if hasattr(os, "getuid") else re.sub(r"[^A-Za-z0-9_-]", "_", getpass.getuser())
+    fallback = Path(tempfile.gettempdir()) / f"wayslate-zipapp-{uid_tag}"
+    fallback.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not _is_owned_by_current_user(fallback):
+        return Path(tempfile.mkdtemp(prefix="wayslate-zipapp-"))
+    if os.name != "nt":
+        os.chmod(fallback, 0o700)
+    return fallback
+
+
+def _verified_extracted_kit(dest: Path, archive_digest: str) -> bool:
+    marker = dest / ".extracted"
+    core = dest / "core" / "CORE_RULES.md"
+    if not dest.is_dir() or not _is_owned_by_current_user(dest):
+        return False
+    if not marker.is_file() or marker.is_symlink() or not core.is_file() or core.is_symlink():
+        return False
+    try:
+        recorded = marker.read_text(encoding="utf-8").strip()
+        core_digest = hashlib.sha256(core.read_bytes()).hexdigest()
+    except OSError:
+        return False
+    return recorded == f"{archive_digest}:{core_digest}"
+
+
 def _extract_zipapp_kit() -> Path | None:
-    """If running from a single-file .pyz zipapp, extract bundled share/wayslate once."""
+    """If running from a single-file .pyz zipapp, safely extract bundled share/wayslate once."""
     global _ZIPAPP_KIT_CACHE
     if _ZIPAPP_KIT_CACHE is not None and (_ZIPAPP_KIT_CACHE / "core" / "CORE_RULES.md").is_file():
         return _ZIPAPP_KIT_CACHE
@@ -32,27 +87,65 @@ def _extract_zipapp_kit() -> Path | None:
     if archive is None:
         return None
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()[:12]
-    cache_base = Path(os.environ.get("XDG_CACHE_HOME") or tempfile.gettempdir())
-    dest = cache_base / "wayslate-zipapp" / f"kit-{digest}"
-    marker = dest / ".extracted"
-    if not marker.is_file():
+    cache_root = _zipapp_cache_root()
+    dest = cache_root / f"kit-{digest}"
+    if not _verified_extracted_kit(dest, digest):
         prefix = "share/wayslate/"
-        dest.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(archive, "r") as zf:
-            for info in zf.infolist():
-                if info.is_dir() or not info.filename.startswith(prefix):
-                    continue
-                rel = info.filename[len(prefix):]
-                target = (dest / rel).resolve()
-                if not str(target).startswith(str(dest.resolve())):
-                    continue
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(zf.read(info.filename))
-        marker.write_text(digest + "\n", encoding="utf-8")
-    if (dest / "core" / "CORE_RULES.md").is_file():
+        stage = Path(tempfile.mkdtemp(dir=cache_root, prefix=f".tmp-kit-{digest}-"))
+        try:
+            if os.name != "nt":
+                os.chmod(stage, 0o700)
+            stage_resolved = stage.resolve()
+            with zipfile.ZipFile(archive, "r") as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or not info.filename.startswith(prefix):
+                        continue
+                    rel = info.filename[len(prefix):]
+                    target = (stage_resolved / rel).resolve()
+                    if not target.is_relative_to(stage_resolved):
+                        continue
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(zf.read(info.filename))
+            core = stage / "core" / "CORE_RULES.md"
+            if not core.is_file():
+                shutil.rmtree(stage, ignore_errors=True)
+                return None
+            core_digest = hashlib.sha256(core.read_bytes()).hexdigest()
+            (stage / ".extracted").write_text(f"{digest}:{core_digest}\n", encoding="utf-8")
+            if dest.exists() or dest.is_symlink():
+                if _verified_extracted_kit(dest, digest):
+                    shutil.rmtree(stage, ignore_errors=True)
+                elif _is_owned_by_current_user(dest):
+                    shutil.rmtree(dest, ignore_errors=True)
+                    stage.rename(dest)
+                else:
+                    # Pre-planted untrusted directory: keep using our private stage instead.
+                    _ZIPAPP_KIT_CACHE = stage
+                    return stage
+            else:
+                try:
+                    stage.rename(dest)
+                except OSError:
+                    if _verified_extracted_kit(dest, digest):
+                        shutil.rmtree(stage, ignore_errors=True)
+                    else:
+                        _ZIPAPP_KIT_CACHE = stage
+                        return stage
+        except Exception:
+            shutil.rmtree(stage, ignore_errors=True)
+            raise
+    if _verified_extracted_kit(dest, digest):
         _ZIPAPP_KIT_CACHE = dest
         return dest
     return None
+
+
+def tools_dir() -> Path:
+    """Return the directory containing Wayslate's bundled standalone tool scripts."""
+    bundled = kit_root() / "tools"
+    if (bundled / "manifest_check.py").is_file():
+        return bundled
+    return Path(__file__).resolve().parents[1]
 
 
 def kit_root():

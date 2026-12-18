@@ -3,12 +3,13 @@ import json
 import sys
 from pathlib import Path
 
-TOOLS_DIR = Path(__file__).resolve().parents[1]
+from .common import tools_dir
 
 
 def _load_router():
-    if str(TOOLS_DIR) not in sys.path:
-        sys.path.insert(0, str(TOOLS_DIR))
+    td = str(tools_dir())
+    if td not in sys.path:
+        sys.path.insert(0, td)
     import route_context
     return route_context
 

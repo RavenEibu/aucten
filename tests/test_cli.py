@@ -47,7 +47,8 @@ class CLI(unittest.TestCase):
         self.git("config", "user.name", "Wayslate Test")
         self.git("config", "user.email", "test@example.invalid")
         self.git("add", "-A")
-        self.git("commit", "-qm", "Initial home")
+        if self.git("status", "--porcelain"):
+            self.git("commit", "-qm", "Initial home")
 
     def test_secret_values_are_rejected_without_echoing_matches(self):
         samples = (

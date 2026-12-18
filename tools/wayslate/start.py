@@ -1,8 +1,10 @@
 """Friendly one-command setup wizard: home, rules, skills, project, knowledge index, and check."""
 import argparse
 import getpass
+import hashlib
 import json
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -10,7 +12,7 @@ from pathlib import Path
 from . import check as check_cmd
 from . import index as index_cmd
 from . import init_home, init_project, sync as sync_cmd
-from .common import home
+from .common import commit, git, git_root, home, locked
 
 BANNER = r"""
   ┌────────────────────────────────────────────────────────────────────────┐
@@ -48,21 +50,29 @@ def _prompt(question, default, non_interactive):
 
 
 def _slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "project"
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    if not slug:
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+        slug = f"project-{digest}"
+    if slug == "home":
+        slug = "home-project"
+    return slug
 
 
 def _set_user_language(home_dir, owner, language):
     humans_path = home_dir / "config" / "humans.toml"
     if not humans_path.is_file():
-        return
-    data = tomllib.loads(humans_path.read_text(encoding="utf-8"))
-    login = _slug(owner)
-    humans = data.get("humans", {})
-    if login in humans:
-        return
-    block = f"\n[humans.{login}]\nname = {json.dumps(owner, ensure_ascii=False)}\nlanguage = {json.dumps(language, ensure_ascii=False)}\n"
-    with humans_path.open("a", encoding="utf-8") as stream:
-        stream.write(block)
+        return False
+    with locked(home_dir / ".wayslate-state" / "home.lock"):
+        data = tomllib.loads(humans_path.read_text(encoding="utf-8"))
+        login = _slug(owner)
+        humans = data.get("humans", {})
+        if login in humans:
+            return False
+        block = f"\n[humans.{login}]\nname = {json.dumps(owner, ensure_ascii=False)}\nlanguage = {json.dumps(language, ensure_ascii=False)}\n"
+        with humans_path.open("a", encoding="utf-8") as stream:
+            stream.write(block)
+        return True
 
 
 def _write_deployment(repo, slug, owner, language, mode):
@@ -105,21 +115,49 @@ def _write_deployment(repo, slug, owner, language, mode):
 def _register_knowledge_root(home_dir, slug, repo):
     cfg = home_dir / "config" / "knowledge.toml"
     if not cfg.is_file():
-        return False
-    data = tomllib.loads(cfg.read_text(encoding="utf-8"))
-    roots = data.get("roots", {})
-    if slug in roots:
-        return False
-    key = re.sub(r"[^a-zA-Z0-9_-]+", "_", slug) or "project"
-    block = (
-        f"\n[roots.{key}]\n"
-        f"path = {json.dumps(str(repo), ensure_ascii=False)}\n"
-        'visibility = "shared"\n'
-        'include = ["*.md", "templates/*.md", "decisions/*.md", "docs/*.md"]\n'
-    )
-    with cfg.open("a", encoding="utf-8") as stream:
-        stream.write(block)
-    return True
+        return None
+    repo_resolved = repo.expanduser().resolve()
+    with locked(home_dir / ".wayslate-state" / "home.lock"):
+        data = tomllib.loads(cfg.read_text(encoding="utf-8"))
+        roots = data.get("roots", {})
+        for existing_spec in roots.values():
+            if isinstance(existing_spec, dict) and isinstance(existing_spec.get("path"), str):
+                existing_path = (home_dir / Path(existing_spec["path"]).expanduser()).resolve()
+                if existing_path == repo_resolved:
+                    return None
+        key = re.sub(r"[^a-zA-Z0-9_-]+", "_", slug) or "project"
+        if key == "home":
+            key = "home-project"
+        if key in roots:
+            suffix = hashlib.sha256(str(repo_resolved).encode("utf-8")).hexdigest()[:6]
+            key = f"{key}-{suffix}"
+            while key in roots:
+                key = f"{key}-x"
+        block = (
+            f"\n[roots.{key}]\n"
+            f"path = {json.dumps(str(repo_resolved), ensure_ascii=False)}\n"
+            'visibility = "shared"\n'
+            'include = ["*.md", "templates/*.md", "decisions/*.md", "docs/*.md"]\n'
+        )
+        with cfg.open("a", encoding="utf-8") as stream:
+            stream.write(block)
+        return key
+
+
+def _commit_home_config(home_dir, message, *relative_paths):
+    try:
+        if git_root(home_dir) != home_dir:
+            return
+        with locked(home_dir / ".wayslate-state" / "home.lock"):
+            existing = [p for p in relative_paths if (home_dir / p).is_file()]
+            if not existing:
+                return
+            if not git(home_dir, "status", "--porcelain", "--", *existing).stdout:
+                return
+            git(home_dir, "add", "--", *existing)
+            commit(home_dir, message, *existing)
+    except (FileNotFoundError, OSError, subprocess.CalledProcessError):
+        pass
 
 
 def run(args):
@@ -142,7 +180,9 @@ def run(args):
     print("\nSetting up Wayslate...")
     init_home.run(argparse.Namespace(no_seed=False))
     home_dir = home()
-    _set_user_language(home_dir, owner, language)
+    config_changed = []
+    if _set_user_language(home_dir, owner, language):
+        config_changed.append("config/humans.toml")
 
     if not args.no_sync:
         rc = sync_cmd.run(argparse.Namespace(only=None, dry_run=False))
@@ -153,8 +193,13 @@ def run(args):
     if _write_deployment(repo, slug, owner, language, mode):
         print(f"deployment: wrote {repo / 'deployment.json'} ({mode})")
 
-    if _register_knowledge_root(home_dir, slug, repo):
-        print(f"knowledge: registered {slug} in {home_dir / 'config' / 'knowledge.toml'}")
+    registered_key = _register_knowledge_root(home_dir, slug, repo)
+    if registered_key:
+        config_changed.append("config/knowledge.toml")
+        print(f"knowledge: registered {registered_key} in {home_dir / 'config' / 'knowledge.toml'}")
+
+    if config_changed:
+        _commit_home_config(home_dir, f"start: configure {slug}", *config_changed)
 
     index_rc = index_cmd.run(argparse.Namespace(action="build"))
     if index_rc != 0:

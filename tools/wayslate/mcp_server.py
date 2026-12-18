@@ -18,9 +18,11 @@ import os
 import re
 import sys
 import tempfile
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from . import ask, check, common, doctor, learn, replay, route, slice_cmd
 
@@ -29,6 +31,7 @@ SERVER_NAME = "wayslate"
 SERVER_VERSION = "0.13.0"
 
 _SAFE_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+_SUBCOMMAND_LOCK = threading.Lock()
 
 
 def _extract_skill_description(skill_md: Path) -> str:
@@ -89,29 +92,78 @@ def _iter_catalog_skills() -> list[tuple[str, Path]]:
     return found
 
 
-def _run_subcommand(module, argv: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
-    parser = argparse.ArgumentParser(prog="wayslate", add_help=False)
-    sub = parser.add_subparsers(required=True)
-    module.register(sub)
+def _allowed_path_roots() -> list[Path]:
+    """Return resolved root directories that MCP file-reading tools may access."""
+    roots: list[Path] = []
+    for candidate in (Path.cwd(), common.home(), common.kit_root()):
+        try:
+            resolved = candidate.expanduser().resolve()
+        except OSError:
+            continue
+        if resolved not in roots:
+            roots.append(resolved)
+    knowledge_cfg = common.read_config("knowledge").get("roots", {})
+    if isinstance(knowledge_cfg, dict):
+        home_dir = common.home()
+        for spec in knowledge_cfg.values():
+            if isinstance(spec, dict) and isinstance(spec.get("path"), str) and spec["path"].strip():
+                try:
+                    resolved = (home_dir / Path(spec["path"]).expanduser()).resolve()
+                except OSError:
+                    continue
+                if resolved not in roots:
+                    roots.append(resolved)
+    extra = os.environ.get("WAYSLATE_MCP_ALLOWED_ROOTS", "").strip()
+    if extra:
+        for item in extra.split(os.pathsep):
+            item = item.strip()
+            if not item:
+                continue
+            try:
+                resolved = Path(item).expanduser().resolve()
+            except OSError:
+                continue
+            if resolved not in roots:
+                roots.append(resolved)
+    return roots
+
+
+def _resolve_allowed_path(raw_path: str) -> Path | None:
     try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return (int(exc.code or 2), "", f"invalid arguments for {argv[0]}")
+        candidate = Path(raw_path).expanduser().resolve()
+    except OSError:
+        return None
+    for root in _allowed_path_roots():
+        if candidate == root or candidate.is_relative_to(root):
+            return candidate
+    return None
+
+
+def _run_subcommand(module, argv: list[str], stdin_text: str | None = None) -> tuple[int, str, str]:
     out_buf = io.StringIO()
     err_buf = io.StringIO()
-    old_stdin = sys.stdin
-    try:
-        if stdin_text is not None:
-            sys.stdin = io.StringIO(stdin_text)
-        with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
-            rc = args.run(args)
-        return (0 if rc is None else int(rc), out_buf.getvalue(), err_buf.getvalue())
-    except SystemExit as exc:
-        return (int(exc.code or 1), out_buf.getvalue(), err_buf.getvalue())
-    except Exception as exc:
-        return (1, out_buf.getvalue(), (err_buf.getvalue() + f"\n{exc}").strip())
-    finally:
-        sys.stdin = old_stdin
+    with _SUBCOMMAND_LOCK:
+        old_stdin = sys.stdin
+        try:
+            if stdin_text is not None:
+                sys.stdin = io.StringIO(stdin_text)
+            with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                parser = argparse.ArgumentParser(prog="wayslate", add_help=False)
+                sub = parser.add_subparsers(required=True)
+                module.register(sub)
+                try:
+                    args = parser.parse_args(argv)
+                except SystemExit as exc:
+                    err_msg = err_buf.getvalue().strip() or f"invalid arguments for {argv[0]}"
+                    return (int(exc.code or 2), "", err_msg)
+                rc = args.run(args)
+            return (0 if rc is None else int(rc), out_buf.getvalue(), err_buf.getvalue())
+        except SystemExit as exc:
+            return (int(exc.code or 1), out_buf.getvalue(), err_buf.getvalue())
+        except Exception as exc:
+            return (1, out_buf.getvalue(), (err_buf.getvalue() + f"\n{exc}").strip())
+        finally:
+            sys.stdin = old_stdin
 
 
 TOOLS: list[dict[str, Any]] = [
@@ -249,11 +301,12 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         q = str(args.get("question", "")).strip()
         if not q:
             return _text_result("question is required", is_error=True)
-        argv = ["ask", q]
+        argv = ["ask"]
         if args.get("budget"):
             argv.extend(["--budget", str(int(args["budget"]))])
         if args.get("shared"):
             argv.append("--shared")
+        argv.extend(["--", q])
         rc, out, err = _run_subcommand(ask, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -265,7 +318,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         tmp_path: Path | None = None
         try:
             if draft_path:
-                target = str(draft_path)
+                resolved_draft = _resolve_allowed_path(str(draft_path))
+                if resolved_draft is None:
+                    return _text_result(f"draft_path outside allowed workspace roots: {draft_path}", is_error=True)
+                target = str(resolved_draft)
             else:
                 with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as tf:
                     tf.write(str(draft_text))
@@ -285,7 +341,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         path = str(args.get("path", "")).strip()
         if not path:
             return _text_result("path is required", is_error=True)
-        argv = ["slice", path]
+        resolved = _resolve_allowed_path(path)
+        if resolved is None:
+            return _text_result(f"path outside allowed workspace roots: {path}", is_error=True)
+        argv = ["slice"]
         if args.get("outline"):
             argv.append("--outline")
         if args.get("section"):
@@ -294,6 +353,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
             argv.extend(["--lines", str(args["lines"])])
         if args.get("max_bytes"):
             argv.extend(["--max-bytes", str(int(args["max_bytes"]))])
+        argv.extend(["--", str(resolved)])
         rc, out, err = _run_subcommand(slice_cmd, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -312,14 +372,15 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_check":
-        argv = ["check", str(args.get("repo") or ".")]
+        argv = ["check", "--", str(args.get("repo") or ".")]
         rc, out, err = _run_subcommand(check, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_doctor":
-        argv = ["doctor", str(args.get("repo") or ".")]
+        argv = ["doctor"]
         if args.get("home"):
             argv.append("--home")
+        argv.extend(["--", str(args.get("repo") or ".")])
         rc, out, err = _run_subcommand(doctor, argv)
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
@@ -352,7 +413,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         note = str(args.get("note", "")).strip()
         if not slug or not note:
             return _text_result("slug and note are required", is_error=True)
-        rc, out, err = _run_subcommand(learn, ["learn", slug], stdin_text=note + "\n")
+        rc, out, err = _run_subcommand(learn, ["learn", "--", slug], stdin_text=note + "\n")
         return _text_result((out + ("\n" + err if err else "")).strip() or "(no output)", is_error=(rc != 0))
 
     if name == "wayslate_replay":
@@ -477,11 +538,15 @@ def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
             continue
         if stripped.lower().startswith(b"content-length:"):
             length = int(stripped.split(b":", 1)[1].strip())
+            if length < 0 or length > 10_000_000:
+                raise ValueError("invalid Content-Length")
             while True:
                 hdr = stream.readline()
                 if not hdr or hdr in (b"\r\n", b"\n"):
                     break
             body = stream.read(length)
+            if len(body) != length:
+                raise ValueError("truncated Content-Length frame")
             return json.loads(body.decode("utf-8")), "lsp"
         return json.loads(stripped.decode("utf-8")), "jsonl"
 
@@ -502,7 +567,7 @@ def serve_stdio() -> int:
     while True:
         try:
             msg, framing = _read_stdio_message(in_buf)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
             _write_stdio_message(
                 out_buf,
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
@@ -516,14 +581,32 @@ def serve_stdio() -> int:
             _write_stdio_message(out_buf, resp, framing)
 
 
-def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) -> int:
+def _normalize_host_header(raw_host: str) -> str:
+    host = raw_host.strip().lower()
+    if not host:
+        return ""
+    if host.startswith("["):
+        end = host.find("]")
+        return host[1:end] if end != -1 else host
+    return host.split(":", 1)[0]
+
+
+def serve_http(
+    bind: str,
+    token_env: str | None,
+    allow_unauthenticated: bool,
+    allow_origins: list[str] | None = None,
+) -> int:
     if ":" in bind:
         host, port_s = bind.rsplit(":", 1)
         port = int(port_s)
     else:
         host, port = "127.0.0.1", int(bind)
 
-    is_loopback = host in ("127.0.0.1", "localhost", "::1")
+    bind_host_norm = host.strip("[]").lower()
+    is_loopback = bind_host_norm in ("127.0.0.1", "localhost", "::1")
+    allowed_hosts = {"127.0.0.1", "localhost", "::1"} if is_loopback else {bind_host_norm, "127.0.0.1", "localhost", "::1"}
+    explicit_origins = {o.strip().rstrip("/").lower() for o in (allow_origins or []) if o.strip()}
     expected_token = os.environ.get(token_env, "").strip() if token_env else ""
     if token_env and not expected_token:
         raise ValueError(f"environment variable {token_env} is unset or empty")
@@ -536,6 +619,28 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):  # noqa: A002
             return
+
+        def _check_host(self) -> bool:
+            raw_host = self.headers.get("Host", "")
+            if not raw_host:
+                return False
+            return _normalize_host_header(raw_host) in allowed_hosts
+
+        def _check_origin(self) -> bool:
+            origin = self.headers.get("Origin", "").strip()
+            if not origin:
+                return True
+            normalized = origin.rstrip("/").lower()
+            if normalized in explicit_origins:
+                return True
+            parsed = urlparse(origin)
+            if parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in ("127.0.0.1", "localhost", "::1"):
+                return True
+            return False
+
+        def _check_content_type(self) -> bool:
+            ctype = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            return ctype == "application/json"
 
         def _check_auth(self) -> bool:
             if not expected_token:
@@ -555,14 +660,26 @@ def serve_http(bind: str, token_env: str | None, allow_unauthenticated: bool) ->
             self.wfile.write(data)
 
         def do_GET(self):  # noqa: N802
+            if not self._check_host():
+                self._send_json(403, {"error": "forbidden host"})
+                return
             if self.path.rstrip("/") == "/health":
                 self._send_json(200, {"status": "ok", "server": SERVER_NAME, "version": SERVER_VERSION})
                 return
             self._send_json(404, {"error": "not found"})
 
         def do_POST(self):  # noqa: N802
+            if not self._check_host():
+                self._send_json(403, {"error": "forbidden host"})
+                return
+            if not self._check_origin():
+                self._send_json(403, {"error": "forbidden origin"})
+                return
             if not self._check_auth():
                 self._send_json(401, {"error": "unauthorized"})
+                return
+            if not self._check_content_type():
+                self._send_json(415, {"error": "Content-Type must be application/json"})
                 return
             if self.path.rstrip("/") not in ("", "/mcp"):
                 self._send_json(404, {"error": "not found"})
@@ -620,10 +737,16 @@ def register(commands):
         action="store_true",
         help="explicitly allow non-loopback HTTP bind without a bearer token",
     )
+    parser.add_argument(
+        "--allow-origin",
+        action="append",
+        default=[],
+        help="allow an explicit Origin header on HTTP requests (repeatable)",
+    )
     parser.set_defaults(run=run)
 
 
 def run(args):
     if args.http:
-        return serve_http(args.http, args.token_env, args.allow_unauthenticated)
+        return serve_http(args.http, args.token_env, args.allow_unauthenticated, getattr(args, "allow_origin", []))
     return serve_stdio()

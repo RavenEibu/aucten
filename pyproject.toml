@@ -42,39 +42,5 @@ dev = ["jsonschema>=4.20"]
 wayslate = "wayslate.__main__:main"
 
 [tool.setuptools]
-package-dir = {"" = "tools", "modules.knowledge" = "modules/knowledge", "modules.team" = "modules/team"}
-packages = ["wayslate", "init", "dev", "modules.knowledge", "modules.team"]
-py-modules = [
-  "authority_workspace",
-  "bounded_discovery",
-  "context_compiler",
-  "context_doctor",
-  "context_epoch",
-  "context_lint",
-  "context_slice",
-  "ephemeral_workspace",
-  "eval_integrity",
-  "evidence_claim_gate",
-  "evidence_contracts",
-  "execution_plan",
-  "fleet_dashboard",
-  "framework_evolution",
-  "handoff_preflight",
-  "host_awareness",
-  "manifest_check",
-  "onboarding",
-  "output_profile",
-  "partition_evidence",
-  "peer_drift",
-  "phase_context_plan",
-  "privacy_project",
-  "replay_harness",
-  "response_checkpoint",
-  "route_context",
-  "source_coherence",
-  "storage_connector",
-  "structured_index_check",
-  "synthetic_answer_citation_gate",
-  "task_threads",
-  "work_context_freshness",
-]
+package-dir = {"" = "tools"}
+packages = ["wayslate"]

@@ -30,6 +30,7 @@ EXTRA_ASSETS = (
     "SKILLS_INDEX.md",
     "modules/private-state/reconcile.py",
     "modules/private-state/acl_gateway.py",
+    "modules/private-state/seat_state.py",
 )
 
 
