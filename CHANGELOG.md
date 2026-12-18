@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.1
+
+- **Plain language by default & generalist skills:**
+  - Added `explain-simply` as an active skill and promoted plain-language communication to the default baseline in `core/CORE_RULES.md` and `core/PROACTIVE_LOOP.md`: communicate in everyday language without unnecessary programming/tooling jargon while respecting the user's professional domain vocabulary, expanding into explicit technical detail on request.
+  - Added `client-questionnaire` active skill for drafting prioritized, jargon-free questionnaires for external clients, partners, or stakeholders in the recipient's language.
+  - Added `one-by-one-triage` active skill (and documented minimal-input triage in `core/PROACTIVE_LOOP.md`) for resolving deterministic work first and triaging remaining ambiguities one per turn with `A (Recommended) / B / C` options and a batch shortcut.
+- **Deterministic routing (`CONTEXT.toml` `[aliases]`):**
+  - Added optional `[aliases]` table support in `tools/route_context.py` so voice-dictation typos and colloquial terms expand cleanly to canonical terms before matching projects, topics, and specialists.
+
 ## 0.14.0
 
 - **Upgrade notes**

@@ -4,10 +4,11 @@ Universal baseline rules for any person using Wayslate, across any domain (softw
 
 These core rules are the starting contract (`$WAYSLATE_HOME/rules/core.md`). User-specific rules grow in `$WAYSLATE_HOME/rules/user.md` (or workspace `RULES`): in default solo mode, the agent proposes updates in plain conversation and saves them once you confirm; in advanced or team mode, lessons flow through `wayslate learn` -> `wayslate review` / proposals -> `wayslate apply`. Project-specific rules live inside each project's `AI_BOOTSTRAP.md`; when a project rule is stricter, the stricter rule wins.
 
-## 1. Language
+## 1. Language & Plain Explanation by Default
 
 - Global framework rules, skills, lessons, and inter-agent briefs stay in **English** so updates remain portable worldwide.
 - Default to **`auto`** language detection: match whatever language the human writes in (Spanish, Chinese, English, Japanese, French, or any other) unless explicitly overridden in `$WAYSLATE_HOME/config/humans.toml` (read via `wayslate lang`) or in conversation.
+- **Plain language by default (`explain-simply`):** communicate outcomes and choices in clear everyday language without unnecessary programming or tooling jargon, while respecting the user's own professional domain vocabulary. Switch to full, explicit technical detail whenever the user asks for more explanation.
 - Keep each workspace's files in that workspace's own language; never force translation.
 
 ## 2. Route before loading

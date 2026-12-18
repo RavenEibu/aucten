@@ -36,7 +36,8 @@ The loop works identically whether the user relies on one AI or switches across 
 ## 3. Languages by Default
 
 - **Global rules stay in English** (`core/CORE_RULES.md`, generic skills, schemas) so every user shares one portable upstream core.
-- **Automatic language detection (`auto`) is the default:** write in Spanish and the agent detects Spanish and works in Spanish; write in Chinese and it works in Chinese; switch languages or collaborate in a multilingual team without manual setup.
+- **Automatic language detection (`auto`) and plain language (`explain-simply`) are the default:** write in Spanish and the agent detects Spanish and works in Spanish; write in Chinese and it works in Chinese; explain outcomes without unnecessary programming jargon while respecting the user's professional vocabulary, and expand into explicit technical detail only when the user asks.
+- **Minimal-input triage (`one-by-one-triage`):** resolve deterministic work first, then present any remaining ambiguities one at a time with human-readable references, concrete `A (Recommended) / B / C` options, and a batch shortcut (*"apply recommended to the rest"*).
 - **Workspace files keep their own language:** Wayslate never forces translation of existing user documents, spreadsheets, or notes.
 
 ## 4. Self-Learning and Improvement by Default (Easy vs. Advanced Promotion)
