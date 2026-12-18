@@ -308,8 +308,10 @@ def _validate_request(data: Any, registry_path: Path | None = None) -> None:
         if "start" in params and "end" in params and params["start"] > params["end"]:
             raise ValueError("reversed line range")
         if "path" in params:
-            path = Path(params["path"])
-            if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] == ".git":
+            raw_path = params["path"]
+            path = Path(raw_path)
+            if (raw_path.startswith(("/", "\\")) or path.is_absolute()
+                    or ".." in path.parts or not path.parts or path.parts[0] == ".git"):
                 raise ValueError("path escape or Git internals")
         if typ == "local.diff" and params["layer"] not in ("index", "worktree"):
             raise ValueError("unknown diff layer")
