@@ -33,7 +33,18 @@ Choose the path that matches how you use Wayslate. Every level builds on the sam
 
 ## 4. Reference & Traceability
 
-- **[CLI Reference (`docs/cli.md`)](cli.md):** All 26 commands including `wayslate doctor --home` and `wayslate slice`.
+- **[CLI Reference (`docs/cli.md`)](cli.md):** All 33 commands including `wayslate mcp`, `wayslate doctor --home`, and `wayslate slice`.
 - **[Feature Coverage Matrix (`docs/features-matrix.md`)](features-matrix.md):** Full traceability from `F-001` to `F-038`, program issues `#12` to `#46`, and PR #4 adoption surfaces to code and tests.
 - **[Brand Identity (`docs/brand/IDENTITY.md`)](brand/IDENTITY.md):** Monochrome marks, Latin motto, and visual guidelines.
-- **[Static Docs Site (`site/`)](../site/index.html):** Searchable Ghostty-style documentation served via `.github/workflows/pages.yml`.
+- **[Static Docs Wiki (`site/`)](../site/docs.html):** Complete, searchable user manual served via `.github/workflows/pages.yml`.
+
+## 5. Documentation Scope (Repository vs. Website Wiki)
+
+Wayslate maintains a strict, intentional boundary between **canonical repository documentation** and the **website wiki**:
+
+| Surface | Primary Audience | Role &amp; Scope | Rules |
+|---|---|---|---|
+| **Repository** (`README.md`, `START_WITH_AI.md`, `SKILLS_INDEX.md`, `core/`, `modules/`, `contracts/`, `docs/`, `examples/`, `templates/`) | AI assistants (via local checkout or `raw.githubusercontent.com`), contributors, CI checks | Single source of truth for normative rules, protocols, JSON Schemas, CLI/MCP contracts, runnable synthetic examples, and release history (`CHANGELOG.md`). | Concise, machine-readable, Markdown/JSON-first, verified by `tests/` and `tools/manifest_check.py`. |
+| **Website Wiki** (`site/index.html`, `site/docs.html`, `site/enterprise.html`, `site/js/docs-data.js`) | End users, evaluators, teams onboarding to Wayslate | Complete, searchable, VS Code-style user manual explaining every concept, workflow, skill (35 active + 99 catalog), CLI command (33), MCP tool (13), deterministic tool (36 + 10 team), storage connector, contract (23), and example workspace with practical "when and how to use" guides. | Always grounded in repository truth; never invents divergent rules or contradicts `core/` or `contracts/`. |
+
+When adding or changing a feature in Wayslate, update the canonical repository surface first (`core/`, `contracts/`, `docs/cli.md`, `SKILLS_INDEX.md`), then update the corresponding wiki page in `site/js/docs-data.js`.
